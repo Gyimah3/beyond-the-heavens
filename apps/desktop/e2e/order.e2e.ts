@@ -136,6 +136,44 @@ test("while the church is watching, a click on a part never takes the keys away"
   await part(operator, "Prayer").click();
   await operator.keyboard.press("ArrowRight");
   await expect(words(output)).not.toHaveText(first!);
+  await operator.keyboard.press("ArrowLeft");
+  await expect(words(output)).toHaveText(first!);
+  // A clicker also works while a name is being typed.
+  await operator.getByLabel("Name of this part").fill("Prayer for the sick");
+  await operator.keyboard.press("PageDown");
+  await expect(words(output)).not.toHaveText(first!);
+  await operator.keyboard.press("PageUp");
+  await operator.getByLabel("Add a part").fill("Thanks");
+  await operator.getByLabel("Add a part").press("Enter");
+  await operator.keyboard.press("ArrowRight");
+  await expect(words(output)).not.toHaveText(first!);
+});
+
+test("letters typed after a click on a part never reach the church", async ({ launch }) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await start(operator, "Worship service");
+  await part(operator, "Opening song").click();
+  await operator.keyboard.type("blessed assurance");
+  await operator.keyboard.press("Enter");
+  await expect(operator.getByTestId("preview")).toContainText("Blessed assurance");
+  // The next Enter comes by mistake, right after the one that chose the hymn.
+  await operator.keyboard.press("Enter");
+  await operator.waitForTimeout(300);
+  await expect(output.getByTestId("slide")).toHaveCount(0);
+  await operator.waitForTimeout(700);
+  await operator.keyboard.press("Enter");
+  await expect(words(output)).toContainText("Blessed assurance");
+  const first = await words(output).textContent();
+
+  await part(operator, "Closing song").click();
+  await operator.keyboard.type("blessed be the name");
+  await expect(
+    operator.getByRole("combobox", { name: "What does “Closing song” show?" }),
+  ).toHaveValue("blessed be the name");
+  await expect(words(output)).toHaveText(first!);
+  await expect(words(output)).toBeVisible();
 });
 
 test("the service is still there after a power cut", async ({ launch }) => {
@@ -221,6 +259,19 @@ test("an empty service that nobody named does not fill the list", async ({ launc
   await button(operator, "All services").click();
   await expect(saved.getByRole("listitem")).toHaveCount(2);
   await expect(saved).toContainText("Easter");
+});
+
+test("undo never puts a part of one service into another", async ({ launch }) => {
+  const { operator } = await launch();
+  await start(operator, "Worship service");
+  await part(operator, "Offering").click();
+  await button(operator, "Remove").click();
+  await expect(button(operator, "Undo")).toBeVisible();
+  await button(operator, "All services").click();
+  await button(operator, "Blank").click();
+  await expect(operator.getByLabel("Name of this service")).toBeVisible();
+  await expect(button(operator, "Undo")).toHaveCount(0);
+  await expect(parts(operator).getByRole("listitem")).toHaveCount(0);
 });
 
 test("an Adventist church starts with its own order", async ({ launch }) => {

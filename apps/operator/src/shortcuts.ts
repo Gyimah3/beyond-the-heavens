@@ -15,9 +15,19 @@ const shortcuts = new Map<string, ShortcutCommand>([
 
 export function commandForKey(
   key: string,
-  target: { isTextField: boolean; hasModifier: boolean },
+  target: {
+    isTextField: boolean;
+    hasModifier: boolean;
+    /** What a box of one line holds. Keys that mean nothing there still move the slides. */
+    line?: string | undefined;
+  },
 ): ShortcutCommand | null {
-  if (target.isTextField || target.hasModifier) return null;
+  if (target.hasModifier) return null;
+  if (target.isTextField) {
+    const isClicker = key === "PageDown" || key === "PageUp";
+    const isMove = key === " " || key.startsWith("Arrow");
+    if (target.line === undefined || !(isClicker || (isMove && target.line === ""))) return null;
+  }
   return shortcuts.get(key.toLowerCase()) ?? null;
 }
 
