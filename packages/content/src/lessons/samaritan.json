@@ -1,0 +1,309 @@
+{
+  "id": "samaritan",
+  "title": "The man who stopped to help",
+  "picture": "lesson:samaritan-5",
+  "passage": "Luke 10:25–37",
+  "remember": "My neighbour is anyone who needs my help.",
+  "opening": {
+    "young": "Who helps you when you fall?",
+    "middle": "Has a stranger ever helped you?",
+    "older": "Whom do people in your town look down on?"
+  },
+  "pages": [
+    {
+      "picture": "lesson:samaritan-1",
+      "words": {
+        "young": "A man asked Jesus, “Who is my neighbour?”",
+        "middle": "A man asked Jesus, “I should love my neighbour. But who is my neighbour?” So Jesus told a story.",
+        "older": "An expert in the law asked, “Who is my neighbour?” He wanted to look good. Jesus answered with a story."
+      },
+      "teacher": "Luke 10:25–29. A neighbour here is more than the person next door."
+    },
+    {
+      "picture": "lesson:samaritan-2",
+      "words": {
+        "young": "A man went on a trip. Robbers hurt him and took his things.",
+        "middle": "A man was going from Jerusalem to Jericho. Robbers beat him, took everything, and left him on the road.",
+        "older": "A man went down from Jerusalem to Jericho. Robbers stripped him, beat him, and left him half dead."
+      },
+      "teacher": "Luke 10:30. Tell this part softly to young children. The road was lonely and steep."
+    },
+    {
+      "picture": "lesson:samaritan-3",
+      "words": {
+        "young": "A man came by. He saw him, but he did not stop.",
+        "middle": "A priest came along. He saw the hurt man, but he walked by on the other side.",
+        "older": "A priest came down that road. He saw him, and passed by on the other side."
+      },
+      "teacher": "Luke 10:31. He worked in God’s temple. Everybody expected him to help."
+    },
+    {
+      "picture": "lesson:samaritan-4",
+      "words": {
+        "young": "Another man came by. He did not stop either.",
+        "middle": "Then a Levite came, a helper in the temple. He looked, and he walked by too.",
+        "older": "A Levite, who served in the temple, came to the place, saw him, and passed by too."
+      },
+      "teacher": "Luke 10:32. Ask: What reasons might they have had? Do we use the same ones?"
+    },
+    {
+      "picture": "lesson:samaritan-5",
+      "words": {
+        "young": "Then a Samaritan came. He stopped! He helped the man.",
+        "middle": "Then a Samaritan came. Jews and Samaritans were not friends. But he felt sorry for him and cared for his wounds.",
+        "older": "Then a Samaritan came: one of those they despised. He was moved with compassion and bound up his wounds."
+      },
+      "teacher": "Luke 10:33–34. If you have a bandage, let the children bandage each other."
+    },
+    {
+      "picture": "lesson:samaritan-6",
+      "words": {
+        "young": "He put him on his donkey and took him to a house.",
+        "middle": "He put the man on his own animal, walked beside him, and took him to an inn.",
+        "older": "He set him on his own animal, brought him to an inn, and took care of him that night."
+      },
+      "teacher": "Luke 10:34. Helping cost him time, strength and comfort."
+    },
+    {
+      "picture": "lesson:samaritan-7",
+      "words": {
+        "young": "He paid the money, so the man could rest and get well.",
+        "middle": "The next day he paid the innkeeper. “Take care of him. If it costs more, I will pay you.”",
+        "older": "The next day he gave two denarii: “Take care of him. Whatever more you spend, I will repay you when I return.”"
+      },
+      "teacher": "Luke 10:35. Two denarii were about two days’ pay."
+    },
+    {
+      "picture": "lesson:samaritan-8",
+      "words": {
+        "young": "Jesus said, “Go and do the same!”",
+        "middle": "Jesus asked, “Who was a neighbour to him?” “The one who was kind.” “Then go and do the same!”",
+        "older": "“Which of the three was a neighbour?” “He who showed mercy.” Jesus said, “Go and do likewise.”"
+      },
+      "teacher": "Luke 10:36–37. The question changed: not who is my neighbour, but whose neighbour am I?"
+    }
+  ],
+  "today": {
+    "picture": "lesson:samaritan-5",
+    "young": "- Did someone fall? Ask: can I help you?\n- Share your snack.\n- Too big for you? Call an adult.",
+    "middle": "- Is someone being teased? Stand beside them and get help.\n- Be kind to a child from another place or church.\n- Never go with a stranger. Call an adult to help.",
+    "older": "- Someone is bullied online? Do not scroll past. Write to them.\n- Help a person your group does not like.\n- Know your limits: helping can mean calling an adult."
+  },
+  "talk": [
+    "Two people saw the man and went on. What might they have thought?",
+    "Why did Jesus choose a Samaritan as the helper?",
+    "How can we help safely, without going alone with a stranger?"
+  ],
+  "verse": {
+    "text": "Be kind to one another,\ntender hearted.",
+    "reference": "Ephesians 4:32"
+  },
+  "prayer": "Dear Jesus,\nyou stop for everyone who is hurt.\nGive me eyes that see\nand hands that help.\nAmen.",
+  "week": {
+    "young": "- Help someone every day.\n- Put a plaster on a teddy bear.",
+    "middle": "- Help one person who is not your friend.\n- Ask at home: how can I help?",
+    "older": "- Find out who in your street needs help, with a parent.\n- Say no when others make fun of a group of people."
+  },
+  "church": {
+    "seventh-day-adventist": {
+      "heading": "Grace, character, mission",
+      "words": {
+        "young": "- Grace: Jesus helps me when I am hurt.\n- Character: I stop and help.\n- Mission: I am kind to a child I do not know.",
+        "middle": "- Grace: Jesus did not pass me by.\n- Character: I am kind, also to those who are different.\n- Mission: I do one good deed for a neighbour.",
+        "older": "- Grace: Jesus paid for me when I could not.\n- Character: mercy matters more than looking good.\n- Mission: I serve people outside my church and group."
+      },
+      "teacher": "The three pillars of the Alive in Jesus Sabbath School curriculum. Ask: Who in this story is most like Jesus?"
+    }
+  },
+  "questions": [
+    {
+      "id": "samaritan-1",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What happened to the man on the road?",
+      "why": "Robbers hurt him and took his things.",
+      "verse": "Luke 10:30",
+      "options": ["Robbers hurt him", "He found gold", "He fell asleep"]
+    },
+    {
+      "id": "samaritan-2",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Who stopped to help?",
+      "why": "The Samaritan stopped and helped him.",
+      "verse": "Luke 10:33–34",
+      "options": ["The Samaritan", "The first man", "Nobody"]
+    },
+    {
+      "id": "samaritan-3",
+      "kind": "picture",
+      "ages": ["young"],
+      "ask": "Which animal carries the hurt man?",
+      "why": "The helper put him on his own animal.",
+      "verse": "Luke 10:34",
+      "options": ["A donkey", "A lion", "A sheep"],
+      "picture": "lesson:samaritan-6",
+      "spot": {
+        "x": 88,
+        "y": 78,
+        "zoom": 2.2
+      }
+    },
+    {
+      "id": "samaritan-4",
+      "kind": "truth",
+      "ages": ["young"],
+      "ask": "The first man stopped to help.",
+      "why": "No. He saw him and walked on.",
+      "verse": "Luke 10:31",
+      "isTrue": false
+    },
+    {
+      "id": "samaritan-5",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Your friend falls down. What can you do?",
+      "why": "Jesus said, “Go and do the same!”",
+      "verse": "Luke 10:37",
+      "options": ["Help", "Laugh", "Run away"]
+    },
+    {
+      "id": "samaritan-6",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Who told this story?",
+      "why": "Jesus told it to teach us to love.",
+      "verse": "Luke 10:30",
+      "options": ["Jesus", "Noah", "A king"]
+    },
+    {
+      "id": "samaritan-7",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "Between which towns was the man travelling?",
+      "why": "He went down from Jerusalem to Jericho.",
+      "verse": "Luke 10:30",
+      "options": [
+        "Jerusalem and Jericho",
+        "Bethlehem and Nazareth",
+        "Rome and Athens",
+        "Cana and Tyre"
+      ]
+    },
+    {
+      "id": "samaritan-8",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "Who came by first?",
+      "why": "A priest came first, then a Levite.",
+      "verse": "Luke 10:31",
+      "options": ["A priest", "A soldier", "A Samaritan", "A shepherd"]
+    },
+    {
+      "id": "samaritan-9",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "Where did the Samaritan bring the hurt man?",
+      "why": "He brought him to an inn and cared for him.",
+      "verse": "Luke 10:34",
+      "options": ["To an inn", "To the temple", "To his mother", "To the robbers"]
+    },
+    {
+      "id": "samaritan-10",
+      "kind": "truth",
+      "ages": ["middle"],
+      "ask": "Jews and Samaritans were best friends at that time.",
+      "why": "They did not get along. That is why this help was a surprise.",
+      "verse": "John 4:9",
+      "isTrue": false
+    },
+    {
+      "id": "samaritan-11",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "What did he put on the wounds?",
+      "why": "He poured on oil and wine, and bound them up.",
+      "verse": "Luke 10:34",
+      "options": ["Oil and wine", "Honey and salt", "Mud", "Cold water"]
+    },
+    {
+      "id": "samaritan-12",
+      "kind": "order",
+      "ages": ["middle", "older"],
+      "ask": "Put these in the right order.",
+      "why": "He helped to the end.",
+      "verse": "Luke 10:30–35",
+      "events": [
+        "Robbers attack the man",
+        "The priest walks by",
+        "The Samaritan binds his wounds",
+        "He pays the innkeeper"
+      ]
+    },
+    {
+      "id": "samaritan-13",
+      "kind": "clues",
+      "ages": ["middle", "older"],
+      "ask": "Who am I?",
+      "why": "I am the innkeeper. The Samaritan paid me to help.",
+      "verse": "Luke 10:35",
+      "clues": [
+        "I am in the story of Jesus.",
+        "I was given two coins.",
+        "I took care of a hurt man in my house."
+      ],
+      "options": ["The innkeeper", "The Levite", "The priest", "A robber"]
+    },
+    {
+      "id": "samaritan-14",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "Which question did the man ask that led to this story?",
+      "why": "He asked, “Who is my neighbour?”",
+      "verse": "Luke 10:29",
+      "options": [
+        "Who is my neighbour?",
+        "Who is the greatest?",
+        "Where is your house?",
+        "When will the end come?"
+      ]
+    },
+    {
+      "id": "samaritan-15",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "How much did the Samaritan give the innkeeper?",
+      "why": "Two denarii, and a promise to pay the rest.",
+      "verse": "Luke 10:35",
+      "options": ["Two denarii", "Thirty pieces of silver", "Nothing", "His donkey"]
+    },
+    {
+      "id": "samaritan-16",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "How did the man describe the true neighbour?",
+      "why": "“He who showed mercy on him.”",
+      "verse": "Luke 10:37",
+      "options": [
+        "The one who showed mercy",
+        "The one who lived nearest",
+        "The one who prayed",
+        "The one who was rich"
+      ]
+    },
+    {
+      "id": "samaritan-17",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "A child is being mocked in a group chat. What does Jesus want?",
+      "why": "Do not pass by. Stand with them and get help.",
+      "verse": "Luke 10:37",
+      "options": [
+        "Stand with them and get help",
+        "Read it and say nothing",
+        "Send it to others",
+        "Leave quickly"
+      ]
+    }
+  ]
+}

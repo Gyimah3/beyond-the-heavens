@@ -6,6 +6,10 @@ const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: typeof name === "string" });
 const shown = (page: Page) => page.locator('.layer[aria-hidden="false"]');
 
+/** The part of the page about one lesson. */
+const lesson = (page: Page, title = "Jesus walks on water") =>
+  page.getByRole("article", { name: title });
+
 async function openChildren(page: Page): Promise<void> {
   await button(page, "Skip").click();
   await button(page, /^Children/).click();
@@ -14,7 +18,7 @@ async function openChildren(page: Page): Promise<void> {
 
 async function startQuiz(page: Page, age: string): Promise<void> {
   await button(page, age).click();
-  await button(page, "Play the quiz").click();
+  await lesson(page).getByRole("button", { name: "Play the quiz" }).click();
   // Small children should not have to hurry.
   const isQuick = page.getByLabel("More points for quick answers");
   await expect(isQuick).toBeChecked({ checked: age !== "4 to 6" });
@@ -32,7 +36,7 @@ test("a story is told in simple words, with notes only for the teacher", async (
   await openChildren(operator);
   const output = await openOutput(app);
   await button(operator, "4 to 6").click();
-  await button(operator, "Tell the story").click();
+  await lesson(operator).getByRole("button", { name: "Tell the story" }).click();
   await expect(output.getByTestId("slide")).toHaveCount(0);
 
   await button(operator, "Show to the class").click();
@@ -68,7 +72,7 @@ test("an Adventist church finds its own classes and way of teaching", async ({ l
   await button(operator, /^Children/).click();
   await expect(operator.getByRole("group", { name: "Sabbath School class" })).toBeVisible();
   await button(operator, /Kindergarten/).click();
-  await button(operator, "Tell the story").click();
+  await lesson(operator).getByRole("button", { name: "Tell the story" }).click();
   await expect(operator.getByRole("list", { name: "Steps" })).toContainText(
     "Mission: I tell a friend",
   );
@@ -139,7 +143,7 @@ test("a clicker that sends a press twice does not start the clock", async ({ lau
   const app = await launch("stay");
   const { operator } = app;
   await openChildren(operator);
-  await button(operator, "Play the quiz").click();
+  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
   await button(operator, "Start the quiz").click();
   await expect(button(operator, "First question")).toBeVisible();
   await operator.evaluate(() => {
@@ -187,7 +191,51 @@ test("the whole quiz ends with a winner", async ({ launch }) => {
   }
   await expect(output.getByTestId("winner")).toContainText("Esther");
   await button(operator, "Finish").click();
-  await expect(button(operator, "Play the quiz")).toBeVisible();
+  await expect(lesson(operator).getByRole("button", { name: "Play the quiz" })).toBeVisible();
+});
+
+test("every lesson can be told, and its words are always large and whole", async ({ launch }) => {
+  test.slow();
+  const app = await launch("stay");
+  const { operator } = app;
+  await openChildren(operator);
+  const output = await openOutput(app);
+  await button(operator, "10 to 12").click();
+  const titles = await operator.getByRole("article").getByRole("heading").allTextContents();
+  expect(titles).toHaveLength(10);
+  for (const title of titles) {
+    await lesson(operator, title).getByRole("button", { name: "Tell the story" }).click();
+    await button(operator, "Show to the class").click();
+    await expect(shown(output).getByTestId("slide-heading")).toHaveText(title);
+    const count = await operator.getByRole("list", { name: "Steps" }).getByRole("listitem").count();
+    for (let step = 2; step <= count; step += 1) {
+      await button(operator, "Next").click();
+      await expect(
+        operator.getByRole("button", { name: new RegExp(`^${step} of ${count}`) }),
+      ).toHaveAttribute("aria-pressed", "true");
+      // A slide has a heading, words, or both.
+      const isWhole = () =>
+        shown(output)
+          .getByTestId(/^slide-(heading|text)$/)
+          .evaluateAll(
+            (parts) =>
+              parts.length > 0 &&
+              parts.every((part) => {
+                const range = document.createRange();
+                range.selectNodeContents(part);
+                const drawn = range.getBoundingClientRect();
+                const room = part.closest(".message-words, .screen-words")!.getBoundingClientRect();
+                // Not the width: long lines wrap, and the space where they do counts as drawn.
+                const isInside = drawn.top >= room.top - 1 && drawn.bottom <= room.bottom + 1;
+                // Long words are made smaller, but the back row must still read them.
+                const isLarge = parseFloat(getComputedStyle(part).fontSize) > innerHeight * 0.044;
+                return isInside && isLarge;
+              }),
+          );
+      await expect.poll(isWhole).toBe(true);
+    }
+    await button(operator, "All lessons").click();
+  }
 });
 
 test("a children's song is shown from the same page", async ({ launch }) => {
@@ -210,7 +258,7 @@ test("the children's pages can be used by everyone, also on a small laptop", asy
     operator.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth);
   expect(await accessibilityProblems(operator)).toEqual([]);
   expect(await isWhole()).toBe(true);
-  await button(operator, "Tell the story").click();
+  await lesson(operator).getByRole("button", { name: "Tell the story" }).click();
   expect(await accessibilityProblems(operator)).toEqual([]);
   expect(await isWhole()).toBe(true);
   await button(operator, "All lessons").click();

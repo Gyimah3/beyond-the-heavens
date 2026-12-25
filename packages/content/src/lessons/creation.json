@@ -1,0 +1,305 @@
+{
+  "id": "creation",
+  "title": "God makes the world",
+  "picture": "lesson:creation-7",
+  "passage": "Genesis 1:1–2:3",
+  "remember": "God made everything, and he made you with love.",
+  "opening": {
+    "young": "What is your favourite animal?",
+    "middle": "If you could make one new thing for the world, what would it be?",
+    "older": "What in nature makes you stop and stare?"
+  },
+  "pages": [
+    {
+      "picture": "lesson:creation-1",
+      "words": {
+        "young": "In the beginning it was dark. God said, “Let there be light!”",
+        "middle": "In the beginning God made the heavens and the earth. It was dark. God said, “Let there be light,” and there was light.",
+        "older": "The earth was empty and dark. Then God spoke, “Let there be light,” and there was light. That was the first day."
+      },
+      "teacher": "Genesis 1:1–5. Turn the lights off, then on. God only had to speak."
+    },
+    {
+      "picture": "lesson:creation-2",
+      "words": {
+        "young": "God made the big blue sky.",
+        "middle": "On the second day God made the sky, high above the waters.",
+        "older": "On the second day God divided the waters and spread out the sky between them."
+      },
+      "teacher": "Genesis 1:6–8. Look out of a window together. What is the sky like today?"
+    },
+    {
+      "picture": "lesson:creation-3",
+      "words": {
+        "young": "God made land, flowers and trees.",
+        "middle": "On the third day dry land appeared. Then grass, plants and fruit trees grew.",
+        "older": "On the third day the seas were gathered and dry land appeared. Plants and fruit trees grew, each with its own seeds."
+      },
+      "teacher": "Genesis 1:9–13. Show a seed or a fruit, if you have one."
+    },
+    {
+      "picture": "lesson:creation-4",
+      "words": {
+        "young": "God made the sun, the moon and the stars.",
+        "middle": "On the fourth day God made the sun for the day, the moon for the night, and all the stars.",
+        "older": "On the fourth day God set lights in the sky, to give light and to mark seasons, days and years."
+      },
+      "teacher": "Genesis 1:14–19. Ask: Which lights do we see at night?"
+    },
+    {
+      "picture": "lesson:creation-5",
+      "words": {
+        "young": "God made fish that swim and birds that fly.",
+        "middle": "On the fifth day God filled the water with living things and the sky with birds. He blessed them.",
+        "older": "On the fifth day God filled the seas with life and the sky with birds, and he blessed them."
+      },
+      "teacher": "Genesis 1:20–23. Let the children swim like fish and fly like birds."
+    },
+    {
+      "picture": "lesson:creation-6",
+      "words": {
+        "young": "God made lions, cows and all the animals.",
+        "middle": "On the sixth day God made the animals: farm animals, wild animals, and little ones that creep.",
+        "older": "On the sixth day God made the land animals, each after its kind. He saw that it was good."
+      },
+      "teacher": "Genesis 1:24–25. Each child may make the sound of one animal."
+    },
+    {
+      "picture": "lesson:creation-7",
+      "words": {
+        "young": "Then God made people. God said, “Very good!”",
+        "middle": "Then God made people, a man and a woman, to be like him and to care for the earth.",
+        "older": "Then God made people in his own image, man and woman, and gave the earth into their care. It was all very good."
+      },
+      "teacher": "Genesis 1:26–31. Say to each child: God made you, and he is glad about you."
+    },
+    {
+      "picture": "lesson:creation-8",
+      "words": {
+        "young": "On day seven God rested. He made that day special.",
+        "middle": "On the seventh day God rested from his work. He blessed that day and made it holy.",
+        "older": "On the seventh day God’s work was finished. He rested, blessed that day and made it holy."
+      },
+      "teacher": "Genesis 2:1–3. Ask: What do you love to do on a day of rest with God?"
+    }
+  ],
+  "today": {
+    "picture": "lesson:creation-7",
+    "young": "- Look in the mirror: God made you!\n- Give a plant or an animal some water.\n- Tell God thank you for one thing.",
+    "middle": "- Does someone laugh at how you look? God made you well.\n- Pick up some rubbish. It is God’s earth.\n- Be kind to people who look different.",
+    "older": "- Photos on a phone do not decide your worth. God does.\n- Every person carries God’s image: no insults, no racism.\n- Save water, plant something, waste less."
+  },
+  "talk": [
+    "What did God say again and again about what he made?",
+    "Who in the world is made in God’s image? Is anyone left out?",
+    "How can our class care for God’s earth this month?"
+  ],
+  "verse": {
+    "text": "God saw everything\nthat he had made, and, behold,\nit was very good.",
+    "reference": "Genesis 1:31"
+  },
+  "prayer": "Dear God,\nthank you for the sun, the sea and the animals.\nThank you that you made me.\nHelp me to care for your world.\nAmen.",
+  "week": {
+    "young": "- Find three things that God made.\n- Draw your favourite animal.",
+    "middle": "- Go outside and thank God for five things.\n- Help at home to care for a plant or an animal.",
+    "older": "- Spend one hour outside without a phone.\n- Tell someone what is good about them."
+  },
+  "church": {
+    "seventh-day-adventist": {
+      "heading": "Grace, character, mission",
+      "words": {
+        "young": "- Grace: God made me because he loves me.\n- Character: I care for animals and plants.\n- Mission: I show a friend something God made.",
+        "middle": "- Grace: God gave us the Sabbath to rest with him.\n- Character: I take care of what God made.\n- Mission: I invite a friend for a walk in nature on Sabbath.",
+        "older": "- Grace: my worth comes from God, not from what I do.\n- Character: I treat each person as made in God’s image.\n- Mission: I share the gift of Sabbath rest with a tired friend."
+      },
+      "teacher": "The three pillars of the Alive in Jesus Sabbath School curriculum. Ask: What makes Sabbath the best day for you?"
+    }
+  },
+  "questions": [
+    {
+      "id": "creation-1",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Who made the world?",
+      "why": "God made everything.",
+      "verse": "Genesis 1:1",
+      "options": ["God", "A king", "The animals"]
+    },
+    {
+      "id": "creation-2",
+      "kind": "picture",
+      "ages": ["young"],
+      "ask": "Which animal is this?",
+      "why": "God made the tall giraffe, and all the animals.",
+      "verse": "Genesis 1:25",
+      "options": ["A giraffe", "A fish", "A cow"],
+      "picture": "lesson:creation-7",
+      "spot": {
+        "x": 82,
+        "y": 8,
+        "zoom": 2
+      }
+    },
+    {
+      "id": "creation-3",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did God make for the sky at night?",
+      "why": "God made the moon and the stars.",
+      "verse": "Genesis 1:16",
+      "options": ["The moon and stars", "A lamp", "A kite"]
+    },
+    {
+      "id": "creation-4",
+      "kind": "truth",
+      "ages": ["young"],
+      "ask": "God made the fish and the birds.",
+      "why": "Yes! He made them on the same day.",
+      "verse": "Genesis 1:20–21",
+      "isTrue": true
+    },
+    {
+      "id": "creation-5",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "God looked at all he had made. What did he say?",
+      "why": "Everything God made was very good.",
+      "verse": "Genesis 1:31",
+      "options": ["It is very good", "It is too big", "It is broken"]
+    },
+    {
+      "id": "creation-6",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did God do on day seven?",
+      "why": "God rested, and made that day special.",
+      "verse": "Genesis 2:2–3",
+      "options": ["He rested", "He made fish", "He made the sun"]
+    },
+    {
+      "id": "creation-7",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What did God make first?",
+      "why": "God said, “Let there be light,” and there was light.",
+      "verse": "Genesis 1:3",
+      "options": ["Light", "Trees", "Birds", "People"]
+    },
+    {
+      "id": "creation-8",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "On which day did God make the sun, moon and stars?",
+      "why": "He put the lights in the sky on the fourth day.",
+      "verse": "Genesis 1:16–19",
+      "options": ["The fourth day", "The first day", "The sixth day", "The seventh day"]
+    },
+    {
+      "id": "creation-9",
+      "kind": "picture",
+      "ages": ["middle"],
+      "ask": "Look closely. What is this?",
+      "why": "A lion! God made the wild animals on the sixth day.",
+      "verse": "Genesis 1:24–25",
+      "options": ["A lion", "A bear", "A horse", "A camel"],
+      "picture": "lesson:creation-6",
+      "spot": {
+        "x": 42,
+        "y": 4,
+        "zoom": 2.2
+      }
+    },
+    {
+      "id": "creation-10",
+      "kind": "truth",
+      "ages": ["middle"],
+      "ask": "God made people before he made the animals.",
+      "why": "The land animals came first, then people, on the sixth day.",
+      "verse": "Genesis 1:24–27",
+      "isTrue": false
+    },
+    {
+      "id": "creation-11",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "What is special about people?",
+      "why": "God made man and woman in his own image.",
+      "verse": "Genesis 1:27",
+      "options": [
+        "God made them in his image",
+        "They are the strongest",
+        "They were made first",
+        "They can fly"
+      ]
+    },
+    {
+      "id": "creation-12",
+      "kind": "order",
+      "ages": ["middle", "older"],
+      "ask": "Put these in the right order.",
+      "why": "God made each thing in good order.",
+      "verse": "Genesis 1:3–27",
+      "events": ["Light", "Dry land and plants", "Sun, moon and stars", "People"]
+    },
+    {
+      "id": "creation-13",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "What did God do with the seventh day?",
+      "why": "He blessed it and made it holy, because he rested.",
+      "verse": "Genesis 2:3",
+      "options": [
+        "He blessed it and made it holy",
+        "He made the sea",
+        "He made it the longest day",
+        "He forgot it"
+      ]
+    },
+    {
+      "id": "creation-14",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What did God make on the fifth day?",
+      "why": "The waters swarmed with life, and birds flew in the sky.",
+      "verse": "Genesis 1:20–23",
+      "options": ["Sea creatures and birds", "Grass and trees", "Cattle and lions", "The sky"]
+    },
+    {
+      "id": "creation-15",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "God said about the lights: let them be for signs to mark…",
+      "why": "The sun, moon and stars mark seasons, days and years.",
+      "verse": "Genesis 1:14",
+      "options": [
+        "Seasons, days and years",
+        "Kings and countries",
+        "Roads and rivers",
+        "Right and wrong"
+      ]
+    },
+    {
+      "id": "creation-16",
+      "kind": "truth",
+      "ages": ["older"],
+      "ask": "The Bible begins with the words “In the beginning, God”.",
+      "why": "God was there before anything was made.",
+      "verse": "Genesis 1:1",
+      "isTrue": true
+    },
+    {
+      "id": "creation-17",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "Someone in class is mocked for how they look. What does Genesis 1 tell you?",
+      "why": "Everyone is made in God’s image, so everyone deserves respect.",
+      "verse": "Genesis 1:27",
+      "options": [
+        "They are made in God’s image",
+        "It is only a joke",
+        "Keep out of it",
+        "They should change"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,310 @@
+{
+  "id": "father",
+  "title": "The father who ran",
+  "picture": "lesson:father-5",
+  "passage": "Luke 15:11–32",
+  "remember": "God is glad when we come home to him.",
+  "opening": {
+    "young": "Have you ever been lost? Who found you?",
+    "middle": "Have you ever been afraid to go home, because you did something wrong?",
+    "older": "What does it take to say “I was wrong”?"
+  },
+  "pages": [
+    {
+      "picture": "lesson:father-1",
+      "words": {
+        "young": "A father had two sons. One said, “Give me my money!”",
+        "middle": "Jesus told a story. A man had two sons. The younger said, “Father, give me my share now.”",
+        "older": "Jesus told of a man with two sons. The younger demanded his share of the property while his father was alive."
+      },
+      "teacher": "Luke 15:11–12. That was like saying: I do not want to wait until you die. The father let him choose."
+    },
+    {
+      "picture": "lesson:father-2",
+      "words": {
+        "young": "He went far away. Soon all his money was gone.",
+        "middle": "He went far away and wasted all his money. When it was gone, he was alone.",
+        "older": "He travelled to a far country and wasted it all. Then a famine came, and he had nothing."
+      },
+      "teacher": "Luke 15:13–14. Ask: Where were his friends when the money was gone?"
+    },
+    {
+      "picture": "lesson:father-3",
+      "words": {
+        "young": "He had to feed pigs. He was so hungry!",
+        "middle": "He had to look after pigs. He was so hungry that he wanted to eat the pigs’ food.",
+        "older": "He was sent to feed pigs, and longed to eat their food. No one gave him anything."
+      },
+      "teacher": "Luke 15:15–16. For Jewish listeners pigs were unclean: he could not fall lower."
+    },
+    {
+      "picture": "lesson:father-4",
+      "words": {
+        "young": "He was sad. “I will go home and say sorry.”",
+        "middle": "He thought, “At home even the workers have bread. I will go back and say sorry.”",
+        "older": "Then he came to himself: “I will go to my father and say: I have sinned. I am not worthy to be your son.”"
+      },
+      "teacher": "Luke 15:17–19. Coming to himself means: he saw the truth."
+    },
+    {
+      "picture": "lesson:father-5",
+      "words": {
+        "young": "His father saw him far away. He ran to him!",
+        "middle": "He was still far off when his father saw him. His father ran to him!",
+        "older": "While he was still far off, his father saw him, was moved with compassion, and ran."
+      },
+      "teacher": "Luke 15:20. Important old men did not run. This father did not care what people thought."
+    },
+    {
+      "picture": "lesson:father-6",
+      "words": {
+        "young": "A big, big hug! “I love you, my son!”",
+        "middle": "He hugged and kissed him. The son said, “I have sinned.” The father loved him still.",
+        "older": "He fell on his neck and kissed him, before the son could finish the words he had practised."
+      },
+      "teacher": "Luke 15:20–21. The hug came before the speech. Not every child has a father like this: God is this Father."
+    },
+    {
+      "picture": "lesson:father-7",
+      "words": {
+        "young": "New clothes! A party! “My son is home!”",
+        "middle": "“Bring the best robe, a ring and sandals! Let us celebrate. He was lost, and is found!”",
+        "older": "“The best robe! A ring! Sandals!” Not a servant but a son. “He was lost, and is found.”"
+      },
+      "teacher": "Luke 15:22–24. Servants went barefoot; sons wore sandals."
+    },
+    {
+      "picture": "lesson:father-8",
+      "words": {
+        "young": "The big brother was angry. The father said, “Come in too!”",
+        "middle": "The older brother was angry and stayed outside. The father came out to him too: “Come and be glad with us.”",
+        "older": "The older brother would not go in: “I always obeyed!” The father went out to him too: “All that is mine is yours.”"
+      },
+      "teacher": "Luke 15:25–32. Jesus leaves the end open. Would you go in?"
+    }
+  ],
+  "today": {
+    "picture": "lesson:father-6",
+    "young": "- Did you do something wrong? Tell the truth and say sorry.\n- God always loves you.\n- Is a friend sorry? Be friends again.",
+    "middle": "- Broke something? Tell it today. It gets harder tomorrow.\n- Someone says sorry? Let them play again.\n- Glad when others get something good? That is love.",
+    "older": "- A mistake online or in life does not end God’s love.\n- Say “I was wrong”, without “but”.\n- Do not keep a list of what others did wrong."
+  },
+  "talk": [
+    "Which part of the story do you like most?",
+    "Are you more like the younger or the older brother?",
+    "What makes it hard to say sorry?",
+    "If a child tells you about being hurt or unsafe: stay calm, listen, do not promise to keep it secret, and tell the person your church has chosen for this."
+  ],
+  "verse": {
+    "text": "You, Lord, are good,\nand ready to forgive.",
+    "reference": "Psalm 86:5"
+  },
+  "prayer": "Dear Father in heaven,\nthank you that you always love me.\nI am sorry for what I did wrong.\nThank you that I may come home.\nAmen.",
+  "week": {
+    "young": "- Say sorry quickly this week.\n- Give a big hug at home.",
+    "middle": "- Tell the truth about one thing you hid.\n- Welcome someone back into your game.",
+    "older": "- Write or say sorry to one person.\n- Write to a friend who has not come for a long time."
+  },
+  "church": {
+    "seventh-day-adventist": {
+      "heading": "Grace, character, mission",
+      "words": {
+        "young": "- Grace: God always loves me.\n- Character: I say sorry.\n- Mission: I say “welcome” to someone.",
+        "middle": "- Grace: God runs to meet me when I come back.\n- Character: I tell the truth and say sorry.\n- Mission: I welcome someone who has been away.",
+        "older": "- Grace: I am a child of God, not a servant earning love.\n- Character: I am glad when others are forgiven.\n- Mission: I look for someone who has left, and care."
+      },
+      "teacher": "The three pillars of the Alive in Jesus Sabbath School curriculum. Ask: How did the father show grace to both sons?"
+    }
+  },
+  "questions": [
+    {
+      "id": "father-1",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "How many sons did the father have?",
+      "why": "He had two sons, and he loved them both.",
+      "verse": "Luke 15:11",
+      "options": ["Two", "Ten", "None"]
+    },
+    {
+      "id": "father-2",
+      "kind": "picture",
+      "ages": ["young"],
+      "ask": "Which animals are these?",
+      "why": "The son had to feed the pigs. He was hungry.",
+      "verse": "Luke 15:15",
+      "options": ["Pigs", "Lions", "Birds"],
+      "picture": "lesson:father-3",
+      "spot": {
+        "x": 45,
+        "y": 70,
+        "zoom": 1.5
+      }
+    },
+    {
+      "id": "father-3",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did the father do when he saw his son?",
+      "why": "He ran to him and hugged him.",
+      "verse": "Luke 15:20",
+      "options": ["He ran to hug him", "He shut the door", "He went to sleep"]
+    },
+    {
+      "id": "father-4",
+      "kind": "truth",
+      "ages": ["young"],
+      "ask": "The father still loved his son.",
+      "why": "Yes! God always loves us too.",
+      "verse": "Luke 15:20",
+      "isTrue": true
+    },
+    {
+      "id": "father-5",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did the father make for his son?",
+      "why": "He made a party, because his son was home.",
+      "verse": "Luke 15:23–24",
+      "options": ["A party", "A boat", "A tower"]
+    },
+    {
+      "id": "father-6",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "You did something wrong. What can you say?",
+      "why": "Say sorry. God is ready to forgive.",
+      "verse": "Luke 15:21",
+      "options": ["I am sorry", "It was not me", "Go away"]
+    },
+    {
+      "id": "father-7",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What did the younger son ask for?",
+      "why": "He asked for his share of the property.",
+      "verse": "Luke 15:12",
+      "options": ["His share of the property", "A horse", "A new coat", "A wife"]
+    },
+    {
+      "id": "father-8",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What work did he find when he was poor?",
+      "why": "He was sent into the fields to feed pigs.",
+      "verse": "Luke 15:15",
+      "options": ["Feeding pigs", "Fishing", "Baking bread", "Building houses"]
+    },
+    {
+      "id": "father-9",
+      "kind": "truth",
+      "ages": ["middle"],
+      "ask": "The father waited in the house until his son knocked.",
+      "why": "He saw him from far away and ran to him.",
+      "verse": "Luke 15:20",
+      "isTrue": false
+    },
+    {
+      "id": "father-10",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What did the father put on his son?",
+      "why": "The best robe, a ring and sandals.",
+      "verse": "Luke 15:22",
+      "options": [
+        "A robe, a ring and sandals",
+        "A crown and a sword",
+        "Work clothes",
+        "A hat and gloves"
+      ]
+    },
+    {
+      "id": "father-11",
+      "kind": "order",
+      "ages": ["middle", "older"],
+      "ask": "Put these in the right order.",
+      "why": "He was lost, and is found.",
+      "verse": "Luke 15:12–24",
+      "events": [
+        "He asks for his share",
+        "He wastes his money",
+        "He feeds pigs",
+        "His father runs to him"
+      ]
+    },
+    {
+      "id": "father-12",
+      "kind": "clues",
+      "ages": ["middle", "older"],
+      "ask": "Who am I?",
+      "why": "I am the older brother. My father asked me in too.",
+      "verse": "Luke 15:25–32",
+      "clues": [
+        "I am a son in this story.",
+        "I heard music and dancing.",
+        "I was angry and stayed outside."
+      ],
+      "options": ["The older brother", "The younger brother", "A servant", "The father"]
+    },
+    {
+      "id": "father-13",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What did the son plan to ask his father?",
+      "why": "He no longer felt worthy to be a son.",
+      "verse": "Luke 15:19",
+      "options": [
+        "Make me one of your workers",
+        "Give me more money",
+        "Send my brother away",
+        "Let me sleep here once"
+      ]
+    },
+    {
+      "id": "father-14",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What did the father say to the older son?",
+      "why": "“You are always with me, and all that is mine is yours.”",
+      "verse": "Luke 15:31",
+      "options": [
+        "All that is mine is yours",
+        "Go to your room",
+        "You are right",
+        "Be like your brother"
+      ]
+    },
+    {
+      "id": "father-15",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "To whom did Jesus tell this story?",
+      "why": "They complained that Jesus ate with sinners.",
+      "verse": "Luke 15:1–3",
+      "options": [
+        "People who complained about him",
+        "Only to children",
+        "Roman soldiers",
+        "King Herod"
+      ]
+    },
+    {
+      "id": "father-16",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "You broke a window and nobody saw it. What does the story teach?",
+      "why": "Come back, tell the truth, and be forgiven.",
+      "verse": "Luke 15:18–21",
+      "options": ["Tell the truth and say sorry", "Blame your brother", "Hide it", "Run away"]
+    },
+    {
+      "id": "father-17",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "Whom does the father in this story show us?",
+      "why": "God is glad over everyone who comes back.",
+      "verse": "Luke 15:7, 20",
+      "options": ["God", "Moses", "A king", "Peter"]
+    }
+  ]
+}

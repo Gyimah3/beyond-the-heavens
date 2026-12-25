@@ -44,7 +44,7 @@ test("the packaged app starts, saves and projects", async ({ folder }) => {
     // Lesson pictures lie beside the program, so only a packaged app can show that they are there.
     await operator.getByRole("button", { name: "Home", exact: true }).click();
     await operator.getByRole("button", { name: /^Children/ }).click();
-    const picture = operator.locator(".lesson-card img");
+    const picture = operator.locator(".lesson-card img").first();
     await expect
       .poll(() => picture.evaluate((image) => (image as HTMLImageElement).naturalWidth))
       .toBeGreaterThan(1000);

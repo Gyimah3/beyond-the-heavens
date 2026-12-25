@@ -154,12 +154,16 @@ export function Children(props: ChildrenProps) {
           ))}
         </fieldset>
         <div className="children-shelf">
-          <section aria-label={en.lessons}>
+          <section aria-label={en.lessons} className="lesson-cards">
             {shelf?.lessons.map((lesson) => (
-              <article key={lesson.id} className="lesson-card">
-                <img src={pictureUrl(lesson.picture)} alt="" />
+              <article
+                key={lesson.id}
+                className="lesson-card"
+                aria-labelledby={`lesson-${lesson.id}`}
+              >
+                <img src={pictureUrl(lesson.picture)} alt="" loading="lazy" />
                 <div>
-                  <h2>{lesson.title}</h2>
+                  <h2 id={`lesson-${lesson.id}`}>{lesson.title}</h2>
                   <p>{lesson.remember}</p>
                   <small>{lesson.passage}</small>
                   <div>
