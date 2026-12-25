@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, expect, test } from "@playwright/test";
-import { quickText, words } from "./app";
+import { enterWorship, quickText, words } from "./app";
 
 /** Drives the released program as a person gets it. Set BTH_PROGRAM to its full path. */
 const program = process.env["BTH_PROGRAM"];
@@ -31,6 +31,7 @@ test("the installed app starts and projects", async () => {
       .toBe(1);
     const context = browser!.contexts()[0]!;
     const operator = context.pages()[0]!;
+    await enterWorship(operator);
     await (await quickText(operator)).fill("Amazing grace");
     const opening = context.waitForEvent("page");
     await operator.getByLabel("Projector").selectOption("window");
