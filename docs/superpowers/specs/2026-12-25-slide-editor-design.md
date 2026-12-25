@@ -45,9 +45,17 @@ One screen of its own inside Worship: title bar, tabs with tools, slides on the 
 
 The words on the canvas are typed into the drawn text itself. We change the data and draw again; the browser never edits the page by itself, except while an accent is being composed.
 
+With nothing selected, the tools for letters work on all words of the slide, and the background, layout and design are on the first tab. "Back" is always at the top left. Slides that nobody used are not kept.
+
+## Templates
+
+The church profiles in `packages/content/src/profiles` hold the templates as data: a design and slides whose examples are prompts, so they cannot reach the church by mistake. A denomination says which come first and adds its own. The gallery draws the real slides.
+
 ## PowerPoint files
 
 They are read in the page, which is a sandbox without access to files, by our own code: a small ZIP reader with limits, a small XML reader that refuses DTDs, and a reader for shapes, words, pictures, backgrounds, notes, tables, masters and layouts. The result is checked by the same schema as any other presentation. What could not be read is listed for the user.
+
+Saving goes the other way. The finished page is written with every position, color and size, next to a theme, a master and all layouts, so that the file can also be edited further. Our fonts become Arial, Georgia and Verdana, because Office may not have ours. Backgrounds that move or are dimmed, and videos, become still pictures. The main process asks where the file goes; the page never names a path.
 
 ## First version
 

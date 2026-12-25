@@ -22,12 +22,19 @@ export function allowPictureAddresses(): void {
   ]);
 }
 
+/** Where a picture lies, by its id. Null when there is none. */
+export function pictureFile(looks: Looks, lessonFolder: string, id: string): string | null {
+  const [, lesson] = /^lesson:([a-z0-9-]{1,60})$/.exec(id) ?? [];
+  return lesson ? join(lessonFolder, `${lesson}.webp`) : looks.pictureFile(id);
+}
+
+export const typeOfPicture = (file: string): string => types[extname(file)]!;
+
 /** Pages ask for bth-picture://own/<id>. Nothing else on the computer can be read this way. */
 export function servePictures(looks: Looks, lessonFolder: string): void {
   protocol.handle(SCHEME, async ({ url, headers }) => {
     const id = new URL(url).pathname.slice(1);
-    const [, lesson] = /^lesson:([a-z0-9-]{1,60})$/.exec(id) ?? [];
-    const file = lesson ? join(lessonFolder, `${lesson}.webp`) : looks.pictureFile(id);
+    const file = pictureFile(looks, lessonFolder, id);
     if (!file) return new Response(null, { status: 404 });
     const { size } = await stat(file);
     const range = byteRange(headers.get("range"), size);
@@ -37,7 +44,7 @@ export function servePictures(looks: Looks, lessonFolder: string): void {
     return new Response(body, {
       status: range ? 206 : 200,
       headers: {
-        "content-type": types[extname(file)]!,
+        "content-type": typeOfPicture(file),
         "content-length": `${end - start + 1}`,
         "accept-ranges": "bytes",
         ...(range && { "content-range": `bytes ${start}-${end}/${size}` }),

@@ -362,6 +362,22 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       setAdding(false);
     }
   };
+  const saveFile = async (of: Presentation) => {
+    if (adding) return;
+    setNotice({ text: en.slideEditor.savingFile });
+    try {
+      const { savePowerPoint } = await import("./slides/savePowerPoint");
+      const design = findDesign(of, themes, settings.theme);
+      const { bytes, hasStills } = await savePowerPoint(of, design, bridge.readPicture);
+      const isSaved = await bridge.saveSlideFile({ name: nameOfSlides(of), bytes });
+      const { fileSaved, fileSavedStill } = en.slideEditor;
+      setNotice(isSaved ? { text: hasStills ? fileSavedStill : fileSaved } : null);
+    } catch (error) {
+      console.error("Could not save a PowerPoint file", error);
+      setNotice(null);
+      setProblem(en.slideEditor.fileNotSaved);
+    }
+  };
   const beginSlides = (next: Presentation) => {
     dropUnused();
     begun.current = { id: next.id, before: opened };
@@ -1008,7 +1024,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             onMissing={() => setProblem(en.pictureMissing)}
             onNew={chooseTemplate}
             onOpenFile={(file) => void openFile(file)}
-            onSaveFile={() => {}}
+            onSaveFile={(of) => void saveFile(of)}
             onDelete={deleteAllSlides}
             onDone={(last) => {
               dropUnused(last);

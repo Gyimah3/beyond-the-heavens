@@ -60,6 +60,25 @@ export const newPictureSchema: z.ZodType<NewPicture> = z.union([
   pictureSchema.extend({ path: z.string().min(1).max(5000) }),
 ]);
 
+/** A picture as it lies on the disk, for a file that takes it elsewhere. */
+export interface PictureContent {
+  bytes: Uint8Array<ArrayBuffer>;
+  type: string;
+}
+
+/** A PowerPoint file that a page has made. The main process asks where it goes. */
+export interface SlideFile {
+  name: string;
+  bytes: Uint8Array;
+}
+const LARGEST_SLIDE_FILE = 1_000_000_000;
+export const slideFileSchema: z.ZodType<SlideFile> = z.strictObject({
+  name: z.string().max(500),
+  bytes: z
+    .instanceof(Uint8Array)
+    .refine(({ length }) => length > 0 && length <= LARGEST_SLIDE_FILE),
+});
+
 const teamNumber = z.int().min(0).max(3);
 const boardSchema: z.ZodType<QuizBoard> = z.object({
   phase: z.enum(["start", "reading", "asking", "answering", "told", "over"]),
@@ -348,6 +367,10 @@ export interface OperatorBridge extends LiveBridge {
   /** Give the bytes of a WebP picture, or the video or GIF file that the user chose. */
   addPicture: (about: AboutPicture, source: Uint8Array | File) => Promise<Picture>;
   removePicture: (id: string) => Promise<void>;
+  /** Null when it is lost. */
+  readPicture: (id: string) => Promise<PictureContent | null>;
+  /** Asks where to save it. False when the user cancels. */
+  saveSlideFile: (file: SlideFile) => Promise<boolean>;
   /** Whether the app ended by accident while something was live. */
   wasInterrupted: () => Promise<boolean>;
   getStorageProblem: () => Promise<StorageProblem | null>;

@@ -382,5 +382,9 @@ export const slideEditor = {
   open: "Open",
   openFile: "Open a PowerPoint file",
   saveCopy: "Save a Copy",
+  savingFile: "Making the file…",
+  fileSaved: "The PowerPoint file is saved.",
+  fileSavedStill: "The PowerPoint file is saved. Videos are still pictures in it.",
+  fileNotSaved: "The file could not be saved. Try another folder.",
   saveFile: "Save a Copy as a PowerPoint file",
 };

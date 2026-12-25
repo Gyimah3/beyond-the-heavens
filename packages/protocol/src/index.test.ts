@@ -4,6 +4,7 @@ import {
   defaultSongSettings,
   liveCommandSchema,
   projectorChoiceSchema,
+  slideFileSchema,
   songSchema,
   songSettingsSchema,
   themeSchema,
@@ -91,4 +92,13 @@ test("a look can hold nothing that reaches outside the app", () => {
   expect(valid({ picture: "https://example.com/a.webp" })).toBe(false);
   expect(valid({ color: "red" })).toBe(false);
   expect(valid({ dim: 100 })).toBe(false);
+});
+
+test("a slide file has a name and bytes, and nothing that says where it goes", () => {
+  const file = { name: "Sermon", bytes: new Uint8Array([80, 75]) };
+  const accepted = (value: unknown) => slideFileSchema.safeParse(value).success;
+  expect(accepted(file)).toBe(true);
+  expect(accepted({ ...file, path: "/etc/hosts" })).toBe(false);
+  expect(accepted({ ...file, bytes: "PK" })).toBe(false);
+  expect(accepted({ ...file, bytes: new Uint8Array() })).toBe(false);
 });

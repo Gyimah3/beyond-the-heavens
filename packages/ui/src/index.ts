@@ -7,5 +7,6 @@ export { fontFamily } from "./fontFamily";
 export { PageScreen, PageView } from "./PageView";
 export type { TextEditing } from "./PageView";
 export { Screen } from "./Screen";
+export { ownPicture } from "./ownPictures";
 export { pictureUrl } from "./pictureUrl";
 export { useLiveState } from "./useLiveState";

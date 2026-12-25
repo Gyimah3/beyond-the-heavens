@@ -131,7 +131,7 @@ function start(): void {
     wasInterrupted,
     getStorageProblem: storage.problem,
     songs: createSongDesk(storage, () => operator, today),
-    looks: createLookDesk(storage, () => operator),
+    looks: createLookDesk(storage, beside("lessons"), () => operator),
     bibles,
     presentations: storage.presentations,
     services: storage.services,
