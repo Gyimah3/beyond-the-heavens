@@ -7,3 +7,4 @@ dist-dev
 coverage
 docs/superpowers
 .superpowers
+packages/content/src/books

@@ -40,6 +40,18 @@ test("gives temporary settings when the file cannot be opened", () => {
   expect(settings.get("draft")).toBe("text");
 });
 
+test("hymns are there from the start, also when the file cannot be opened", () => {
+  vi.spyOn(console, "error").mockImplementation(() => undefined);
+  const good = openStorage(folder, "2026-12-25");
+  expect(good.songs.search("blessed assurance", [])).not.toEqual([]);
+  good.close();
+  const unusable = join(folder, "other");
+  mkdirSync(join(unusable, "library.db"), { recursive: true });
+  const temporary = openStorage(unusable, "2026-12-25");
+  expect(temporary.songs.search("blessed assurance", [])).not.toEqual([]);
+  temporary.close();
+});
+
 test("keeps going when the disk is full, and catches up when it is not", () => {
   vi.spyOn(console, "error").mockImplementation(() => undefined);
   const onProblem = vi.fn<(problem: string | null) => void>();

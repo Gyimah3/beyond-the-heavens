@@ -1,0 +1,192 @@
+{
+ "id": "general",
+ "hymnal": null,
+ "copyright": "Public domain",
+ "language": "en",
+ "songs": [
+  {
+   "id": "holy-holy-holy",
+   "title": "Holy, Holy, Holy",
+   "author": "Reginald Heber",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Holy, holy, holy! Lord God Almighty!\nEarly in the morning our song shall rise to thee;\nHoly, holy, holy, merciful and mighty!\nGod in Three Persons, blessèd Trinity!"
+    },
+    {
+     "name": "v2",
+     "text": "Holy, holy, holy! all the saints adore thee,\nCasting down their golden crowns around the glassy sea;\nCherubim and seraphim falling down before thee,\nWhich wert, and art, and evermore shalt be."
+    },
+    {
+     "name": "v3",
+     "text": "Holy, holy, holy! though the darkness hide thee,\nThough the eye of sinful man thy glory may not see,\nOnly thou art holy, there is none beside thee,\nPerfect in power, in love, and purity."
+    },
+    {
+     "name": "v4",
+     "text": "Holy, holy, holy! Lord God Almighty!\nAll thy works shall praise thy name, in earth, and sky, and sea;\nHoly, holy, holy, merciful and mighty!\nGod in Three Persons, blessèd Trinity!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "when-i-survey",
+   "title": "When I Survey the Wondrous Cross",
+   "author": "Isaac Watts",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "When I survey the wondrous cross\nOn which the Prince of glory died,\nMy richest gain I count but loss,\nAnd pour contempt on all my pride."
+    },
+    {
+     "name": "v2",
+     "text": "Forbid it, Lord, that I should boast,\nSave in the death of Christ, my God;\nAll the vain things that charm me most,\nI sacrifice them to his blood."
+    },
+    {
+     "name": "v3",
+     "text": "See, from his head, his hands, his feet,\nSorrow and love flow mingled down!\nDid e'er such love and sorrow meet,\nOr thorns compose so rich a crown?"
+    },
+    {
+     "name": "v4",
+     "text": "Were the whole realm of nature mine,\nThat were a present far too small;\nLove so amazing, so divine,\nDemands my soul, my life, my all."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "abide-with-me",
+   "title": "Abide with Me",
+   "author": "Henry Francis Lyte",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Abide with me! fast falls the eventide;\nThe darkness deepens; Lord, with me abide!\nWhen other helpers fail, and comforts flee,\nHelp of the helpless, O abide with me!"
+    },
+    {
+     "name": "v2",
+     "text": "Swift to its close ebbs out life's little day;\nEarth's joys grow dim, its glories pass away;\nChange and decay in all around I see;\nO thou who changest not, abide with me!"
+    },
+    {
+     "name": "v3",
+     "text": "I need thy presence every passing hour;\nWhat but thy grace can foil the tempter's power?\nWho like thyself my guide and stay can be?\nThrough cloud and sunshine, O abide with me!"
+    },
+    {
+     "name": "v4",
+     "text": "I fear no foe, with thee at hand to bless;\nIlls have no weight, and tears no bitterness:\nWhere is death's sting? where, grave, thy victory?\nI triumph still if thou abide with me!"
+    },
+    {
+     "name": "v5",
+     "text": "Hold thou thy cross before my closing eyes,\nShine through the gloom, and point me to the skies:\nHeaven's morning breaks, and earth's vain shadows flee;\nIn life and death, O Lord, abide with me!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "come-thou-fount",
+   "title": "Come, Thou Fount of Every Blessing",
+   "author": "Robert Robinson",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O come, thou fount of every blessing,\nTune my heart to sing thy grace;\nStreams of mercy, never ceasing,\nCall for songs of loudest praise.\nTeach me some melodious sonnet,\nSung by flaming tongues above;\nPraise thy mount; I'm fixed upon it,\nMount of God's unchanging love!"
+    },
+    {
+     "name": "v2",
+     "text": "Here I raise my Ebenezer;\nHither by thy help I'm come;\nAnd I hope, by thy good pleasure,\nSafely to arrive at home.\nJesus sought me when a stranger,\nWandering from the fold of God;\nHe, to rescue me from danger,\nInterposed with precious blood."
+    },
+    {
+     "name": "v3",
+     "text": "O to grace how great a debtor\nDaily I'm constrained to be!\nLet that grace now, like a fetter,\nBind my wandering heart to thee.\nProne to wander, Lord, I feel it;\nProne to leave the God I love;\nHere's my heart; O take and seal it,\nSeal it from my courts above."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "blessed-assurance",
+   "title": "Blessed Assurance, Jesus Is Mine",
+   "author": "Fanny J. Crosby",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Blessed assurance, Jesus is mine!\nO what a foretaste of glory divine!\nHeir of salvation, purchased of God,\nBorn of his Spirit, washed in his blood."
+    },
+    {
+     "name": "c",
+     "text": "This is my story, this is my song,\nPraising my Saviour all the day long;\nThis is my story, this is my song,\nPraising my Saviour all the day long."
+    },
+    {
+     "name": "v2",
+     "text": "Perfect submission, perfect delight,\nVisions of rapture now burst on my sight.\nAngels descending, bring from above\nEchoes of mercy, whispers of love."
+    },
+    {
+     "name": "v3",
+     "text": "Perfect submission, all is at rest,\nI in my Saviour am happy and blest,\nWatching and waiting, looking above,\nFilled with his goodness, lost in his love."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "all-hail-the-power",
+   "title": "All Hail the Power of Jesus' Name",
+   "author": "Edward Perronet",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "All hail the power of Jesus' name!\nLet angels prostrate fall;\nBring forth the royal diadem,\nAnd crown him Lord of all!\nBring forth the royal diadem,\nAnd crown him Lord of all!"
+    },
+    {
+     "name": "v2",
+     "text": "Let every kindred, every tribe,\nOn this terrestrial ball,\nTo him all majesty ascribe,\nAnd crown him Lord of all!\nTo him all majesty ascribe,\nAnd crown him Lord of all!"
+    },
+    {
+     "name": "v3",
+     "text": "Oh, that with yonder sacred throng,\nWe at his feet may fall,\nJoin in the everlasting song,\nAnd crown him Lord of all!\nJoin in the everlasting song,\nAnd crown him Lord of all!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "joy-to-the-world",
+   "title": "Joy to the World",
+   "author": "Isaac Watts",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Joy to the world! the Lord is come;\nLet earth receive her King;\nLet every heart prepare him room,\nAnd heaven and nature sing,\nAnd heaven and nature sing,\nAnd heaven and nature sing."
+    },
+    {
+     "name": "v2",
+     "text": "Joy to the world! the Saviour reigns;\nLet men their songs employ;\nWhile fields and floods, rocks, hills and plains\nRepeat the sounding joy,\nRepeat the sounding joy,\nRepeat, repeat the sounding joy."
+    },
+    {
+     "name": "v3",
+     "text": "He rules the world with truth and grace,\nAnd makes the nations prove\nThe glories of his righteousness,\nAnd wonders of his love,\nAnd wonders of his love,\nAnd wonders, and wonders of his love."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "how-firm-a-foundation",
+   "title": "How Firm a Foundation",
+   "author": "",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "How firm a foundation, ye saints of the Lord,\nIs laid for your faith in his excellent word!\nWhat more can he say than to you he hath said,\nTo you who for refuge to Jesus have fled?\nTo you who for refuge to Jesus have fled?"
+    },
+    {
+     "name": "v2",
+     "text": "'Fear not, I am with thee, O be not dismayed;\nFor I am thy God, I will still give thee aid:\nI'll strengthen thee, help thee, and cause thee to stand,\nUpheld by my righteous, omnipotent hand,\nUpheld by my righteous, omnipotent hand."
+    },
+    {
+     "name": "v3",
+     "text": "'When through the deep waters I call thee to go,\nThe rivers of sorrow shall not overflow;\nFor I will be near thee, thy troubles to bless,\nAnd sanctify to thee thy deepest distress,\nAnd sanctify to thee thy deepest distress."
+    },
+    {
+     "name": "v4",
+     "text": "'The soul that on Jesus hath leaned for repose,\nI will not, I will not desert to his foes;\nThat soul, though all hell should endeavor to shake,\nI'll never, no, never, no never forsake,\nI'll never, no, never, no never forsake.'"
+    }
+   ],
+   "order": []
+  }
+ ]
+}

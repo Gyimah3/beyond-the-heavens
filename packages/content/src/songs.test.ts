@@ -1,0 +1,227 @@
+import type { Song } from "@bth/core";
+import { parseLyrics } from "@bth/core";
+import { beforeEach, describe, expect, test } from "vitest";
+import { books, profiles } from "./library";
+import { openDatabase } from "./database";
+import { createSongs } from "./songs";
+import type { Songs } from "./songs";
+
+const make = (id: string, title: string, lyrics: string, part: Partial<Song> = {}): Song => ({
+  id,
+  title,
+  author: "",
+  copyright: "",
+  ccli: "",
+  language: "",
+  ...parseLyrics(lyrics),
+  numbers: [],
+  ...part,
+});
+
+function memorySongs(): Songs {
+  const result = openDatabase(":memory:");
+  if (!result.ok) throw new Error(result.reason);
+  return createSongs(result.db);
+}
+
+let songs: Songs;
+const find = (query: string, hymnals: string[] = []) =>
+  songs.search(query, hymnals).map(({ id }) => id);
+
+beforeEach(() => {
+  songs = memorySongs();
+});
+
+describe("saving", () => {
+  const song = make("a", "River of Light", "one\n\nChorus\ntwo", {
+    author: "A. Writer",
+    copyright: "© 2020",
+    ccli: "7",
+    language: "en",
+    order: ["c", "v1"],
+    numbers: [{ hymnal: "Blue Book", number: "48" }],
+  });
+
+  test("keeps everything about a song", () => {
+    songs.save(song);
+    expect(songs.get("a")).toEqual(song);
+    expect(songs.get("b")).toBeNull();
+  });
+
+  test("saving again replaces the song, also for search", () => {
+    songs.save(song);
+    songs.save({ ...song, title: "Stream", numbers: [] });
+    expect(songs.get("a")?.title).toBe("Stream");
+    expect(find("river")).toEqual([]);
+    expect(find("48")).toEqual([]);
+    expect(find("stream")).toEqual(["a"]);
+  });
+
+  test("a deleted song leaves the list and can come back", () => {
+    songs.save(song);
+    songs.remove("a");
+    expect([find("river"), find(""), find("48"), songs.all()]).toEqual([[], [], [], []]);
+    songs.restore("a");
+    expect(find("river")).toEqual(["a"]);
+  });
+});
+
+describe("search", () => {
+  test("finds by the start of words in title, author and lyrics, in any order", () => {
+    songs.save(make("a", "River of Light", "Morning breaks over the hills", { author: "Mensah" }));
+    songs.save(make("b", "Evening", "Stars above"));
+    for (const query of ["light riv", "RIVER", "mensah", "over the hil", "mor bre"]) {
+      expect(find(query)).toEqual(["a"]);
+    }
+  });
+
+  test("puts titles before words inside a song", () => {
+    songs.save(make("words", "Another", "grace upon grace upon grace"));
+    songs.save(make("inside", "The Day of Grace", "x"));
+    songs.save(make("start", "Grace Abounds", "x"));
+    songs.save(make("exact", "Grace", "x"));
+    expect(find("grace")).toEqual(["exact", "start", "inside", "words"]);
+  });
+
+  test("shows the line that matched", () => {
+    songs.save(make("a", "Title", "first line\nThe Hills are bright\nlast"));
+    expect(songs.search("hills bright", [])[0]?.line).toBe("The Hills are bright");
+    expect(songs.search("title", [])[0]?.line).toBe("first line");
+  });
+
+  test("accents, apostrophes and Ghanaian letters may be left out, or typed", () => {
+    songs.save(make("a", "Ɔdɔ yɛ", "Heav’n's señor ev'ry"));
+    for (const query of ["odo ye", "Ɔdɔ", "heavns", "heav'n", "senor", "every", "ev'ry"]) {
+      expect([query, find(query)]).toEqual([query, ["a"]]);
+    }
+  });
+
+  test("forgives typing mistakes, but prefers what was typed", () => {
+    songs.save(make("a", "Amazing Light", "wonderful"));
+    songs.save(make("b", "Amzi", "other"));
+    expect(find("amazign light")).toEqual(["a"]);
+    expect(find("wondreful")).toEqual(["a"]);
+    expect(find("amzi")).toEqual(["b"]);
+    expect(find("zzzzqqqq")).toEqual([]);
+  });
+
+  test("still finds a line that is remembered a little wrong", () => {
+    songs.save(make("a", "One", "bright morning over quiet hills"));
+    songs.save(make("b", "Two", "nothing here"));
+    expect(find("bright evening over quiet hills")[0]).toBe("a");
+  });
+
+  test("a number finds that hymn, first in the hymnals this church uses", () => {
+    const number = (hymnal: string) => ({ numbers: [{ hymnal, number: "48" }] });
+    songs.save(make("a", "A", "x", number("Blue Book")));
+    songs.save(make("b", "B", "x", number("Christ in Song")));
+    songs.save(make("c", "48 Hours", "x"));
+    songs.save(make("d", "D", "x", { numbers: [{ hymnal: "Blue Book", number: "480" }] }));
+    expect(find("48", ["Christ in Song"])).toEqual(["b", "a", "c"]);
+    expect(find("48", ["Blue Book"])).toEqual(["a", "b", "c"]);
+    expect(find("cis 48")).toEqual(["b"]);
+    expect(find("Blue 48")).toEqual(["a"]);
+    expect(find("048")).toEqual(["a", "b"]);
+  });
+
+  test("an empty search shows what was used last, then the rest by title", () => {
+    for (const title of ["Cedar", "Ash", "Birch"]) songs.save(make(title, title, "x"));
+    songs.markUsed("Cedar");
+    expect(find(" ")).toEqual(["Cedar", "Ash", "Birch"]);
+  });
+
+  test("odd input is only text", () => {
+    songs.save(make("a", "Plain", "x"));
+    for (const query of ['"', "* OR", "title:plain", "-", "(", "NEAR(", "%", "'; DROP"]) {
+      expect(() => find(query)).not.toThrow();
+    }
+  });
+});
+
+describe("importing", () => {
+  test("skips songs that are already here, and keeps other versions", () => {
+    const first = make("1", "River", "one\ntwo");
+    expect(songs.add([first, { ...first, id: "2", title: "RIVER" }])).toBe(1);
+    expect(songs.add([{ ...first, id: "3" }, make("4", "River", "one\nthree")])).toBe(1);
+    expect(songs.all().map(({ id }) => id)).toEqual(["1", "4"]);
+  });
+
+  test("a song that was deleted can be imported again", () => {
+    const song = make("1", "River", "one");
+    songs.save(song);
+    songs.remove("1");
+    expect(songs.add([{ ...song, id: "2" }])).toBe(1);
+  });
+});
+
+describe("bundled hymns", () => {
+  test("are added once, so deleted ones stay away and changed ones stay changed", () => {
+    songs.addBooks(books);
+    songs.remove("christ-in-song-1908:205");
+    songs.addBooks(books);
+    expect(songs.get("christ-in-song-1908:205")).toBeNull();
+    expect(songs.all()).toHaveLength(945 + 8 - 1);
+  });
+
+  test("each church sees its own version first", () => {
+    songs.addBooks(books);
+    const first = (query: string, id: string) =>
+      find(query, profiles.find((profile) => profile.id === id)!.hymnals)[0];
+    expect(first("holy holy holy", "general")).toBe("general:holy-holy-holy");
+    expect(first("holy holy holy", "seventh-day-adventist")).toBe("christ-in-song-1908:327");
+    expect(first("205", "seventh-day-adventist")).toBe("christ-in-song-1908:205");
+    expect(first("a foretaste of glory divine", "seventh-day-adventist")).toBe(
+      "christ-in-song-1908:205",
+    );
+  });
+
+  test("are complete and clean", () => {
+    songs.addBooks(books);
+    for (const song of songs.all()) {
+      const text = song.sections.map((section) => section.text).join("\n");
+      expect(song.title).toMatch(/^[^_"|]*\p{L}[^_"|]*$/u);
+      expect(song.title).not.toContain("--");
+      expect(text).not.toMatch(/[[\]{}=_*<>#|�]|^\d|Chorus|Refrain| {2}|\n\n/m);
+      expect(song.sections.every((section) => section.text.length > 10)).toBe(true);
+      expect(song.copyright).toBe("Public domain");
+    }
+  });
+});
+
+test("every church profile is complete", () => {
+  expect(profiles[0]?.id).toBe("general");
+  expect(new Set(profiles.map(({ id }) => id)).size).toBe(profiles.length);
+  const known = books.map(({ hymnal }) => hymnal);
+  for (const { name, hymnals } of profiles) {
+    expect(name).not.toBe("");
+    for (const hymnal of hymnals) expect(known).toContain(hymnal);
+  }
+});
+
+test("finds a song among 10,000 in less than a tenth of a second", () => {
+  const letters = (n: number) =>
+    `${n}`.replace(/\d/g, (digit) => "aeioubdfgk"[Number(digit)]!).padStart(4, "w");
+  const line = (n: number) =>
+    Array.from({ length: 8 }, (_, i) => letters((n * 7 + i * 13) % 5000)).join(" ");
+  songs.add(
+    Array.from({ length: 10_000 }, (_song, n) =>
+      make(`${n}`, `Song ${n}`, Array.from({ length: 16 }, (_, i) => line(n + i)).join("\n")),
+    ),
+  );
+  for (const query of [
+    "song 77",
+    "word12 word25",
+    "s",
+    "wrod4321",
+    "",
+    "song word1 wxrd2 nothing",
+  ]) {
+    songs.search(query, []);
+    const times = Array.from({ length: 5 }, () => {
+      const start = performance.now();
+      songs.search(query, []);
+      return performance.now() - start;
+    });
+    expect({ query, fast: Math.min(...times) < 100 }).toEqual({ query, fast: true });
+  }
+}, 60_000);
