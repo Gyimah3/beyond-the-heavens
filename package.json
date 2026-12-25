@@ -28,7 +28,7 @@
     "package:test": "pnpm build && pnpm --filter @bth/desktop package:test && pnpm --filter @bth/desktop e2e:packaged"
   },
   "devDependencies": {
-    "@types/node": "^24.19.5",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "fast-check": "^5.0.1",
     "oxlint": "^1.98.0",
