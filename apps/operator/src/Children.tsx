@@ -43,6 +43,7 @@ import type { KeepPicture } from "./lessonMedia";
 import { LessonTemplates } from "./LessonTemplates";
 import type { MediaSources } from "./MediaPicker";
 import { OurLessonCard } from "./OurLessonCard";
+import { isWarning } from "./liveStatus";
 import { PlayControls } from "./PlayControls";
 import { playSound } from "./sounds";
 import type { Sound } from "./sounds";
@@ -480,7 +481,9 @@ function ClassScreen(
     <figure data-testid="class-screen" className="live" data-reaching={isLive && reaching}>
       <figcaption>
         <strong>{isLive ? en.classSees : en.onlyYouSee}</strong>
-        <output>{isLive ? status : en.notShownYet}</output>
+        <output data-warning={isLive && isWarning(status)}>
+          {isLive ? status : en.notShownYet}
+        </output>
       </figcaption>
       <div className="frame">
         {isLive && live ? (

@@ -148,6 +148,13 @@
   background: var(--control-hover);
 }
 
+/* The general look of a chosen button writes white on blue. Here the blue is pale. */
+:is(.tool, .item, .design, .shape, .pane-name)[aria-pressed="true"]:is(*, :hover:enabled) {
+  border-color: var(--line);
+  background: var(--control-hover);
+  color: var(--text);
+}
+
 .ribbon {
   border-bottom: 1px solid var(--line);
   background: var(--panel);
@@ -388,14 +395,14 @@
   gap: 0.1rem;
 }
 
-.menu h3 {
+.menu h2 {
   grid-column: 1 / -1;
   margin: 0.5rem 0.4rem 0.2rem;
   color: var(--quiet);
   font-size: 0.8rem;
 }
 
-.menu h3:first-child {
+.menu h2:first-child {
   margin-top: 0.2rem;
 }
 

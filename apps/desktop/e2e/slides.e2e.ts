@@ -380,6 +380,22 @@ test("a slide can be made with the keyboard alone", async ({ launch }) => {
   await expect(objects(operator)).toHaveCount(3);
 });
 
+test("what is chosen in the slide editor can be read in the light look too", async ({ launch }) => {
+  const { operator } = await launch();
+  await button(operator, "Light screen").click();
+  await beginSlides(operator, "Light");
+  for (const name of ["Home", "Design", "Transitions"]) {
+    await tab(operator, name);
+    expect(await accessibilityProblems(operator)).toEqual([]);
+  }
+  await tab(operator, "Home");
+  for (const name of ["Background", "Font color", "Line spacing", "Arrange"]) {
+    await button(operator, name).click();
+    expect(await accessibilityProblems(operator)).toEqual([]);
+    await operator.keyboard.press("Escape");
+  }
+});
+
 test("the slide editor is accessible and fits a small window", async ({ launch }) => {
   const app = await launch();
   const { operator } = app;

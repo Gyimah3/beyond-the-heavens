@@ -12,7 +12,7 @@ import type {
 } from "../slides/model";
 import { sizeOf, slideLayouts } from "../slides/model";
 import type { DrawnObject, DrawnText } from "../slides/page";
-import { backgroundOf, drawPage } from "../slides/page";
+import { backgroundOf, drawPage, isDecor } from "../slides/page";
 import type { Look } from "../theme";
 import type { Named } from "./drawings";
 import {
@@ -185,7 +185,6 @@ export async function writePowerPoint(options: WriteOptions): Promise<Uint8Array
     // Every place has an id of its own, so that it is found again after drawing.
     const places = { ...slide, objects: slide.objects.map((one) => ({ ...one, id: one.slot! })) };
     const page = drawPage(places, design, size, { prompt });
-    const isDecor = ({ id }: DrawnObject) => id.startsWith("decor ");
     const behind = page.objects.filter(isDecor).map((drawn) => {
       return { drawn, named: { id: nextId(), name: "Decoration" } };
     });

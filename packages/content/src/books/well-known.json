@@ -1,0 +1,1852 @@
+{
+ "id": "well-known-hymns",
+ "hymnal": null,
+ "copyright": "Public domain",
+ "language": "en",
+ "songs": [
+  {
+   "id": "all-glory-laud-and-honor",
+   "title": "All Glory, Laud, and Honor",
+   "author": "Theodulph of Orleans, tr. John M. Neale",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "All glory, laud, and honor,\nTo thee, Redeemer, King,\nTo whom the lips of children\nMade sweet hosannas ring.\nThou art the King of Israel,\nThou David's royal Son,\nWho in the Lord's name comest,\nThe King and Blessed One."
+    },
+    {
+     "name": "v2",
+     "text": "The company of angels\nAre praising thee on high,\nAnd we with all creation\nIn chorus make reply.\nThe people of the Hebrews\nWith psalms before thee went;\nOur prayer and praise and anthems\nBefore thee we present."
+    },
+    {
+     "name": "v3",
+     "text": "To thee, before thy passion,\nThey sang their hymns of praise;\nTo thee, now high exalted,\nOur melody we raise.\nThou didst accept their praises;\nAccept the prayers we bring,\nWho in all good delightest,\nThou good and gracious King."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "all-people-that-on-earth-do-dwell",
+   "title": "All People That on Earth Do Dwell",
+   "author": "William Kethe",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "All people that on earth do dwell,\nSing to the Lord with cheerful voice.\nHim serve with mirth, his praise forth tell;\nCome ye before him and rejoice."
+    },
+    {
+     "name": "v2",
+     "text": "Know that the Lord is God indeed;\nWithout our aid he did us make;\nWe are his folk, he doth us feed,\nAnd for his sheep he doth us take."
+    },
+    {
+     "name": "v3",
+     "text": "O enter then his gates with praise;\nApproach with joy his courts unto;\nPraise, laud, and bless his name always,\nFor it is seemly so to do."
+    },
+    {
+     "name": "v4",
+     "text": "For why! the Lord our God is good;\nHis mercy is forever sure;\nHis truth at all times firmly stood,\nAnd shall from age to age endure."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "away-in-a-manger",
+   "title": "Away in a Manger",
+   "author": "Unknown, first printed in 1885",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Away in a manger,\nNo crib for his bed,\nThe little Lord Jesus\nLaid down his sweet head,\nThe stars in the sky\nLooked down where he lay,\nThe little Lord Jesus,\nAsleep in the hay."
+    },
+    {
+     "name": "v2",
+     "text": "The cattle are lowing,\nThe poor baby wakes,\nBut little Lord Jesus,\nNo crying he makes.\nI love thee, Lord Jesus,\nLook down from the sky,\nAnd stay by my side\nUntil morning is nigh."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "blessed-jesus-at-thy-word",
+   "title": "Blessed Jesus, at Thy Word",
+   "author": "Tobias Clausnitzer, tr. Catherine Winkworth",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Blessed Jesus, at Thy word,\nWe have gathered all to hear Thee;\nBy Thy word our hearts were stirred,\nNow to seek and love and fear Thee.\nBy Thy teachings sweet and holy,\nLet us learn to love Thee solely."
+    },
+    {
+     "name": "v2",
+     "text": "All our knowledge, sense, and sight,\nLie in deepest darkness shrouded;\nTill Thy Spirit breaks our night,\nWith His beams of truth unclouded.\nHe alone to God can win us,\nHe who works all good within us."
+    },
+    {
+     "name": "v3",
+     "text": "Glorious Lord, Thyself impart!\nLight of light, from God proceeding.\nOpen Thou our ears and heart;\nHelp us, by Thy Spirit's pleading.\nHear the cry Thy people raises!\nHear, and bless our prayer and praises!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "bread-of-the-world",
+   "title": "Bread of the World",
+   "author": "Reginald Heber",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Bread of the world in mercy broken,\nWine of the soul in mercy shed,\nBy whom the words of life were spoken,\nAnd in whose death our sins are dead;"
+    },
+    {
+     "name": "v2",
+     "text": "Look on the heart by sorrow broken,\nLook on the tears by sinners shed;\nAnd be Thy feast to us the token\nThat by Thy grace our souls are fed."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "breathe-on-me-breath-of-god",
+   "title": "Breathe on Me, Breath of God",
+   "author": "Edwin Hatch",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Breathe on me, breath of God,\nFill me with life anew,\nThat I may love what Thou dost love,\nAnd do what Thou wouldst do."
+    },
+    {
+     "name": "v2",
+     "text": "Breathe on me, breath of God,\nUntil my heart is pure,\nUntil with Thee I will one will,\nTo do and to endure."
+    },
+    {
+     "name": "v3",
+     "text": "Breathe on me, breath of God,\nTill I am wholly Thine,\nUntil this earthly part of me\nGlows with Thy fire divine."
+    },
+    {
+     "name": "v4",
+     "text": "Breathe on me, breath of God,\nSo shall I constant be,\nAnd live with Thee the perfect life\nOf Thine eternity."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "by-christ-redeemed",
+   "title": "By Christ Redeemed",
+   "author": "George Rawson",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "By Christ redeemed, in Christ restored,\nWe keep the memory adored,\nAnd show the death of our dear Lord,\nUntil He come."
+    },
+    {
+     "name": "v2",
+     "text": "His broken body in our stead\nIs here, in this memorial bread;\nAnd so our feeble love is fed,\nUntil He come."
+    },
+    {
+     "name": "v3",
+     "text": "His fearful drops of agony,\nHis life blood shed for us we see;\nThe wine shall tell the mystery,\nUntil He come."
+    },
+    {
+     "name": "v4",
+     "text": "And thus that dark betrayal night,\nWith the last advent unite,\nThe shame, the glory, by this rite,\nUntil He come."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "children-of-the-heavenly-king",
+   "title": "Children of the Heavenly King",
+   "author": "John Cennick",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Children of the heavenly King,\nAs we journey, sweetly sing;\nSing your Saviour's worthy praise,\nGlorious in his works and ways."
+    },
+    {
+     "name": "v2",
+     "text": "We are traveling home to God,\nIn the way the Fathers trod;\nThey are happy now, and we\nSoon their happiness shall see."
+    },
+    {
+     "name": "v3",
+     "text": "Lift your eyes, ye sons of light,\nZion's city is in sight;\nThere our endless home shall be,\nThere our Lord we soon shall see."
+    },
+    {
+     "name": "v4",
+     "text": "Lord, obediently we go,\nGladly leaving all below;\nOnly thou our Leader be,\nAnd we still will follow thee."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "christ-is-made-the-sure-foundation",
+   "title": "Christ Is Made the Sure Foundation",
+   "author": "Latin, tr. John M. Neale",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Christ is made the sure foundation,\nChrist the head and cornerstone,\nChosen of the Lord, and precious,\nBinding all the Church in one;\nHoly Zion's help for ever,\nAnd her confidence alone."
+    },
+    {
+     "name": "v2",
+     "text": "All that dedicated city,\nDearly loved of God on high,\nIn exultant jubilation\nPours perpetual melody;\nGod the One in Three adoring\nIn glad hymns eternally."
+    },
+    {
+     "name": "v3",
+     "text": "To this temple, where we call thee,\nCome, O Lord of Hosts, today;\nWith thy wonted loving-kindness\nHear thy servants as they pray,\nAnd thy fullest benediction\nShed within its walls alway."
+    },
+    {
+     "name": "v4",
+     "text": "Here vouchsafe to all thy servants\nWhat they ask of thee of gain;\nWhat they gain from thee, for ever\nWith the blest to retain,\nAnd hereafter in thy glory\nEvermore with thee to reign."
+    },
+    {
+     "name": "v5",
+     "text": "Laud and honor to the Father,\nLaud and honor to the Son,\nLaud and honor to the Spirit,\nEver Three, and ever One,\nConsubstantial, co-eternal,\nWhile unending ages run."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "christ-the-lord-is-risen-today",
+   "title": "Christ the Lord Is Risen Today",
+   "author": "Charles Wesley",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Christ the Lord is risen today, Alleluia!\nSons of man and angels say, Alleluia!\nRaise your joys and triumphs high, Alleluia!\nSing, ye heavens, and earth reply, Alleluia!"
+    },
+    {
+     "name": "v2",
+     "text": "Lives again our glorious King, Alleluia!\nWhere, O death, is now thy sting? Alleluia!\nOnce he died our souls to save, Alleluia!\nWhere's thy victory, boasting grave? Alleluia!"
+    },
+    {
+     "name": "v3",
+     "text": "Love's redeeming work is done, Alleluia!\nFought the fight, the battle won, Alleluia!\nDeath in vain forbids him rise, Alleluia!\nChrist has opened paradise, Alleluia!"
+    },
+    {
+     "name": "v4",
+     "text": "Soar we now where Christ has led, Alleluia!\nFollowing our exalted Head, Alleluia!\nMade like him, like him we rise, Alleluia!\nOurs the cross, the grave, the skies, Alleluia!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "christian-seek-not-yet-repose",
+   "title": "Christian, Seek Not Yet Repose",
+   "author": "Charlotte Elliott",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Christian, seek not yet repose,\nCast thy dreams of ease away;\nThou art in the midst of foes;\nWatch and pray!"
+    },
+    {
+     "name": "v2",
+     "text": "Gird thy heavenly armor on,\nWear it ever, night and day;\nAmbushed lies the evil one;\nWatch and pray!"
+    },
+    {
+     "name": "v3",
+     "text": "Hear the victors who o'ercame;\nStill they mark each warrior's way;\nAll with one sweet voice exclaim:\nWatch and pray!"
+    },
+    {
+     "name": "v4",
+     "text": "Hear, above all, hear thy Lord,\nHim thou lovest to obey;\nHide within thy heart His word;\nWatch and pray!"
+    },
+    {
+     "name": "v5",
+     "text": "Watch, as if on that alone\nHung the issue of the day;\nPray that help may be sent down;\nWatch and pray!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "come-ye-thankful-people-come",
+   "title": "Come, Ye Thankful People, Come",
+   "author": "Henry Alford",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Come, ye thankful people, come,\nRaise the song of harvest home;\nAll is safely gathered in,\nEre the winter storms begin.\nGod our Maker doth provide\nFor our wants to be supplied;\nCome to God's own temple, come;\nRaise the song of harvest home!"
+    },
+    {
+     "name": "v2",
+     "text": "We ourselves are God's own field,\nFruit unto His praise to yield;\nWheat and tares together sown,\nUnto joy or sorrow grown;\nFirst the blade and then the ear,\nThen the full corn shall appear;\nGrant, O harvest Lord, that we\nWholesome grain and pure may be."
+    },
+    {
+     "name": "v3",
+     "text": "For the Lord our God shall come,\nAnd shall take His harvest home;\nFrom His field shall purge away\nAll that doth offend, that day;\nGive His angels charge at last\nIn the fire the tares to cast;\nBut the fruitful ears to store\nIn His garner evermore."
+    },
+    {
+     "name": "v4",
+     "text": "Then, thou church triumphant, come,\nRaise the song of harvest home;\nAll are safely gathered in,\nFree from sorrow, free from sin,\nThere, forever purified,\nIn God's garner to abide;\nCome, ten thousand angels, come,\nRaise the glorious harvest home!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "dear-lord-and-father-of-mankind",
+   "title": "Dear Lord and Father of Mankind",
+   "author": "John G. Whittier",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Dear Lord and Father of mankind,\nForgive our feverish ways;\nReclothe us in our rightful mind,\nIn purer lives Thy service find,\nIn deeper reverence, praise."
+    },
+    {
+     "name": "v2",
+     "text": "In simple trust like theirs who heard,\nBeside the Syrian sea,\nThe gracious calling of the Lord,\nLet us, like them, without a word,\nRise up and follow Thee."
+    },
+    {
+     "name": "v3",
+     "text": "O Sabbath rest by Galilee,\nO calm of hills above!\nWhere Jesus knelt to share with thee\nThe silence of eternity,\nInterpreted by love."
+    },
+    {
+     "name": "v4",
+     "text": "Drop thy still dews of quietness,\nTill all our strivings cease,\nTake from our souls the strain and stress,\nAnd let our ordered lives confess\nThe beauty of thy peace."
+    },
+    {
+     "name": "v5",
+     "text": "Breathe through the heats of our desire,\nThy coolness and thy balm;\nLet sense be dumb, let flesh retire;\nSpeak through the earthquake, wind, and fire,\nO still small voice of calm!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "father-lead-me-day-by-day",
+   "title": "Father, Lead Me Day by Day",
+   "author": "John P. Hopps",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Father, lead me day by day,\nEver in Thine own sweet way;\nTeach me to be pure and true;\nShow me what I ought to do."
+    },
+    {
+     "name": "v2",
+     "text": "When in danger, make me brave;\nMake me know that Thou canst save;\nKeep me safe by Thy dear side;\nLet me in Thy love abide."
+    },
+    {
+     "name": "v3",
+     "text": "When I'm tempted to do wrong,\nMake me steadfast, wise, and strong;\nAnd when all alone I stand,\nShield me with Thy mighty hand."
+    },
+    {
+     "name": "v4",
+     "text": "May I do the good I know,\nBe Thy loving child below,\nThen at last go home to Thee,\nEvermore Thy child to be."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "from-all-that-dwell-below-the-skies",
+   "title": "From All That Dwell Below the Skies",
+   "author": "Isaac Watts",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "From all that dwell below the skies\nLet the Creator's praise arise;\nLet His almighty name be sung\nThrough every land, by every tongue."
+    },
+    {
+     "name": "v2",
+     "text": "Eternal are Thy mercies, Lord,\nEternal truth attends Thy word;\nThy praise shall sound from shore to shore,\nTill suns shall rise and set no more."
+    },
+    {
+     "name": "v3",
+     "text": "Your lofty themes, ye mortals, bring,\nIn songs of praise divinely sing;\nGod's great salvation loud proclaim,\nAnd shout for joy His glorious name."
+    },
+    {
+     "name": "v4",
+     "text": "In every land begin the song,\nTo every land the strains belong;\nIn cheerful sounds all voices raise,\nAnd fill the world with loudest praise."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "god-will-take-care-of-you",
+   "title": "God Will Take Care of You",
+   "author": "Civilla D. Martin",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Be not dismayed whate'er betide,\nGod will take care of you;\nBeneath his wings of love abide,\nGod will take care of you;"
+    },
+    {
+     "name": "c",
+     "text": "God will take care of you,\nThrough every day,\nO'er all the way,\nHe will take care of you,\nGod will take care of you."
+    },
+    {
+     "name": "v2",
+     "text": "Through days of toil when heart doth fail,\nGod will take care of you;\nWhen dangers fierce your path assail,\nGod will take care of you."
+    },
+    {
+     "name": "v3",
+     "text": "All you may need he will provide,\nGod will take care of you;\nNothing you ask will be denied,\nGod will take care of you."
+    },
+    {
+     "name": "v4",
+     "text": "No matter what may be the test,\nGod will take care of you;\nLean, weary one upon his breast,\nGod will take care of you."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "god-of-our-fathers-whose-almighty-hand",
+   "title": "God of Our Fathers, Whose Almighty Hand",
+   "author": "Daniel C. Roberts",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "God of our fathers, Whose almighty hand\nLeads forth in beauty all the starry band\nOf shining worlds in splendor through the skies,\nOur grateful songs before Thy throne arise."
+    },
+    {
+     "name": "v2",
+     "text": "Thy love divine hath led us in the past,\nIn this free land by Thee our lot is cast,\nBe Thou our Ruler, Guardian, Guide and Stay,\nThy Word our law, Thy paths our chosen way."
+    },
+    {
+     "name": "v3",
+     "text": "From war's alarms, from deadly pestilence,\nBe Thy strong arm our ever sure defense;\nThy true religion in our hearts increase,\nThy bounteous goodness nourish us in peace."
+    },
+    {
+     "name": "v4",
+     "text": "Refresh Thy people on their toilsome way,\nLead us from night to never ending day;\nFill all our lives with love and grace divine,\nAnd glory, laud, and praise be ever Thine."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "hail-the-day-that-sees-him-rise",
+   "title": "Hail the Day That Sees Him Rise",
+   "author": "Charles Wesley",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Hail the day that sees Him rise, Alleluia!\nGlorious to His native skies; Alleluia!\nChrist, awhile to mortals giv'n, Alleluia!\nEnters now the highest heav'n! Alleluia!"
+    },
+    {
+     "name": "v2",
+     "text": "There the glorious triumph waits; Alleluia!\nLift your heads, eternal gates! Alleluia!\nWide unfold the radiant scene; Alleluia!\nTake the King of glory in! Alleluia!"
+    },
+    {
+     "name": "v3",
+     "text": "See! He lifts His hands above; Alleluia!\nSee! He shows the prints of love: Alleluia!\nHark! His gracious lips bestow, Alleluia!\nBlessings on His Church below. Alleluia!"
+    },
+    {
+     "name": "v4",
+     "text": "Lord beyond our mortal sight, Alleluia!\nRaise our hearts to reach Thy height, Alleluia!\nThere Thy face unclouded see, Alleluia!\nFind our heav'n of heav'ns in Thee. Alleluia!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "hail-thou-once-despised-jesus",
+   "title": "Hail, Thou Once Despised Jesus",
+   "author": "John Bakewell",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Hail, thou once despised Jesus!\nHail, thou Galilean King!\nThou didst suffer to release us;\nThou didst free salvation bring.\nHail, thou agonizing Saviour,\nBearer of thy sin and shame!\nBy thy merits we find favor;\nLife is given through thy name."
+    },
+    {
+     "name": "v2",
+     "text": "Paschal Lamb, by God appointed,\nAll our sins on thee were laid:\nBy almighty love anointed,\nThou hast full atonement made:\nAll thy people are forgiven,\nThrough the virtue of thy blood;\nOpened is the gate of heaven;\nPeace is made 'twixt man and God."
+    },
+    {
+     "name": "v3",
+     "text": "Jesus, hail! enthroned in glory,\nThere forever to abide;\nAll the heavenly hosts adore thee,\nSeated at thy Father's side:\nThere for sinners thou art pleading;\nThere thou dost our place prepare:\nEver for us interceding,\nTill in glory we appear."
+    },
+    {
+     "name": "v4",
+     "text": "Worship, honor, power, and blessing,\nThou art worthy to receive;\nLoudest praises, without ceasing,\nMeet it is for us to give.\nHelp, ye bright angelic spirits;\nBring your sweetest, noblest lays;\nHelp to sing our Saviour's merits;\nHelp to chant Immanuel's praise!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "have-thine-own-way-lord",
+   "title": "Have Thine Own Way, Lord",
+   "author": "Adelaide A. Pollard",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Have Thine own way, Lord!\nHave Thine own way!\nThou art the potter, I am the clay.\nMold me and make me\nAfter Thy will,\nWhile I am waiting,\nYielded and still."
+    },
+    {
+     "name": "v2",
+     "text": "Have Thine own way, Lord!\nHave Thine own way!\nSearch me and try me,\nMaster today!\nWhiter than snow, Lord,\nWash me just now,\nAs in Thy presence\nHumbly I bow."
+    },
+    {
+     "name": "v3",
+     "text": "Have Thine own way, Lord!\nHave Thine own way!\nWounded and weary,\nHelp me, I pray!\nPower, all power,\nSurely is Thine!\nTouch me and heal me,\nSavior divine!"
+    },
+    {
+     "name": "v4",
+     "text": "Have Thine own way, Lord!\nHave Thine own way!\nHold o'er my being\nAbsolute sway.\nFill with Thy Spirit\nTill all shall see\nChrist only, always,\nLiving in me!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "how-beauteous-are-their-feet",
+   "title": "How Beauteous Are Their Feet",
+   "author": "Isaac Watts",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "How beauteous are their feet\nWho stand on Zion's hill;\nWho bring salvation on their tongues,\nAnd words of peace reveal!"
+    },
+    {
+     "name": "v2",
+     "text": "How charming is their voice,\nSo sweet the tidings are:\nZion, behold thy Savior King;\nHe reigns and triumphs here!"
+    },
+    {
+     "name": "v3",
+     "text": "How happy are our ears,\nThat hear the joyful sound\nWhich kings and prophets waited for,\nAnd sought, but never found!"
+    },
+    {
+     "name": "v4",
+     "text": "How blessed are our eyes,\nThat see this heavenly light;\nProphets and kings desired it long,\nBut died without the sight!"
+    },
+    {
+     "name": "v5",
+     "text": "The watchmen join their voice,\nAnd tuneful notes employ;\nJerusalem breaks forth in songs,\nAnd deserts learn the joy."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "i-know-whom-i-have-believed",
+   "title": "I Know Whom I Have Believed",
+   "author": "Daniel W. Whittle",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "I know not why God's wondrous grace\nTo me he hath made known,\nNor why unworthy Christ in love\nRedeemed me for his own."
+    },
+    {
+     "name": "c",
+     "text": "But \"I know whom I have believed,\nAnd am persuaded that he is able\nTo keep that which I've committed\nUnto him against that day.\""
+    },
+    {
+     "name": "v2",
+     "text": "I know not how this saving faith\nTo me he did impart,\nNor how believing in his word\nWrought peace within my heart."
+    },
+    {
+     "name": "v3",
+     "text": "I know not how the Spirit moves,\nConvincing men of sin,\nRevealing Jesus through the Word,\nCreating faith in him."
+    },
+    {
+     "name": "v4",
+     "text": "I know not what of good or ill\nMay be reserved for me,\nOf weary ways or golden days,\nBefore his face I see."
+    },
+    {
+     "name": "v5",
+     "text": "I know not when my Lord may come,\nAt night or noonday fair,\nNor if I'll walk the vale with him,\nOr \"meet him in the air.\""
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "i-love-thy-kingdom-lord",
+   "title": "I Love Thy Kingdom, Lord",
+   "author": "Timothy Dwight",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "I love thy kingdom, Lord,\nThe house of thine abode,\nThe church our blest Redeemer saved\nWith his own precious blood."
+    },
+    {
+     "name": "v2",
+     "text": "I love thy church, O God;\nHer walls before thee stand,\nDear as the apple of thine eye,\nAnd graven on thy hand."
+    },
+    {
+     "name": "v3",
+     "text": "For her my tears shall fall,\nFor her my prayers ascend,\nTo her my cares and toils be given\nTill toils and cares shall end."
+    },
+    {
+     "name": "v4",
+     "text": "Sure as thy truth shall last,\nTo Zion shall be given\nThe brightest glories earth can yield,\nAnd brighter bliss of heaven."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "i-saw-one-weary",
+   "title": "I Saw One Weary",
+   "author": "Annie R. Smith",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "I saw one weary, sad, and torn,\nWith eager steps press on the way,\nWho long the hallowed cross had borne,\nStill looking for the promised day;\nWhile many a line of grief and care,\nUpon his brow was furrowed there;\nI asked what buoyed his spirits up,\n\"O this!\" said he, \"the blessed hope.\""
+    },
+    {
+     "name": "v2",
+     "text": "And one I saw, with sword and shield,\nWho boldly braved the world's cold frown,\nAnd fought, unyielding, on the field,\nTo win an everlasting crown.\nThough worn with toil, oppressed by foes,\nNo murmur from his heart arose;\nI asked what buoyed his spirits up,\n\"O this!\" said he, \"the blessed hope.\""
+    },
+    {
+     "name": "v3",
+     "text": "And there was one who left behind\nThe cherished friends of early years,\nAnd honor, pleasure, wealth resigned,\nTo tread the path bedewed with tears.\nThrough trials deep and conflict sore,\nYet still a smile of joy he wore;\nI asked what buoyed his spirits up,\n\"O this!\" said he, \"the blessed hope.\""
+    },
+    {
+     "name": "v4",
+     "text": "While pilgrims here we journey on\nIn this dark vale of sin and gloom,\nThrough tribulation, hate, and scorn,\nOr through the portals of the tomb,\nTill our returning King shall come\nTo take His exile captives home,\nO! what can buoy the spirits up?\n'Tis this alone, the blessed hope."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "i-will-sing-the-wondrous-story",
+   "title": "I Will Sing the Wondrous Story",
+   "author": "Francis H. Rowley",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "I will sing the wondrous story\nOf the Christ who died for me,\nHow he left his home in glory,\nFor the cross on Calvary."
+    },
+    {
+     "name": "c",
+     "text": "Yes, I'll sing the wondrous story\nOf the Christ who died for me,\nSing it with the saints in glory,\nGathered by the crystal sea."
+    },
+    {
+     "name": "v2",
+     "text": "I was lost, but Jesus found me,\nFound the sheep that went astray;\nThrew his loving arms around me,\nDrew me back into his way."
+    },
+    {
+     "name": "v3",
+     "text": "I was bruised, but Jesus healed me,\nFaint was I from many a fall,\nSight was gone and fears possessed me,\nBut he freed me from them all."
+    },
+    {
+     "name": "v4",
+     "text": "Days of darkness still come o'er me,\nSorrow's paths I often tread,\nBut the Saviour still is with me,\nBy his hand I'm safely led."
+    },
+    {
+     "name": "v5",
+     "text": "He will keep me till the river\nRolls its waters at my feet;\nThen he'll bear me safely over,\nWhere the loved ones I shall meet."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "im-a-pilgrim",
+   "title": "I'm a Pilgrim",
+   "author": "Mary S. B. Dana",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "I'm a pilgrim, and I'm a stranger;\nI can tarry, I can tarry but a night;\nDo not detain me, for I am going\nTo where the fountains are ever flowing."
+    },
+    {
+     "name": "c",
+     "text": "I'm a pilgrim, and I'm a stranger;\nI can tarry, I can tarry but a night."
+    },
+    {
+     "name": "v2",
+     "text": "There the glory is ever shining!\nO, my longing heart, my longing heart is there;\nHere in this country so dark and dreary,\nI long have wandered forlorn and weary."
+    },
+    {
+     "name": "v3",
+     "text": "There's the city to which I journey;\nMy Redeemer, my Redeemer is its light!\nThere is no sorrow, nor any sighing,\nNor any tears there, or any dying."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "in-christ-there-is-no-east-or-west",
+   "title": "In Christ There Is No East or West",
+   "author": "John Oxenham",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "In Christ there is no east nor west,\nIn Him no south or north;\nBut one great fellowship of love\nThroughout the whole wide earth."
+    },
+    {
+     "name": "v2",
+     "text": "In Him shall true hearts everywhere\nTheir high communion find;\nHis service is the golden cord\nClose binding all mankind."
+    },
+    {
+     "name": "v3",
+     "text": "Join hands, then, brothers of the faith,\nWhate'er your race may be.\nWho serves my Father as a son\nIs surely kin to me."
+    },
+    {
+     "name": "v4",
+     "text": "In Christ now meet both east and west,\nIn Him meet south and north;\nAll Christly souls are one in Him\nThroughout the whole wide earth."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "jesus-shall-reign-whereer-the-sun",
+   "title": "Jesus Shall Reign Where'er the Sun",
+   "author": "Isaac Watts",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Jesus shall reign where'er the sun\nDoes his successive journeys run,\nHis kingdom spread from shore to shore,\nTill moons shall wax and wane no more."
+    },
+    {
+     "name": "v2",
+     "text": "For him shall endless prayer be made,\nAnd praises throng to crown his head;\nHis name, like sweet perfume, shall rise\nWith every morning sacrifice."
+    },
+    {
+     "name": "v3",
+     "text": "People and realms of every tongue\nDwell on his love with sweetest song,\nAnd infant voices shall proclaim\nTheir early blessings on his name."
+    },
+    {
+     "name": "v4",
+     "text": "Blessings abound where'er he reigns;\nThe prisoner leaps to loose his chains,\nThe weary find eternal rest,\nAnd all the sons of want are blest."
+    },
+    {
+     "name": "v5",
+     "text": "Let every creature rise and bring\nPeculiar honors to our King;\nAngels descend with songs again,\nAnd earth repeat the loud Amen."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "jesus-friend-of-little-children",
+   "title": "Jesus, Friend of Little Children",
+   "author": "Walter J. Mathams",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Jesus, Friend of little children,\nBe a friend to me;\nTake my hand and ever keep me\nClose to Thee."
+    },
+    {
+     "name": "v2",
+     "text": "Teach me how to grow in goodness,\nDaily as I grow;\nThou hast been a child, and surely\nThou dost know."
+    },
+    {
+     "name": "v3",
+     "text": "Step by step, O, lead me onward,\nUpward into youth;\nWiser, stronger, still becoming\nIn Thy truth."
+    },
+    {
+     "name": "v4",
+     "text": "Never leave me, nor forsake me;\nEver be my friend;\nFor I need Thee from life's dawning\nTo its end."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "jesus-with-thy-church-abide",
+   "title": "Jesus, with Thy Church Abide",
+   "author": "Thomas B. Pollock",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Jesus, with thy Church abide,\nBe her Saviour, Lord, and Guide,\nWhile on earth her faith is tried:\nWe beseech thee, hear us."
+    },
+    {
+     "name": "v2",
+     "text": "May she guide the poor and blind,\nSeek the lost until she find,\nAnd the broken-hearted bind:\nWe beseech thee, hear us."
+    },
+    {
+     "name": "v3",
+     "text": "Save her love from growing cold,\nMake her watchmen strong and bold,\nFence her round, thy peaceful fold:\nWe beseech thee, hear us."
+    },
+    {
+     "name": "v4",
+     "text": "May her lamp of truth be bright,\nBid her bear aloft its light,\nBring all nations clearer sight:\nWe beseech thee, hear us."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "just-when-i-need-him-most",
+   "title": "Just When I Need Him Most",
+   "author": "William C. Poole",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Just when I need Him, Jesus is near,\nJust when I falter, just when I fear;\nReady to help me, ready to cheer,\nJust when I need Him most."
+    },
+    {
+     "name": "c",
+     "text": "Just when I need Him most,\nJust when I need Him most,\nJesus is near to comfort and cheer,\nJust when I need Him most."
+    },
+    {
+     "name": "v2",
+     "text": "Just when I need Him, Jesus is true,\nNever forsaking, all the way through,\nGiving for burdens pleasures anew,\nJust when I need Him most."
+    },
+    {
+     "name": "v3",
+     "text": "Just when I need Him, Jesus is strong,\nBearing my burdens all the day long;\nFor all my sorrow giving a song,\nJust when I need Him most."
+    },
+    {
+     "name": "v4",
+     "text": "Just when I need Him, He is my all,\nAnswering when upon Him I call;\nTenderly watching lest I should fall,\nJust when I need Him most."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "lead-on-o-king-eternal",
+   "title": "Lead On, O King Eternal",
+   "author": "Ernest W. Shurtleff",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Lead on, O King eternal,\nThe day of march has come;\nHenceforth in fields of conquest\nThy tents shall be our home.\nThrough days of preparation\nThy grace has made us strong;\nAnd now, O King eternal,\nWe lift our battle song."
+    },
+    {
+     "name": "v2",
+     "text": "Lead on, O King eternal,\nTill sin's fierce war shall cease,\nAnd holiness shall whisper\nThe sweet amen of peace.\nFor not with swords loud clashing,\nNor roll of stirring drums;\nWith deeds of love and mercy\nThe heavenly kingdom comes."
+    },
+    {
+     "name": "v3",
+     "text": "Lead on, O King eternal,\nWe follow, not with fears,\nFor gladness breaks like morning\nWhere'er Thy face appears.\nThy cross is lifted o'er us,\nWe journey in its light;\nThe crown awaits the conquest;\nLead on, O God of might."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "let-every-lamp-be-burning",
+   "title": "Let Every Lamp Be Burning",
+   "author": "F. E. Belden",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Let every lamp be burning bright,\nThe darkest hour is nearing;\nThe darkest hour of earth's long night,\nBefore the Lord's appearing."
+    },
+    {
+     "name": "c",
+     "text": "Then trim your lamps, my brethren dear,\nThen trim your lamps with godly fear;\nThe Master's coming draweth near,\nLet every lamp be burning."
+    },
+    {
+     "name": "v2",
+     "text": "Though thousands calmly slumber on,\nThe last great message spurning,\nWe'll rest our living faith upon\nHis promise of returning."
+    },
+    {
+     "name": "v3",
+     "text": "His word our lamp, His truth our guide,\nWe cannot be mistaken;\nThough dangers rise on every side,\nWe shall not be forsaken."
+    },
+    {
+     "name": "v4",
+     "text": "Then let good works with faith appear,\nTo help the world around us;\nObedience brings the blessing near\nWhen faith has firmly bound us."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "lift-up-your-heads-ye-mighty-gates",
+   "title": "Lift Up Your Heads, Ye Mighty Gates",
+   "author": "Georg Weissel, tr. Catherine Winkworth",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Lift up your heads, ye mighty gates!\nBehold the King of glory waits;\nThe King of kings is drawing near,\nThe Savior of the world is here."
+    },
+    {
+     "name": "v2",
+     "text": "The Lord is just, a helper tried;\nMercy is ever at His side;\nHis kingly crown is holiness,\nHis scepter, pity in distress."
+    },
+    {
+     "name": "v3",
+     "text": "O blest the land, the city blest,\nWhere Christ the Ruler is confessed!\nO happy hearts and happy homes\nTo whom this King in triumph comes!"
+    },
+    {
+     "name": "v4",
+     "text": "Fling wide the portals of your heart;\nMake it a temple, set apart\nFrom earthly use for heaven's employ,\nAdorned with prayer, and love, and joy."
+    },
+    {
+     "name": "v5",
+     "text": "Redeemer, come; I open wide\nMy heart to Thee; here, Lord, abide.\nLet me Thy inner presence feel,\nThy grace and love in me reveal."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "lord-of-our-life",
+   "title": "Lord of Our Life",
+   "author": "Matthäus von Löwenstern, tr. Philip Pusey",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Lord of our life, and God of our salvation,\nStar of our night, and hope of every nation,\nHear and receive Thy church's supplication,\nLord God Almighty."
+    },
+    {
+     "name": "v2",
+     "text": "Lord, Thou canst help when earthly armor faileth;\nLord, Thou canst save when deadly sin assaileth;\nLord, o'er Thy rock nor death nor hell prevaileth;\nGrant us Thy peace, Lord;"
+    },
+    {
+     "name": "v3",
+     "text": "Peace in our hearts our evil thoughts assuaging;\nPeace in Thy church, where brothers are engaging;\nPeace, when the world its busy war is waging;\nSend us, O Savior."
+    },
+    {
+     "name": "v4",
+     "text": "Grant us Thy help till foes are backward driven;\nGrant them Thy truth that they may be forgiven;\nGrant peace on earth, and, after we have striven,\nPeace in Thy heaven."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "lord-we-come-before-thee-now",
+   "title": "Lord, We Come Before Thee Now",
+   "author": "William Hammond",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Lord, we come before Thee now,\nAt Thy feet we humbly bow;\nO do not our suit disdain!\nShall we seek Thee, Lord, in vain?\nShall we seek Thee, Lord, in vain?"
+    },
+    {
+     "name": "v2",
+     "text": "Lord, on Thee our souls depend;\nIn compassion now descend,\nFill our hearts with Thy rich grace,\nTune our lips to sing Thy praise,\nTune our lips to sing Thy praise."
+    },
+    {
+     "name": "v3",
+     "text": "Send some message from Thy word\nThat may joy and peace afford;\nLet Thy Spirit now impart\nFull salvation to each heart,\nFull salvation to each heart."
+    },
+    {
+     "name": "v4",
+     "text": "Comfort those who weep and mourn,\nLet the time of joy return;\nThose that are cast down lift up,\nMake them strong in faith and hope,\nMake them strong in faith and hope."
+    },
+    {
+     "name": "v5",
+     "text": "Grant that all may seek, and find\nThee a God supremely kind;\nHeal the sick, the captive free;\nLet us all rejoice in Thee,\nLet us all rejoice in Thee."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "lord-while-for-all-mankind-we-pray",
+   "title": "Lord, While for All Mankind We Pray",
+   "author": "John R. Wreford",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Lord, while for all mankind we pray\nOf every clime and coast,\nO hear us for our native land,\nThe land we love the most!"
+    },
+    {
+     "name": "v2",
+     "text": "O guard our shores from every foe,\nWith peace our borders bless;\nWith prosperous times our cities crown,\nOur fields with plenteousness!"
+    },
+    {
+     "name": "v3",
+     "text": "Unite us in the sacred love\nOf knowledge, truth, and Thee;\nAnd let our hills and valleys shout\nThe songs of liberty."
+    },
+    {
+     "name": "v4",
+     "text": "Lord of the nations, thus to Thee\nOur country we commend;\nBe Thou her Refuge and her trust,\nHer everlasting friend."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "make-me-a-captive-lord",
+   "title": "Make Me a Captive, Lord",
+   "author": "George Matheson",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Make me a captive, Lord,\nAnd then I shall be free;\nForce me to render up my sword,\nAnd I shall conqueror be.\nI sink in life's alarms\nWhen by myself I stand;\nImprison me within Thine arms,\nAnd strong shall be my hand."
+    },
+    {
+     "name": "v2",
+     "text": "My heart is weak and poor\nTill it a master find;\nIt has no spring of action sure;\nIt varies with the wind.\nIt cannot freely move\nTill Thou hast wrought its chain;\nEnslave it with Thy matchless love,\nAnd deathless it shall reign."
+    },
+    {
+     "name": "v3",
+     "text": "My will is not my own\nTill Thou hast made it Thine;\nIf it would reach a monarch's throne,\nIt must its crown resign;\nIt only stands unbent,\nAmid the clashing strife,\nWhen on Thy bosom it has leant,\nAnd found in Thee its life."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "now-thank-we-all-our-god",
+   "title": "Now Thank We All Our God",
+   "author": "Martin Rinkart, tr. Catherine Winkworth",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Now thank we all our God\nWith heart and hands and voices,\nWho wondrous things hath done,\nIn whom His world rejoices;\nWho, from our mothers' arms,\nHath blessed us on our way\nWith countless gifts of love,\nAnd still is ours today."
+    },
+    {
+     "name": "v2",
+     "text": "O may this bounteous God\nThrough all our life be near us,\nWith ever joyful hearts\nAnd blessed peace to cheer us;\nAnd keep us still in grace,\nAnd guide us when perplexed;\nAnd free us from all ills,\nIn this world and the next."
+    },
+    {
+     "name": "v3",
+     "text": "All praise and thanks to God\nThe Father now be given;\nThe Son, and Him who reigns\nWith them in highest heaven;\nThe one eternal God,\nWhom earth and heaven adore;\nFor thus it was, is now,\nAnd shall be evermore."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "o-brother-be-faithful",
+   "title": "O Brother, Be Faithful",
+   "author": "Uriah Smith",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O brother, be faithful! soon Jesus will come,\nFor whom we have waited so long;\nO, soon we shall enter our glorious home,\nAnd join in the conqueror's song.\nO brother, be faithful! for why should we prove\nUnfaithful to Him who hath shown\nSuch deep, such unbounded and infinite love\nWho died to redeem us His own."
+    },
+    {
+     "name": "v2",
+     "text": "O brother, be faithful! the city of gold,\nPrepared for the good and the blest,\nIs waiting its portals of pearl to unfold,\nAnd welcome thee into thy rest.\nThen, brother, be faithful! not long shall we stay\nIn weariness here, and forlorn,\nTime's dark night of sorrow is wearing away,\nWe haste to the glorious morn."
+    },
+    {
+     "name": "v3",
+     "text": "O brother, be faithful! He soon will descend,\nCreation's omnipotent King,\nWhile legions of angels His chariot attend,\nAnd palm wreaths, of victory bring.\nO brother, be faithful! and soon shalt thou hear\nThy Savior pronounce the glad word,\nWell done, faithful servant, thy title is clear,\nTo enter the joy of thy Lord."
+    },
+    {
+     "name": "v4",
+     "text": "O brother, be faithful! eternity's years\nShall tell for thy faithfulness now,\nWhen bright smiles of gladness shall scatter thy tears,\nA coronet gleam on thy brow.\nO brother, be faithful! the promise is sure,\nThat waits for the faithful and tried;\nTo reign with the ransomed, immortal and pure,\nAnd ever with Jesus abide."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "o-come-all-ye-faithful",
+   "title": "O Come, All Ye Faithful",
+   "author": "Latin, tr. Frederick Oakeley",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O come, all ye faithful, joyful and triumphant,\nO come ye, O come ye to Bethlehem!\nCome and behold Him, born the King of angels!"
+    },
+    {
+     "name": "c",
+     "text": "O come, let us adore Him,\nO come, let us adore Him,\nO come, let us adore Him,\nChrist, the Lord!"
+    },
+    {
+     "name": "v2",
+     "text": "Sing, choirs of angels, sing in exultation,\nO sing all ye citizens of heaven above!\nGlory to God, all glory in the highest!"
+    },
+    {
+     "name": "v3",
+     "text": "Yea, Lord, we greet Thee, born this happy morning,\nJesus, to Thee be all glory given;\nWord of the Father, now in flesh appearing!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "o-come-o-come-emmanuel",
+   "title": "O Come, O Come, Emmanuel",
+   "author": "Latin, tr. John M. Neale and Henry Sloane Coffin",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O come, O come, Emmanuel,\nAnd ransom captive Israel,\nThat mourns in lonely exile here\nUntil the Son of God appear."
+    },
+    {
+     "name": "c",
+     "text": "Rejoice! Rejoice!\nEmmanuel shall come to thee,\nO Israel."
+    },
+    {
+     "name": "v2",
+     "text": "O come, Thou Wisdom from on high,\nAnd order all things, far and nigh;\nTo us the path of knowledge show,\nAnd cause us in her ways to go."
+    },
+    {
+     "name": "v3",
+     "text": "O come, Desire of nations, bind\nAll peoples in one heart and mind;\nBid envy, strife and quarrels cease;\nFill the whole world with heaven's peace."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "o-happy-band-of-pilgrims",
+   "title": "O Happy Band of Pilgrims",
+   "author": "Joseph the Hymnographer, tr. John M. Neale",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O happy band of pilgrims,\nIf onward ye will tread\nWith Jesus as your fellow,\nTo Jesus as your Head!"
+    },
+    {
+     "name": "v2",
+     "text": "O happy if ye labor\nAs Jesus did for men;\nO happy if ye hunger\nAs Jesus hungered then!"
+    },
+    {
+     "name": "v3",
+     "text": "The trials that beset you,\nThe sorrows ye endure,\nThe manifold temptations\nThat death alone can cure,"
+    },
+    {
+     "name": "v4",
+     "text": "What are they but His jewels\nOf right celestial worth?\nWhat are they but the ladder\nSet up to heaven on earth?"
+    },
+    {
+     "name": "v5",
+     "text": "O happy band of pilgrims,\nLook upward to the skies,\nWhere such a light affliction\nShall win you such a prize!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "o-love-of-god-how-strong-and-true",
+   "title": "O Love of God, How Strong and True",
+   "author": "Horatius Bonar",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O love of God, how strong and true!\nEternal, and yet ever new;\nUncomprehended and unbought,\nBeyond all knowledge and all thought."
+    },
+    {
+     "name": "v2",
+     "text": "O love of God, how deep and great,\nFar deeper than man's deepest hate;\nSelf-fed, self-kindled like the light,\nChangeless, eternal, infinite."
+    },
+    {
+     "name": "v3",
+     "text": "We read thee best in Him who came\nTo bear for us the cross of shame;\nSent by the Father from on high,\nOur life to live, our death to die."
+    },
+    {
+     "name": "v4",
+     "text": "We read thy power to bless and save,\nE'en in the darkness of the grave;\nStill more in resurrection light\nWe read the fullness of thy might."
+    },
+    {
+     "name": "v5",
+     "text": "O love of God, our shield and stay\nThrough all the perils of our way!\nEternal love, in thee we rest,\nForever safe, forever blest."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "o-perfect-love",
+   "title": "O Perfect Love",
+   "author": "Dorothy F. Gurney",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O perfect Love, all human thought transcending,\nLowly we kneel in prayer before Thy throne,\nThat theirs may be the love which knows no ending,\nWhom Thou forevermore dost join in one."
+    },
+    {
+     "name": "v2",
+     "text": "O perfect Life, be Thou their full assurance\nOf tender charity and steadfast faith,\nOf patient hope and quiet, brave endurance,\nWith childlike trust that fears nor pain nor death."
+    },
+    {
+     "name": "v3",
+     "text": "Grant them the joy which brightens earthly sorrow;\nGrant them the peace which calms all earthly strife,\nAnd to life's day the glorious unknown morrow\nThat dawns upon eternal love and life."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "o-sacred-head-now-wounded",
+   "title": "O Sacred Head, Now Wounded",
+   "author": "Latin, tr. Paul Gerhardt and James W. Alexander",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O sacred Head, now wounded,\nWith grief and shame weighed down,\nNow scornfully surrounded\nWith thorns, thine only crown:\nHow pale thou art with anguish,\nWith sore abuse and scorn!\nHow does that visage languish\nWhich once was bright as morn!"
+    },
+    {
+     "name": "v2",
+     "text": "What thou, my Lord, hast suffered\nWas all for sinners' gain;\nMine, mine was the transgression,\nBut thine the deadly pain.\nLo, here I fall, my Savior!\n'Tis I deserve thy place;\nLook on me with thy favor,\nVouchsafe to me thy grace."
+    },
+    {
+     "name": "v3",
+     "text": "What language shall I borrow\nTo thank thee, dearest friend,\nFor this thy dying sorrow,\nThy pity without end?\nO make me thine forever;\nAnd should I fainting be,\nLord, let me never, never\nOutlive my love for thee."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "o-solemn-thought",
+   "title": "O Solemn Thought",
+   "author": "Roswell F. Cottrell",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O solemn thought and can it be\nThe hour of judgment now is come\nWhich soon must fix our destiny,\nAnd seal the sinner's fearful doom?\nYes, it is so; the judgment hour\nIs swiftly hastening to its close;\nThen will the Judge, in mighty power,\nDescend in vengeance on His foes."
+    },
+    {
+     "name": "v2",
+     "text": "He who came down to earth to die\nAn offering for the sins of men,\nAnd then ascended up on high,\nAnd will ere long return again,\nIs standing now before the ark,\nAnd mercy seat and cherubim,\nTo plead His blood for saints, and make\nThe last remembrance of their sin."
+    },
+    {
+     "name": "v3",
+     "text": "The solemn moment is at hand\nWhen we who have His name confessed,\nEach in his lot must singly stand\nAnd pass the final, searching test.\nJesus! we hope in Thee alone;\nIn mercy now upon us look,\nConfess our names before the throne,\nAnd blot our sins from out Thy book."
+    },
+    {
+     "name": "v4",
+     "text": "O blessed Savior! may we feel\nThe full importance of this hour.\nInspire our hearts with holy zeal,\nAnd aid us by Thy Spirit's power,\nThat we may in Thy strength be strong,\nAnd brave the conflict valiantly;\nThen, on Mount Zion, join the song,\nAnd swell the notes of victory."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "o-zion-haste",
+   "title": "O Zion, Haste",
+   "author": "Mary A. Thomson",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "O Zion, haste, thy mission high fulfilling,\nTo tell to all the world that God is light,\nThat He who made all nations is not willing\nOne soul should perish, lost in shades of night."
+    },
+    {
+     "name": "c",
+     "text": "Publish glad tidings, tidings of peace;\nTidings of Jesus, redemption and release."
+    },
+    {
+     "name": "v2",
+     "text": "Proclaim to every people, tongue, and nation\nThat God, in whom they live and move, is love;\nTell how He stooped to save His lost creation,\nAnd died on earth that we might live above."
+    },
+    {
+     "name": "v3",
+     "text": "Give of thine own to bear the message glorious;\nGive of thy wealth to speed them on their way;\nPour out thy soul for them in prayer victorious;\nO Zion, haste to bring the brighter day."
+    },
+    {
+     "name": "v4",
+     "text": "He comes again; O Zion, ere thou meet Him,\nMake known to every heart His saving grace;\nLet none whom He hath ransomed fail to greet Him,\nThrough thy neglect, unfit to see His face."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "once-in-royal-davids-city",
+   "title": "Once in Royal David's City",
+   "author": "Cecil Frances Alexander",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Once in royal David's city\nStood a lowly cattle shed,\nWhere a mother laid her Baby\nIn a manger for His bed;\nMary was that mother mild,\nJesus Christ her little Child."
+    },
+    {
+     "name": "v2",
+     "text": "He came down to earth from heaven,\nWho is God and Lord of all,\nAnd His shelter was a stable,\nAnd His cradle was a stall;\nWith the poor, and mean, and lowly,\nLived on earth our Savior holy."
+    },
+    {
+     "name": "v3",
+     "text": "And through all His wondrous childhood\nHe would honor and obey,\nLove and watch the lowly mother\nIn whose gentle arms He lay.\nChristian children all must be\nMild, obedient, good as He."
+    },
+    {
+     "name": "v4",
+     "text": "And our eyes at last shall see Him,\nThrough His own redeeming love;\nFor that Child so dear and gentle\nIs our Lord in heaven above;\nAnd He leads His children on\nTo the place where He is gone."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "once-to-every-man-and-nation",
+   "title": "Once to Every Man and Nation",
+   "author": "James Russell Lowell",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Once to every man and nation,\nComes the moment to decide,\nIn the strife of truth with falsehood,\nFor the good or evil side;\nSome great cause, some great decision,\nOffering each the bloom or blight,\nAnd the choice goes by forever,\n'Twixt that darkness and that light."
+    },
+    {
+     "name": "v2",
+     "text": "Then to side with truth is noble,\nWhen we share her wretched crust,\nEre her cause bring fame and profit,\nAnd 'tis prosperous to be just;\nThen it is the brave man chooses\nWhile the coward stands aside,\nTill the multitude make virtue\nOf the faith they had denied."
+    },
+    {
+     "name": "v3",
+     "text": "By the light of burning martyrs,\nChrist, Thy bleeding feet we track,\nToiling up new Calv'ries ever\nWith the cross that turns not back;\nNew occasions teach new duties,\nTime makes ancient good uncouth,\nThey must upward still and onward,\nWho would keep abreast of truth."
+    },
+    {
+     "name": "v4",
+     "text": "Though the cause of evil prosper,\nYet the truth alone is strong;\nThough her portion be the scaffold,\nAnd upon the throne be wrong;\nYet that scaffold sways the future,\nAnd behind the dim unknown,\nStandeth God within the shadow,\nKeeping watch above His own."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "praise-to-the-lord-the-almighty",
+   "title": "Praise to the Lord, the Almighty",
+   "author": "Joachim Neander, tr. Catherine Winkworth",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Praise to the Lord, the Almighty, the King of creation!\nO my soul, praise Him, for He is thy health and salvation!\nAll ye who hear, now to His temple draw near;\nJoin ye in glad adoration!"
+    },
+    {
+     "name": "v2",
+     "text": "Praise to the Lord, Who o'er all things so wondrously reigneth,\nShieldeth thee under His wings, yea, so gently sustaineth!\nHast thou not seen how thy desires e'er have been\nGranted in what He ordaineth?"
+    },
+    {
+     "name": "v3",
+     "text": "Praise to the Lord, who doth prosper thy work and defend thee;\nSurely His goodness and mercy here daily attend thee.\nPonder anew what the Almighty can do,\nIf with His love He befriend thee."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "rejoice-ye-pure-in-heart",
+   "title": "Rejoice, Ye Pure in Heart",
+   "author": "Edward H. Plumptre",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Rejoice, ye pure in heart!\nRejoice, give thanks, and sing;\nYour festal banner wave on high,\nThe cross of Christ your King."
+    },
+    {
+     "name": "c",
+     "text": "Rejoice, rejoice, rejoice,\nGive thanks and sing."
+    },
+    {
+     "name": "v2",
+     "text": "With voice as full and strong\nAs ocean's surging praise,\nSend forth the sturdy hymns of old,\nThe psalms of ancient days."
+    },
+    {
+     "name": "v3",
+     "text": "With all the angel choirs,\nWith all the saints of earth,\nPour out the strains of joy and bliss,\nTrue rapture, noblest mirth."
+    },
+    {
+     "name": "v4",
+     "text": "Yes, on through life's long path,\nStill chanting as ye go;\nFrom youth to age, by night and day,\nIn gladness and in woe."
+    },
+    {
+     "name": "v5",
+     "text": "Praise Him who reigns on high,\nThe Lord whom we adore,\nThe Father, Son and Holy Ghost,\nOne God forever more."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "ride-on-ride-on-in-majesty",
+   "title": "Ride On! Ride On in Majesty",
+   "author": "Henry H. Milman",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Ride on! ride on in majesty!\nHark, all the tribes hosanna cry;\nO Savior meek, pursue Thy road\nWith palms and scattered garments strowed."
+    },
+    {
+     "name": "v2",
+     "text": "Ride on! ride on in majesty!\nIn lowly pomp ride on to die;\nO Christ, Thy triumphs now begin\nO'er captive death and conquered sin."
+    },
+    {
+     "name": "v3",
+     "text": "Ride on! ride on in majesty!\nThe winged squadrons of the sky\nLook down with sad and wondering eyes\nTo see the approaching sacrifice."
+    },
+    {
+     "name": "v4",
+     "text": "Ride on! ride on in majesty!\nIn lowly pomp ride on to die;\nBow Thy meek head to mortal pain,\nThen take, O God, Thy power and reign."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "shepherd-of-tender-youth",
+   "title": "Shepherd of Tender Youth",
+   "author": "Clement of Alexandria, tr. Henry M. Dexter",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Shepherd of tender youth,\nGuiding in love and truth,\nThrough devious ways;\nChrist our triumphant King,\nWe come Thy name to sing,\nHither our children bring\nTo shout Thy praise."
+    },
+    {
+     "name": "v2",
+     "text": "Thou art our holy Lord,\nThe all subduing Word,\nHealer of strife;\nThou didst Thyself abase,\nThat from sin's deep disgrace\nThou mightest save our race,\nAnd give us life."
+    },
+    {
+     "name": "v3",
+     "text": "Thou art the great High Priest;\nThou hast prepared the feast\nOf heavenly love;\nWhile in our mortal pain\nNone call on Thee in vain;\nHelp Thou dost not disdain,\nHelp from above."
+    },
+    {
+     "name": "v4",
+     "text": "Ever be Thou our Guide,\nOur Shepherd and our pride,\nOur staff and song;\nJesus, Thou Christ of God,\nBy Thy perennial word,\nLead us where Thou hast trod,\nMake our faith strong."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "silent-night-holy-night",
+   "title": "Silent Night, Holy Night",
+   "author": "Joseph Mohr, tr. John F. Young",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Silent night! holy night!\nAll is calm, all is bright\nRound yon virgin mother and Child,\nHoly Infant so tender and mild,\nSleep in heavenly peace,\nSleep in heavenly peace."
+    },
+    {
+     "name": "v2",
+     "text": "Silent night! holy night!\nShepherds quake at the sight,\nGlories stream from heaven afar,\nHeavenly hosts sing Alleluia;\nChrist, the Savior is born,\nChrist, the Savior is born."
+    },
+    {
+     "name": "v3",
+     "text": "Silent night! holy night!\nSon of God, love's pure light,\nRadiant beams from Thy holy face,\nWith the dawn of redeeming grace,\nJesus, Lord, at Thy birth,\nJesus, Lord, at Thy birth."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "spirit-divine-attend-our-prayers",
+   "title": "Spirit Divine, Attend Our Prayers",
+   "author": "Andrew Reed",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Spirit divine, attend our prayers,\nAnd make this house Thy home;\nDescend with all Thy gracious powers,\nO come, great Spirit, come!"
+    },
+    {
+     "name": "v2",
+     "text": "Come as the light; to us reveal\nOur emptiness and woe,\nAnd lead us in those paths of life\nWhereon the righteous go."
+    },
+    {
+     "name": "v3",
+     "text": "Come as the fire, and purge our hearts\nLike sacrificial flame;\nLet our whole soul an off'ring be\nTo our Redeemer's name."
+    },
+    {
+     "name": "v4",
+     "text": "Come as the dove, and spread Thy wings,\nThe wings of peaceful love;\nAnd let Thy church on earth become\nBlest as the church above."
+    },
+    {
+     "name": "v5",
+     "text": "Spirit divine, attend our prayers,\nMake a lost world Thy home;\nDescend with all Thy gracious powers,\nO come, great Spirit, come!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "spirit-of-god-descend-upon-my-heart",
+   "title": "Spirit of God, Descend Upon My Heart",
+   "author": "George Croly",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Spirit of God, descend upon my heart;\nWean it from earth; through all its pulses move;\nStoop to my weakness, mighty as thou art,\nAnd make me love thee as I ought to love."
+    },
+    {
+     "name": "v2",
+     "text": "I ask no dream, no prophet ecstasies,\nNo sudden rending of the veil of clay,\nNo angel visitant, no opening skies;\nBut take the dimness of my soul away."
+    },
+    {
+     "name": "v3",
+     "text": "Hast thou not bid us love thee, God and King?\nAll, all thine own, soul, heart, and strength, and mind;\nI see thy cross: there teach my heart to cling;\nO let me seek thee, and O let me find!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "the-church-has-waited-long",
+   "title": "The Church Has Waited Long",
+   "author": "Horatius Bonar",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "The church has waited long\nHer absent Lord to see;\nAnd still in loneliness she waits,\nA friendless stranger she."
+    },
+    {
+     "name": "v2",
+     "text": "How long, O Lord our God,\nHoly and true and good,\nWilt Thou not judge Thy suffering church,\nHer sighs and tears and blood?"
+    },
+    {
+     "name": "v3",
+     "text": "We long to hear Thy voice,\nTo see Thee face to face,\nTo share Thy crown and glory then,\nAs now we share Thy grace."
+    },
+    {
+     "name": "v4",
+     "text": "Come, Lord, and wipe away\nThe curse, the sin, the stain,\nAnd make this blighted world of ours\nThine own fair world again."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "the-day-thou-gavest",
+   "title": "The Day Thou Gavest",
+   "author": "John Ellerton",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "The day Thou gavest, Lord, is ended;\nThe darkness falls at Thy behest;\nTo Thee our morning hymns ascended;\nThy praise shall hallow now our rest."
+    },
+    {
+     "name": "v2",
+     "text": "We thank Thee that Thy church, unsleeping\nWhile earth rolls onward into light,\nThrough all the world her watch is keeping,\nAnd rests not now by day or night."
+    },
+    {
+     "name": "v3",
+     "text": "As o'er each continent and island\nThe dawn leads on another day,\nThe voice of prayer is never silent,\nNor die the strains of praise away."
+    },
+    {
+     "name": "v4",
+     "text": "So be it, Lord; Thy throne shall never,\nLike earth's proud empires, pass away.\nThy kingdom stands, and grows forever,\nTill all Thy creatures own Thy sway."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "the-day-of-resurrection",
+   "title": "The Day of Resurrection",
+   "author": "John of Damascus, tr. John M. Neale",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "The day of resurrection!\nEarth, tell it out abroad!\nThe passover of gladness,\nThe passover of God.\nFrom death to life eternal,\nFrom this world to the sky,\nOur Christ hath brought us over,\nWith hymns of victory."
+    },
+    {
+     "name": "v2",
+     "text": "Our hearts be pure from evil,\nThat we may see aright\nThe Lord in rays eternal\nOf resurrection light,\nAnd, listening to his accents,\nMay hear, so calm and plain,\nHis own \"All hail!\" and, hearing,\nMay raise the victor strain."
+    },
+    {
+     "name": "v3",
+     "text": "Now let the heavens be joyful,\nLet earth the song begin,\nLet the round world keep triumph\nAnd all that is therein;\nInvisible and visible,\nTheir notes let all things blend,\nFor Christ the Lord hath risen,\nOur joy that hath no end."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "the-first-noel",
+   "title": "The First Noel",
+   "author": "Traditional English carol",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "The first noel the angel did say\nWas to certain poor shepherds in fields where they lay;\nIn fields where they lay keeping their sheep,\nOn a cold winter's night that was so deep."
+    },
+    {
+     "name": "c",
+     "text": "Noel, Noel, Noel, Noel,\nBorn is the King of Israel"
+    },
+    {
+     "name": "v2",
+     "text": "They looked up and saw a star\nShining in the east, beyond them far,\nAnd to the earth it gave great light,\nAnd so it continued both day and night."
+    },
+    {
+     "name": "v3",
+     "text": "And by the light of that same star,\nThree wise men came from country far,\nAnd to the earth it gave great light,\nAnd to follow the star wherever it went."
+    },
+    {
+     "name": "v4",
+     "text": "This star drew nigh to the northwest,\nO'er Bethlehem it took its rest,\nAnd there it did both stop and stay,\nRight over the place where Jesus lay."
+    },
+    {
+     "name": "v5",
+     "text": "Then entered in those wise men three,\nFull reverently upon the knee,\nAnd offered there, in His presence,\nTheir gold, and myrrh, and frankincense."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "the-god-of-abraham-praise",
+   "title": "The God of Abraham Praise",
+   "author": "Thomas Olivers",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "The God of Abraham praise,\nWho reigns enthroned above;\nAncient of everlasting days,\nAnd God of love;\nJehovah! Great I AM!\nBy earth and heaven confessed;\nI bow and bless the sacred name,\nForever blest."
+    },
+    {
+     "name": "v2",
+     "text": "The God of Abraham praise,\nAt whose supreme command\nFrom earth I rise, and seek the joys\nAt His right hand;\nI all on earth forsake,\nIts wisdom, fame and power;\nAnd Him my only portion make,\nMy shield and tower."
+    },
+    {
+     "name": "v3",
+     "text": "The whole triumphant host\nGive thanks to God on high;\n\"Hail, Father, Son, and Holy Ghost!\"\nThey ever cry;\nHail, Abraham's God and mine!\nI join the heavenly lays;\nAll might and majesty are Thine,\nAnd endless praise."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "the-judgment-has-set",
+   "title": "The Judgment Has Set",
+   "author": "F. E. Belden",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "The judgment has set, the books have been opened;\nHow shall we stand in that great day,\nWhen every thought, and word, and action,\nGod, the righteous Judge, shall weigh?"
+    },
+    {
+     "name": "c",
+     "text": "How shall we stand in that great day?\nHow shall we stand in that great day?\nShall we be found before Him wanting?\nOr with our sins all washed away?"
+    },
+    {
+     "name": "v2",
+     "text": "The work is begun with those who are sleeping,\nSoon will the living here be tried,\nOut of the books of God's remembrance,\nHis decision to abide."
+    },
+    {
+     "name": "v3",
+     "text": "O, how shall we stand that moment of searching,\nWhen all our sins those books reveal?\nWhen from that court, each case decided,\nShall be granted no appeal?"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "the-king-shall-come",
+   "title": "The King Shall Come",
+   "author": "John Brownlie",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "The King shall come when morning dawns\nAnd light triumphant breaks,\nWhen beauty gilds the eastern hills\nAnd life to joy awakes."
+    },
+    {
+     "name": "v2",
+     "text": "Not as of old a little child,\nTo bear and fight and die,\nBut crowned with glory like the sun\nThat lights the morning sky."
+    },
+    {
+     "name": "v3",
+     "text": "O, brighter than that rising morn\nWhen Christ, victorious, rose\nAnd left the lonesome place of death,\nDespite the rage of foes."
+    },
+    {
+     "name": "v4",
+     "text": "O, brighter than that glorious morn\nShall dawn upon our race\nThe day when Christ in splendor comes,\nAnd we shall see His face."
+    },
+    {
+     "name": "v5",
+     "text": "The King shall come when morning dawns\nAnd light and beauty brings.\nHail, Christ the Lord! Your people pray:\nCome quickly, King of kings."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "there-is-a-green-hill-far-away",
+   "title": "There Is a Green Hill Far Away",
+   "author": "Cecil Frances Alexander",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "There is a green hill far away,\nWithout a city wall,\nWhere the dear Lord was crucified,\nWho died to save us all."
+    },
+    {
+     "name": "v2",
+     "text": "We may not know, we cannot tell,\nWhat pains He had to bear,\nBut we believe it was for us\nHe hung and suffered there."
+    },
+    {
+     "name": "v3",
+     "text": "He died that we might be forgiven,\nHe died to make us good,\nThat we might go at last to heaven,\nSaved by His precious blood."
+    },
+    {
+     "name": "v4",
+     "text": "There was no other good enough\nTo pay the price of sin;\nHe only could unlock the gate\nOf heaven, and let us in."
+    },
+    {
+     "name": "v5",
+     "text": "O dearly, dearly has He loved!\nAnd we must love Him too,\nAnd trust in His redeeming blood,\nAnd try His works to do."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "theres-a-song-in-the-air",
+   "title": "There's a Song in the Air",
+   "author": "Josiah G. Holland",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "There's a song in the air!\nThere's a star in the sky!\nThere's a mother's deep prayer\nAnd a baby's low cry!\nAnd the star rains its fire\nWhile the beautiful sing,\nFor the manger of Bethlehem\nCradles a King!"
+    },
+    {
+     "name": "v2",
+     "text": "There's a tumult of joy\nO'er the wonderful birth,\nFor the virgin's sweet boy\nIs the Lord of the earth.\nAye! the star rains its fire\nWhile the beautiful sing,\nFor the manger of Bethlehem\nCradles a King!"
+    },
+    {
+     "name": "v3",
+     "text": "In the light of that star\nLie the ages impearled;\nAnd that song from afar\nHas swept over the world.\nEvery hearth is aflame,\nAnd the beautiful sing\nIn the homes of the nations\nThat Jesus is King!"
+    },
+    {
+     "name": "v4",
+     "text": "We rejoice in the light,\nAnd we echo the song\nThat comes down through the night\nFrom the heavenly throng.\nAye! we shout to the lovely\nEvangel they bring,\nAnd we greet in his cradle\nOur Savior and King!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "this-is-my-fathers-world",
+   "title": "This Is My Father's World",
+   "author": "Maltbie D. Babcock",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "This is my Father's world,\nAnd to my listening ears\nAll nature sings, and round me rings\nThe music of the spheres.\nThis is my Father's world:\nI rest me in the thought\nOf rocks and trees, of skies and seas;\nHis hand the wonders wrought."
+    },
+    {
+     "name": "v2",
+     "text": "This is my Father's world,\nThe birds their carols raise,\nThe morning light, the lily white,\nDeclare their maker's praise.\nThis is my Father's world:\nHe shines in all that's fair;\nIn the rustling grass I hear him pass;\nHe speaks to me everywhere."
+    },
+    {
+     "name": "v3",
+     "text": "This is my Father's world.\nO let me ne'er forget\nThat though the wrong seems oft so strong,\nGod is the ruler yet.\nThis is my Father's world:\nWhy should my heart be sad?\nThe Lord is King; let the heavens ring!\nGod reigns; let the earth be glad!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "watchman-tell-us-of-the-night",
+   "title": "Watchman, Tell Us of the Night",
+   "author": "John Bowring",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Watchman, tell us of the night,\nWhat its signs of promise are:\nTraveler, o'er yon mountain's height,\nSee that glory-beaming star;\nWatchman, doth its beauteous ray\nAught of joy or hope foretell?\nTraveler, yes; it brings the day,\nPromised day of Israel."
+    },
+    {
+     "name": "v2",
+     "text": "Watchman, tell us of the night,\nHigher yet that star ascends;\nTraveler, blessedness and light,\nPeace and truth, its course portends.\nWatchman, will its beams alone\nGild the spot that gave them birth?\nTraveler, ages are its own,\nSee, it bursts o'er all the earth."
+    },
+    {
+     "name": "v3",
+     "text": "Watchman, tell us of the night,\nFor the morning seems to dawn:\nTraveler, darkness takes its flight,\nDoubt and terror are withdrawn.\nWatchman, let thy wand'rings cease;\nHie thee to thy quiet home:\nTraveler, lo, the Prince of Peace,\nLo, the Son of God is come."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "we-gather-together",
+   "title": "We Gather Together",
+   "author": "Dutch, 1626, tr. Theodore Baker",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "We gather together to ask the Lord's blessing;\nHe chastens and hastens His will to make known.\nThe wicked oppressing now cease from distressing.\nSing praises to His Name; He forgets not His own."
+    },
+    {
+     "name": "v2",
+     "text": "Beside us to guide us, our God with us joining,\nOrdaining, maintaining His kingdom divine;\nSo from the beginning the fight we were winning;\nThou, Lord, wast at our side, all glory be Thine!"
+    },
+    {
+     "name": "v3",
+     "text": "We all do extol Thee, Thou leader triumphant,\nAnd pray that Thou still our defender wilt be.\nLet Thy congregation escape tribulation;\nThy name be ever praised! O Lord, make us free!"
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "we-have-not-known-thee",
+   "title": "We Have Not Known Thee",
+   "author": "Thomas B. Pollock",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "We have not known Thee as we ought,\nNor learned Thy wisdom, grace, and power;\nThe things of earth have filled our thought,\nAnd trifles of the passing hour.\nLord, give us light Thy truth to see,\nAnd make us wise in knowing Thee."
+    },
+    {
+     "name": "v2",
+     "text": "We have not feared Thee as we ought,\nNor bowed beneath Thine awful eye,\nNor guarded deed, and word, and thought,\nRemembering that God was nigh.\nLord, give us faith to know Thee near,\nAnd grant the grace of holy fear."
+    },
+    {
+     "name": "v3",
+     "text": "We have not loved Thee as we ought,\nNor cared that we are loved by Thee;\nThy presence we have coldly sought,\nAnd feebly longed Thy face to see.\nLord, give a pure and loving heart\nTo feel and own the love Thou art."
+    },
+    {
+     "name": "v4",
+     "text": "We have not served Thee as we ought;\nAlas! the duties left undone,\nThe work with little fervor wrought,\nThe battles lost, or scarcely won!\nLord, give the zeal, and give the might,\nFor Thee to toil, for Thee to fight."
+    },
+    {
+     "name": "v5",
+     "text": "When shall we know Thee as we ought,\nAnd fear, and love, and serve aright!\nWhen shall we, out of trial brought,\nBe perfect in the land of light!\nLord, may we day by day prepare\nTo see Thy face, and serve Thee there."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "we-three-kings-of-orient-are",
+   "title": "We Three Kings of Orient Are",
+   "author": "John H. Hopkins",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "We three kings of Orient are;\nBearing gifts we traverse afar,\nField and fountain, moor and mountain,\nFollowing yonder star."
+    },
+    {
+     "name": "c",
+     "text": "O star of wonder, star of night,\nStar with royal beauty bright,\nWestward leading, still proceeding,\nGuide us to Thy perfect light."
+    },
+    {
+     "name": "v2",
+     "text": "Born a King on Bethlehem's plain,\nGold I bring to crown Him again,\nKing forever, ceasing never\nOver us all to reign."
+    },
+    {
+     "name": "v3",
+     "text": "Frankincense to offer have I;\nIncense owns a Deity nigh;\nPrayer and praising all men raising,\nWorship Him, God on high."
+    },
+    {
+     "name": "v4",
+     "text": "Myrrh is mine; its bitter perfume\nBreathes a life of gathering gloom:\nSorrowing, sighing, bleeding, dying,\nSealed in the stone-cold tomb."
+    },
+    {
+     "name": "v5",
+     "text": "Glorious now behold Him arise,\nKing and God and sacrifice;\nAlleluia, Alleluia!\nSounds through the earth and skies."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "where-cross-the-crowded-ways-of-life",
+   "title": "Where Cross the Crowded Ways of Life",
+   "author": "Frank Mason North",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Where cross the crowded ways of life,\nWhere sound the cries of race and clan,\nAbove the noise of selfish strife,\nWe hear thy voice, Son of man!"
+    },
+    {
+     "name": "v2",
+     "text": "In haunts of wretchedness and need,\nOn shadowed thresholds dark with fears,\nFrom paths where hide the lures of greed,\nWe catch the vision of thy tears."
+    },
+    {
+     "name": "v3",
+     "text": "The cup of water given for thee\nStill holds the freshness of thy grace;\nYet long these multitudes to see\nThe sweet compassion of thy face."
+    },
+    {
+     "name": "v4",
+     "text": "O Master, from the mountain side,\nMake haste to heal those hearts of pain;\nAmong these restless throngs abide,\nO tread the city's streets again;"
+    },
+    {
+     "name": "v5",
+     "text": "Till sons of men shall learn thy love,\nAnd follow where thy feet have trod;\nTill glorious from thy heaven above,\nShall come the city of our God."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "while-shepherds-watched-their-flocks",
+   "title": "While Shepherds Watched Their Flocks",
+   "author": "Nahum Tate",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "While shepherds watched their flocks by night,\nAll seated on the ground,\nThe angel of the Lord came down,\nAnd glory shone around."
+    },
+    {
+     "name": "v2",
+     "text": "\"Fear not!\" said he, for mighty dread\nHad seized their troubled mind;\n\"Glad tidings of great joy I bring,\nTo you and all mankind."
+    },
+    {
+     "name": "v3",
+     "text": "\"To you, in David's town this day,\nIs born of David's line,\nThe Savior who is Christ the Lord;\nAnd this shall be the sign:"
+    },
+    {
+     "name": "v4",
+     "text": "\"The heavenly Babe you there shall find\nTo human view displayed,\nAll meanly wrapped in swathing bands,\nAnd in a manger laid.\""
+    },
+    {
+     "name": "v5",
+     "text": "Thus spake the seraph; and forthwith\nAppeared a shining throng\nOf angels praising God on high,\nWho thus addressed their song:"
+    },
+    {
+     "name": "v6",
+     "text": "\"All glory be to God on high,\nAnd to the earth be peace;\nGood will henceforth from heaven to men,\nBegin and never cease!\""
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "ye-servants-of-god",
+   "title": "Ye Servants of God",
+   "author": "Charles Wesley",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Ye servants of God, your Master proclaim,\nAnd publish abroad His wonderful name;\nThe name all-victorious of Jesus extol,\nHis kingdom is glorious and rules over all."
+    },
+    {
+     "name": "v2",
+     "text": "God ruleth on high, almighty to save,\nAnd still He is nigh, His presence we have;\nThe great congregation His triumph shall sing,\nAscribing salvation to Jesus, our King."
+    },
+    {
+     "name": "v3",
+     "text": "Salvation to God, who sits on the throne!\nLet all cry aloud and honor the Son;\nThe praises of Jesus the angels proclaim,\nFall down on their faces and worship the Lamb."
+    },
+    {
+     "name": "v4",
+     "text": "Then let us adore and give him His right,\nAll glory and power, all wisdom and might;\nAll honor and blessing with angels above,\nAnd thanks never ceasing and infinite love."
+    }
+   ],
+   "order": []
+  },
+  {
+   "id": "ye-watchers-and-ye-holy-ones",
+   "title": "Ye Watchers and Ye Holy Ones",
+   "author": "Athelstan Riley",
+   "sections": [
+    {
+     "name": "v1",
+     "text": "Ye watchers and ye holy ones,\nBright seraphs, cherubim and thrones,\nRaise the glad strain, Alleluia!\nCry out, dominions, princedoms, powers,\nVirtues, archangels, angels' choirs:"
+    },
+    {
+     "name": "c",
+     "text": "Alleluia! Alleluia!\nAlleluia! Alleluia!\nAlleluia!"
+    },
+    {
+     "name": "v2",
+     "text": "O higher than the cherubim,\nMore glorious than the seraphim,\nLead their praises, Alleluia!\nThou bearer of th'eternal Word,\nMost gracious, magnify the Lord."
+    },
+    {
+     "name": "v3",
+     "text": "O friends, in gladness let us sing,\nSupernal anthems echoing,\nAlleluia! Alleluia!\nTo God the Father, God the Son,\nAnd God the Spirit, Three in One."
+    }
+   ],
+   "order": []
+  }
+ ]
+}

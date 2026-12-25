@@ -178,7 +178,7 @@ describe("bundled hymns", () => {
     songs.remove("christ-in-song-1908:205");
     songs.addBooks(books);
     expect(songs.get("christ-in-song-1908:205")).toBeNull();
-    expect(songs.all()).toHaveLength(945 + 8 - 1);
+    expect(songs.all()).toHaveLength(945 + 8 + 75 - 1);
   });
 
   test("each church sees its own version first", () => {

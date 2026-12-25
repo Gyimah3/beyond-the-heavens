@@ -124,6 +124,29 @@ test("the preview follows the slides, so Go Live never jumps back", async ({ lau
   await expect(preview(operator)).toContainText("four");
 });
 
+test("the preview follows even when the next slide comes before the first is drawn", async ({
+  launch,
+}) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await operator.getByRole("button", { name: "Quick text" }).click();
+  await operator.getByLabel("Text to show").fill("one\n\ntwo\n\nthree");
+  await expect(preview(operator)).toContainText("one");
+  // A slow computer: the window draws only when it knows about both slides.
+  await operator.evaluate(() => {
+    const post = MessagePort.prototype.postMessage;
+    MessagePort.prototype.postMessage = function (this: MessagePort, message: unknown) {
+      setTimeout(() => post.call(this, message), 300);
+    };
+  });
+  await operator.getByRole("button", { name: "Go Live" }).click();
+  await expect(words(output)).toHaveText("one");
+  await operator.keyboard.press("ArrowRight");
+  await expect(words(output)).toHaveText("two");
+  await expect(preview(operator)).toContainText("two");
+});
+
 test("looking into an empty Quick text keeps the song that is ready", async ({ launch }) => {
   const { operator } = await launch();
   await operator

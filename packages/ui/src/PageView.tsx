@@ -1,6 +1,6 @@
 import { useCallback, useId, useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { outlinePath } from "@bth/core";
+import { isDecor, outlinePath } from "@bth/core";
 import type {
   DrawnBox,
   DrawnCell,
@@ -48,6 +48,9 @@ interface PageViewProps {
 export function PageView({ page, step = Infinity, still = false, ...rest }: PageViewProps) {
   const { width, height, objects } = page;
   const sheet = useRef<HTMLDivElement>(null);
+  const view = (object: DrawnObject) => (
+    <ObjectView key={object.id} {...{ object, step, still }} {...rest} />
+  );
   // Container units would do this without a script, but Chromium sometimes takes them for 0 when
   // something else on the page changes. Then the words are gone.
   useLayoutEffect(() => {
@@ -71,9 +74,8 @@ export function PageView({ page, step = Infinity, still = false, ...rest }: Page
       data-still={still}
       style={{ "--width": `${width}px`, "--height": `${height}px` } as CSSProperties}
     >
-      {objects.map((object) => (
-        <ObjectView key={object.id} {...{ object, step, still }} {...rest} />
-      ))}
+      <div className="page-decor">{objects.filter(isDecor).map(view)}</div>
+      {objects.filter((object) => !isDecor(object)).map(view)}
     </div>
   );
 }

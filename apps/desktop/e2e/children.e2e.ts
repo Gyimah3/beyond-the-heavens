@@ -387,7 +387,7 @@ test("a child answers alone, learns why, and never reaches the church screen", a
   // A short tap is not enough to leave.
   await playTop(operator).click();
   await expect(operator.getByTestId("play-result")).toBeVisible();
-  await playTop(operator).click({ delay: 1500 });
+  await playTop(operator).click({ delay: 2500 });
   await expect(button(operator, "Home")).toBeVisible();
 });
 

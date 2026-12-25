@@ -41,6 +41,18 @@ test("a hymn goes from search to the projector with only the keyboard", async ({
   expect(Math.round(lines)).toBe(4);
 });
 
+test("a number says which hymnal it is from", async ({ launch }) => {
+  const { operator } = await launch();
+  const note = operator.getByText("Numbers here are from Christ in Song.");
+  await search(operator).fill("1");
+  await expect(note).toBeVisible();
+  await search(operator).fill("a clean heart");
+  await expect(operator.getByRole("listbox").getByRole("option").first()).toContainText(
+    "Christ in Song",
+  );
+  await expect(note).toHaveCount(0);
+});
+
 test("a clicker still moves the slides while the cursor is in the search box", async ({
   launch,
 }) => {
@@ -169,7 +181,7 @@ test("songs come in from files and go out again", async ({ folder, launch }) => 
 
   await answerDialog(electron, [files]);
   await button(operator, "Export all songs").click();
-  await expect(operator.getByText("954 songs exported.")).toBeVisible();
+  await expect(operator.getByText("1029 songs exported.")).toBeVisible();
   const exported = join(
     files,
     readdirSync(files).find((name) => name.startsWith("Beyond"))!,

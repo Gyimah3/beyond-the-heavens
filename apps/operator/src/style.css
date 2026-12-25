@@ -82,7 +82,7 @@ h1 {
 main {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
+  grid-template-columns: minmax(15rem, max(21rem, 24vw)) minmax(0, 1fr);
 }
 
 .alerts {
@@ -183,6 +183,13 @@ legend {
   min-height: 0;
   margin: 0 -0.5rem;
   overflow: auto;
+}
+
+.results > p {
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  color: var(--quiet);
+  font-size: 0.87rem;
 }
 
 .results output {
@@ -288,8 +295,12 @@ nav button {
   gap: 0.4rem;
 }
 
+.service-name {
+  flex-wrap: wrap;
+}
+
 .service-name input {
-  flex: 1;
+  flex: 1 1 9rem;
   min-width: 0;
   font-weight: 700;
 }
@@ -474,6 +485,7 @@ nav button {
 
 .library :is(p, fieldset) {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.35rem;
   min-width: 0;
   margin: 0;
@@ -527,7 +539,7 @@ legend {
 }
 
 .pictures {
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fill, minmax(3.7rem, 1fr));
   gap: 0.4rem;
   max-height: 9.5rem;
 }
@@ -580,7 +592,7 @@ legend {
 .colors,
 .checks {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(auto-fit, minmax(6.8rem, 1fr));
   gap: 0.4rem 0.8rem;
 }
 
@@ -625,6 +637,7 @@ legend {
 
 .look-editor .fields {
   grid-template-rows: none;
+  grid-template-columns: minmax(0, 1fr);
   align-content: start;
 }
 
@@ -709,7 +722,13 @@ summary {
   white-space: nowrap;
 }
 
+/* The name matters more than who made it, so that gives way first. */
+.deck-title h2 {
+  flex: 0 1 auto;
+}
+
 .deck-title span {
+  flex: 0 100000 auto;
   color: var(--quiet);
 }
 
@@ -2075,4 +2094,9 @@ header strong {
   .activities span {
     display: none;
   }
+}
+
+/* In a low window the words may scroll, but nothing may lie on top of them. */
+.quick-text textarea {
+  min-height: 3rem;
 }
