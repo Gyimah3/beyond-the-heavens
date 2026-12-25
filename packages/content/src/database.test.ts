@@ -99,7 +99,10 @@ test("reports damage in the middle of a real database", () => {
   const db = open(file, [v1]);
   db.exec("CREATE INDEX one_value ON one (value)");
   const insert = db.prepare("INSERT INTO one VALUES (?)");
+  // Together, because each write of its own waits for the disk.
+  db.exec("BEGIN");
   for (let i = 0; i < 500; i += 1) insert.run(`${i}`.padStart(200, "x"));
+  db.exec("COMMIT");
   db.close();
   const bytes = readFileSync(file);
   bytes.fill(0xff, 8192, 24_576);
