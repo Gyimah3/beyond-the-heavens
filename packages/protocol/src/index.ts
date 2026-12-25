@@ -1,19 +1,63 @@
-import { fontNames, themes } from "@bth/core";
-import type { FontName, LiveCommand, LiveState, Song, SongNumber, ThemeName } from "@bth/core";
+import { alignments, places } from "@bth/core";
+import type { LiveCommand, LiveState, Look, Picture, Song, SongNumber, Theme } from "@bth/core";
 import { z } from "zod";
 
 const colorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
-const fontSchema = z.enum(fontNames);
+const pictureIdSchema = z
+  .string()
+  .regex(/^((scene|starter):[a-z]{1,30}|[0-9a-f]{64}\.(webp|gif|mp4|webm))$/);
+
+export const lookSchema = z.object({
+  background: colorSchema,
+  glow: colorSchema.exactOptional(),
+  picture: pictureIdSchema.exactOptional(),
+  dim: z.number().min(0).max(90),
+  color: colorSchema,
+  // Used inside a style. Real font names have none of these characters.
+  font: z.string().regex(/^[^"'\\;{}<>\n]{1,200}$/),
+  size: z.number().min(40).max(160),
+  bold: z.boolean(),
+  capitals: z.boolean(),
+  align: z.enum(alignments),
+  place: z.enum(places),
+  shadow: z.boolean(),
+  outline: z.boolean(),
+  drift: z.boolean(),
+  fade: z.boolean(),
+}) satisfies z.ZodType<Look>;
+
+export const themeSchema: z.ZodType<Theme> = z.object({
+  id: z.string().max(100),
+  name: z.string().trim().min(1).max(200),
+  look: lookSchema,
+});
+
+export const pictureSchema = z.object({
+  name: z.string().trim().min(1).max(300),
+  darkest: z.number().min(0).max(1),
+  brightest: z.number().min(0).max(1),
+});
+
+const LARGEST_PICTURE = 20_000_000;
+
+export type AboutPicture = Omit<Picture, "id">;
+
+/** A still picture, made by the page. A video or GIF is only named, because it can be large. */
+export type NewPicture = AboutPicture & ({ bytes: Uint8Array } | { path: string });
+
+export const newPictureSchema: z.ZodType<NewPicture> = z.union([
+  pictureSchema.extend({
+    bytes: z.instanceof(Uint8Array).refine(({ length }) => length <= LARGEST_PICTURE),
+  }),
+  pictureSchema.extend({ path: z.string().min(1).max(5000) }),
+]);
 
 const slideSchema = z.object({
   id: z.string().max(100),
   text: z.string().max(20_000),
+  look: lookSchema,
   section: z.string().max(20).exactOptional(),
   footer: z.string().max(3000).exactOptional(),
-  background: colorSchema,
-  color: colorSchema,
-  font: fontSchema,
-  glow: colorSchema.exactOptional(),
 });
 
 const deckSchema = z.object({
@@ -29,7 +73,7 @@ export const liveCommandSchema: z.ZodType<LiveCommand> = z.discriminatedUnion("t
   z.object({ type: z.literal("previous") }),
   z.object({ type: z.literal("black") }),
   z.object({ type: z.literal("clear") }),
-  z.object({ type: z.literal("logo") }),
+  z.object({ type: z.literal("logo"), picture: pictureIdSchema.exactOptional() }),
 ]);
 
 const shortText = z.string().max(1000);
@@ -48,30 +92,32 @@ export const songSchema: z.ZodType<Song> = z.object({
     .max(200),
   order: z.array(sectionName).max(200),
   numbers: z.array(z.object({ hymnal: z.string().max(200), number: z.string().max(20) })).max(50),
+  theme: z.string().max(100).exactOptional(),
 });
 
-/** How words look on the screen, and what kind of church this is. */
+/** What this church chose. */
 export interface SongSettings {
   profile: string;
-  theme: ThemeName;
-  /** Null uses the letters of the theme. */
-  font: FontName | null;
+  /** The theme of every song that has none of its own, and of quick text. */
+  theme: string;
   /** The most lines on one slide of a song. */
   lines: number;
+  /** The picture behind the Logo button. Null shows ours. */
+  logo: string | null;
 }
 
 export const defaultSongSettings: SongSettings = {
   profile: "general",
   theme: "sapphire",
-  font: null,
   lines: 4,
+  logo: null,
 };
 
 export const songSettingsSchema: z.ZodType<SongSettings> = z.object({
   profile: z.string().max(100),
-  theme: z.enum(Object.keys(themes) as ThemeName[]),
-  font: fontSchema.nullable(),
+  theme: z.string().max(100),
   lines: z.int().min(1).max(12),
+  logo: pictureIdSchema.nullable().default(null),
 });
 
 export interface SongResult {
@@ -154,6 +200,19 @@ export interface OperatorBridge extends LiveBridge {
   getProfiles: () => Promise<{ id: string; name: string }[]>;
   getSongSettings: () => Promise<SongSettings>;
   saveSongSettings: (settings: SongSettings) => Promise<void>;
+  getThemes: () => Promise<Theme[]>;
+  /** A theme with an empty id is new. Returns the theme as it was saved. */
+  saveTheme: (theme: Theme) => Promise<Theme>;
+  /** Deletes an own theme, or gives a changed theme of the app its original look back. */
+  removeTheme: (id: string) => Promise<void>;
+  /** Asks where to save it. False when the user cancels. */
+  exportTheme: (theme: Theme) => Promise<boolean>;
+  /** Asks for a file. Null when the user cancels. */
+  importTheme: () => Promise<Theme | null>;
+  getPictures: () => Promise<Picture[]>;
+  /** Give the bytes of a WebP picture, or the video or GIF file that the user chose. */
+  addPicture: (about: AboutPicture, source: Uint8Array | File) => Promise<Picture>;
+  removePicture: (id: string) => Promise<void>;
   getStorageProblem: () => Promise<StorageProblem | null>;
   onStorageProblem: (listener: (problem: StorageProblem | null) => void) => () => void;
 }

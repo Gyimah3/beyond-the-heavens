@@ -50,6 +50,26 @@ const appMigrations: Migration[] = [
     CREATE VIRTUAL TABLE song_words USING fts5vocab (song_search, 'row');
     CREATE TABLE books_added (id TEXT PRIMARY KEY) STRICT`,
   },
+  {
+    version: 3,
+    sql: `ALTER TABLE songs ADD COLUMN theme TEXT;
+    CREATE TABLE themes (
+      number INTEGER PRIMARY KEY,
+      id TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      look TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    ) STRICT;
+    CREATE TABLE pictures (
+      number INTEGER PRIMARY KEY,
+      id TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      darkest REAL NOT NULL,
+      brightest REAL NOT NULL,
+      listed INTEGER NOT NULL,
+      added_at TEXT NOT NULL
+    ) STRICT`,
+  },
 ];
 
 export const latestVersion = Math.max(...appMigrations.map((migration) => migration.version));

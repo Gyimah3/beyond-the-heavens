@@ -2,7 +2,7 @@ import { DatabaseSync } from "node:sqlite";
 import { join } from "node:path";
 import { expect } from "@playwright/test";
 import type { ElectronApplication } from "@playwright/test";
-import { openOutput, show, stop, test } from "./app";
+import { openOutput, show, stop, test, words } from "./app";
 import { pretend } from "./screens";
 
 const outputTitle = "Beyond Worship: Projector";
@@ -54,8 +54,10 @@ test("hiding the app does not uncover the desktop on the projector", async ({ la
     const hidden = new Promise<void>((resolve) => {
       window.once("hide", () => resolve());
     });
-    main.hide();
+    // macOS ignores it while the app is still coming to the front, so ask until it happens.
+    const asking = setInterval(() => main.hide(), 250);
     await hidden;
+    clearInterval(asking);
   }, outputTitle);
   await expect.poll(() => projectorIsVisible(app.electron)).toBe(true);
 });
@@ -105,7 +107,7 @@ test("a replugged projector comes back with its slide, under a new number", asyn
   const opening = electron.waitForEvent("window");
   await pretend(electron, { projector: 88 });
   const output = await opening;
-  await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+  await expect(words(output)).toHaveText("Amazing grace");
   await expect(picker).toHaveValue("88");
   await picker.selectOption("off");
   await expect.poll(() => projectorIsVisible(electron)).toBe(false);
@@ -128,7 +130,7 @@ test("a full disk does not stop projection, and the operator is told", async ({
   await expect(app.operator.getByLabel("Projector")).toContainText("Epson");
   const output = await openOutput(app);
   await show(app.operator, "Amazing grace");
-  await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+  await expect(words(output)).toHaveText("Amazing grace");
   await expect(app.operator.getByRole("alert")).toHaveCount(1);
 });
 
@@ -138,7 +140,7 @@ test("Enter sends the slide that was just clicked", async ({ launch }) => {
   await show(app.operator, "one\n\ntwo");
   await app.operator.getByRole("button", { name: "Slide 2" }).click();
   await app.operator.keyboard.press("Enter");
-  await expect(output.getByTestId("slide-text")).toHaveText("two");
+  await expect(words(output)).toHaveText("two");
 });
 
 test("holding Enter on Black does not flash the screen", async ({ launch }) => {

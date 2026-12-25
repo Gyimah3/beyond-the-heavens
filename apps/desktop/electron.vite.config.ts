@@ -14,7 +14,12 @@ const contentSecurityPolicy: Plugin = {
       tag: "meta",
       attrs: {
         "http-equiv": "Content-Security-Policy",
-        content: "default-src 'self'; style-src 'self' 'unsafe-inline'",
+        content: [
+          "default-src 'self'",
+          "style-src 'self' 'unsafe-inline'",
+          "img-src 'self' bth-picture: blob:",
+          "media-src bth-picture: blob:",
+        ].join("; "),
       },
       injectTo: "head-prepend",
     },

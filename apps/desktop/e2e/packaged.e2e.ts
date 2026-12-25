@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { _electron, expect } from "@playwright/test";
-import { openOutput, show, stop, test } from "./app";
+import { openOutput, show, stop, test, words } from "./app";
 
 const builds = join(import.meta.dirname, "../dist-dev");
 
@@ -28,9 +28,11 @@ test("the packaged app starts, saves and projects", async ({ folder }) => {
     const app = { electron, operator };
     await operator.getByLabel("Search songs").waitFor();
     expect(await electron.evaluate(({ app: main }) => main.isPackaged)).toBe(true);
+    // Its data folder has this name. Sharing one with another copy would close this one at once.
+    expect(await electron.evaluate(({ app: main }) => main.getName())).toBe("Beyond Worship Dev");
     const output = await openOutput(app);
     await show(operator, "Amazing grace");
-    await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+    await expect(words(output)).toHaveText("Amazing grace");
     await operator.getByRole("button", { name: "Logo", exact: true }).click();
     const drawn = () =>
       output.locator("img").evaluate((image) => (image as HTMLImageElement).naturalWidth);

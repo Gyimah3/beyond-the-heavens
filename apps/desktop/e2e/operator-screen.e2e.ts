@@ -1,7 +1,7 @@
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { openOutput, show, test } from "./app";
+import { openOutput, show, test, words } from "./app";
 
 async function accessibilityProblems(page: Page) {
   // Buttons fade between looks. Halfway through, their contrast is not what people get.
@@ -86,7 +86,7 @@ test("words fill the screen equally well at every window size", async ({ launch 
     app.operator,
     "Holy, holy, holy! Merciful and mighty!\nGod in three Persons, blessed Trinity!",
   );
-  const text = output.getByTestId("slide-text");
+  const text = words(output);
   await expect(text).toBeVisible();
   const shares: number[] = [];
   for (let width = 640; width <= 654; width += 1) {

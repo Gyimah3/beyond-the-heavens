@@ -1,12 +1,20 @@
 import { join } from "node:path";
 import type { DatabaseSync } from "node:sqlite";
-import { backUpDaily, books, createSettings, createSongs, openDatabase } from "@bth/content";
-import type { Settings, Songs } from "@bth/content";
+import {
+  backUpDaily,
+  books,
+  createLooks,
+  createSettings,
+  createSongs,
+  openDatabase,
+} from "@bth/content";
+import type { Looks, Settings, Songs } from "@bth/content";
 import type { StorageProblem } from "@bth/protocol";
 
 export interface Storage {
   settings: Settings;
   songs: Songs;
+  looks: Looks;
   problem: () => StorageProblem | null;
   /** Call once, when the app ends. */
   close: () => void;
@@ -18,9 +26,10 @@ export function openStorage(
   today: string,
   onProblem: (problem: StorageProblem | null) => void = () => undefined,
 ): Storage {
+  const pictures = join(folder, "pictures");
   try {
     const result = openDatabase(join(folder, "library.db"));
-    if (!result.ok) return temporaryStorage(result.reason);
+    if (!result.ok) return temporaryStorage(result.reason, pictures);
     try {
       backUpDaily(result.db, join(folder, "backups"), today);
     } catch (error) {
@@ -29,11 +38,12 @@ export function openStorage(
     return {
       ...safeSettings(createSettings(result.db), onProblem),
       songs: openSongs(result.db),
+      looks: createLooks(result.db, pictures),
       close: () => result.db.close(),
     };
   } catch (error) {
     console.error("Could not open the database", error);
-    return temporaryStorage("unavailable");
+    return temporaryStorage("unavailable", pictures);
   }
 }
 
@@ -82,12 +92,13 @@ function openSongs(db: DatabaseSync): Songs {
 }
 
 /** Hymns still work from memory, so a church can sing even when its own file cannot be opened. */
-function temporaryStorage(problem: StorageProblem): Storage {
+function temporaryStorage(problem: StorageProblem, pictures: string): Storage {
   const result = openDatabase(":memory:");
   if (!result.ok) throw new Error("No memory for a database");
   return {
     settings: createSettings(result.db),
     songs: openSongs(result.db),
+    looks: createLooks(result.db, pictures),
     problem: () => problem,
     close: () => result.db.close(),
   };

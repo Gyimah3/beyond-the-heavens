@@ -4,6 +4,7 @@ import { basename, join } from "node:path";
 import { parseOpenLyrics, toOpenLyrics } from "@bth/core";
 import type { Song } from "@bth/core";
 import { songSchema } from "@bth/protocol";
+import { cleanFileName } from "./fileName";
 
 const LARGEST_FILE = 5_000_000;
 
@@ -33,7 +34,7 @@ export function writeSongFiles(songs: Song[], parent: string, today: string): st
   const taken = new Set<string>();
   const now = new Date().toISOString();
   for (const song of songs) {
-    const title = fileName(song.title);
+    const title = cleanFileName(song.title);
     let file = title;
     // Windows and macOS see "River" and "river" as the same name.
     for (let copy = 2; taken.has(file.toLowerCase()); copy += 1) file = `${title} (${copy})`;
@@ -41,16 +42,4 @@ export function writeSongFiles(songs: Song[], parent: string, today: string): st
     writeFileSync(join(folder, `${file}.xml`), toOpenLyrics(song, now));
   }
   return folder;
-}
-
-function fileName(title: string): string {
-  const clean = title
-    .normalize("NFC")
-    // eslint-disable-next-line no-control-regex -- not allowed in Windows file names
-    .replace(/[<>:"/\\|?*\u0000-\u001f]/g, " ")
-    .replace(/\s+/g, " ")
-    .slice(0, 80)
-    .replace(/^[. ]+|[. ]+$/g, "");
-  const reserved = /^(con|prn|aux|nul|com\d|lpt\d)$/i.test(clean);
-  return clean === "" || reserved ? `Song ${clean}`.trim() : clean;
 }

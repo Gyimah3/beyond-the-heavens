@@ -40,6 +40,7 @@ describe("saving", () => {
     language: "en",
     order: ["c", "v1"],
     numbers: [{ hymnal: "Blue Book", number: "48" }],
+    theme: "sea",
   });
 
   test("keeps everything about a song", () => {

@@ -1,6 +1,6 @@
 import { channels } from "@bth/protocol/channels";
 import type { OperatorBridge } from "@bth/protocol";
-import { contextBridge, ipcRenderer } from "electron";
+import { contextBridge, ipcRenderer, webUtils } from "electron";
 import { listen } from "./bridge";
 
 const bridge: OperatorBridge = {
@@ -23,6 +23,18 @@ const bridge: OperatorBridge = {
   getProfiles: () => ipcRenderer.invoke(channels.getProfiles),
   getSongSettings: () => ipcRenderer.invoke(channels.getSongSettings),
   saveSongSettings: (settings) => ipcRenderer.invoke(channels.saveSongSettings, settings),
+  getThemes: () => ipcRenderer.invoke(channels.getThemes),
+  saveTheme: (theme) => ipcRenderer.invoke(channels.saveTheme, theme),
+  removeTheme: (id) => ipcRenderer.invoke(channels.removeTheme, id),
+  exportTheme: (theme) => ipcRenderer.invoke(channels.exportTheme, theme),
+  importTheme: () => ipcRenderer.invoke(channels.importTheme),
+  getPictures: () => ipcRenderer.invoke(channels.getPictures),
+  addPicture: (about, source) => {
+    const from =
+      source instanceof Uint8Array ? { bytes: source } : { path: webUtils.getPathForFile(source) };
+    return ipcRenderer.invoke(channels.addPicture, { ...about, ...from });
+  },
+  removePicture: (id) => ipcRenderer.invoke(channels.removePicture, id),
   getStorageProblem: () => ipcRenderer.invoke(channels.getStorageProblem),
   onStorageProblem: (listener) => listen(channels.storageProblem, listener),
 };

@@ -2,7 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "@playwright/test";
 import type { ElectronApplication } from "@playwright/test";
-import { crash, openOutput, show, stop, test, textInWindow } from "./app";
+import { crash, openOutput, show, stop, test, textInWindow, words } from "./app";
 
 const operatorTitle = "Beyond Worship";
 const outputTitle = "Beyond Worship: Projector";
@@ -13,9 +13,9 @@ const windowCount = (electron: ElectronApplication) =>
 test("text reaches the projector", async ({ launch }) => {
   const app = await launch();
   const output = await openOutput(app);
-  await expect(output.getByTestId("slide-text")).toHaveCount(0);
+  await expect(words(output)).toHaveCount(0);
   await show(app.operator, "Amazing grace");
-  await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+  await expect(words(output)).toHaveText("Amazing grace");
 });
 
 test("typing does not change the projector", async ({ launch }) => {
@@ -26,14 +26,14 @@ test("typing does not change the projector", async ({ launch }) => {
   await box.fill("");
   await box.pressSequentially("b c l");
   await expect(box).toHaveValue("b c l");
-  await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+  await expect(words(output)).toHaveText("Amazing grace");
 });
 
 test("black, clear and logo cover the slide and give it back", async ({ launch }) => {
   const app = await launch();
   const output = await openOutput(app);
   await show(app.operator, "Amazing grace");
-  const text = output.getByTestId("slide-text");
+  const text = words(output);
   const press = (name: string) => app.operator.getByRole("button", { name, exact: true }).click();
 
   await press("Black");
@@ -57,7 +57,7 @@ test("black, clear and logo cover the slide and give it back", async ({ launch }
 test("blank lines make slides, and the keyboard moves between them", async ({ launch }) => {
   const app = await launch();
   const output = await openOutput(app);
-  const text = output.getByTestId("slide-text");
+  const text = words(output);
   await show(app.operator, "one\n\ntwo");
   await expect(text).toHaveText("one");
   await app.operator.keyboard.press("ArrowRight");
@@ -71,7 +71,7 @@ test("Space moves on even when a button was clicked last", async ({ launch }) =>
   const output = await openOutput(app);
   await show(app.operator, "one\n\ntwo\n\nthree");
   await app.operator.keyboard.press("Space");
-  await expect(output.getByTestId("slide-text")).toHaveText("two");
+  await expect(words(output)).toHaveText("two");
   await expect(app.operator.getByTestId("live")).toContainText("two");
 });
 
@@ -81,7 +81,7 @@ test("choosing another slide changes only the preview", async ({ launch }) => {
   await show(app.operator, "one\n\ntwo");
   await app.operator.getByRole("button", { name: "Slide 2" }).click();
   await expect(app.operator.getByTestId("preview")).toContainText("two");
-  await expect(output.getByTestId("slide-text")).toHaveText("one");
+  await expect(words(output)).toHaveText("one");
 });
 
 for (const [name, text] of [
@@ -92,7 +92,7 @@ for (const [name, text] of [
     const app = await launch();
     const output = await openOutput(app);
     await show(app.operator, text);
-    const slide = output.getByTestId("slide-text");
+    const slide = words(output);
     await expect(slide).toHaveText(text.trim());
     const fits = () =>
       slide.evaluate((element) => {
@@ -113,9 +113,9 @@ test("an operator crash leaves the slide up", async ({ launch }) => {
   const app = await launch();
   const output = await openOutput(app);
   await show(app.operator, "Amazing grace");
-  await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+  await expect(words(output)).toHaveText("Amazing grace");
   await crash(app.electron, operatorTitle);
-  await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+  await expect(words(output)).toHaveText("Amazing grace");
   await expect
     .poll(() => textInWindow(app.electron, operatorTitle, "[data-testid=live]"))
     .toContain("Amazing grace");
@@ -176,7 +176,7 @@ test("a damaged database does not stop projection", async ({ launch, folder }) =
   await expect(app.operator.getByRole("alert")).toContainText("damaged");
   const output = await openOutput(app);
   await show(app.operator, "Amazing grace");
-  await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+  await expect(words(output)).toHaveText("Amazing grace");
   await expect(output.getByRole("alert")).toHaveCount(0);
   expect(readFileSync(file).equals(bytes)).toBe(true);
 });

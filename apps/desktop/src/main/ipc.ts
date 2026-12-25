@@ -4,11 +4,13 @@ import type { LiveCommand, LiveState } from "@bth/core";
 import {
   channels,
   liveCommandSchema,
+  newPictureSchema,
   projectorChoiceSchema,
   songSchema,
   songSettingsSchema,
+  themeSchema,
 } from "@bth/protocol";
-import type { OperatorBridge, StorageProblem } from "@bth/protocol";
+import type { OperatorBridge, StorageProblem, NewPicture } from "@bth/protocol";
 import { z } from "zod";
 import type { Output } from "./output";
 
@@ -29,6 +31,18 @@ export interface SongDesk {
   saveSettings: (...settings: Parameters<OperatorBridge["saveSongSettings"]>) => void;
 }
 
+/** The part of the operator's bridge that is about themes and pictures. */
+export interface LookDesk {
+  themes: () => Answer<"getThemes">;
+  save: (...theme: Parameters<OperatorBridge["saveTheme"]>) => Answer<"saveTheme">;
+  remove: (id: string) => void;
+  exportFile: OperatorBridge["exportTheme"];
+  importFile: OperatorBridge["importTheme"];
+  pictures: () => Answer<"getPictures">;
+  addPicture: (picture: NewPicture) => ReturnType<OperatorBridge["addPicture"]>;
+  removePicture: (id: string) => void;
+}
+
 interface IpcOptions {
   operator: () => BrowserWindow | null;
   output: Output;
@@ -38,6 +52,7 @@ interface IpcOptions {
   saveDraft: (text: string) => void;
   getStorageProblem: () => StorageProblem | null;
   songs: SongDesk;
+  looks: LookDesk;
 }
 
 const idSchema = z.string().max(100);
@@ -46,7 +61,7 @@ const draftSchema = z.string().max(1_000_000);
 
 /** The only way into the main process from a page. Every handler checks who asks, and for what. */
 export function handleMessages(options: IpcOptions): void {
-  const { output, songs } = options;
+  const { output, songs, looks } = options;
   const isFrom = (event: IpcMainInvokeEvent, window: BrowserWindow | null) =>
     window !== null &&
     event.sender === window.webContents &&
@@ -90,6 +105,18 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.getSongSettings, operatorOnly, songs.settings);
   handle(channels.saveSongSettings, operatorOnly, (value) =>
     songs.saveSettings(songSettingsSchema.parse(value)),
+  );
+  handle(channels.getThemes, operatorOnly, looks.themes);
+  handle(channels.saveTheme, operatorOnly, (value) => looks.save(themeSchema.parse(value)));
+  handle(channels.removeTheme, operatorOnly, (value) => looks.remove(idSchema.parse(value)));
+  handle(channels.exportTheme, operatorOnly, (value) => looks.exportFile(themeSchema.parse(value)));
+  handle(channels.importTheme, operatorOnly, looks.importFile);
+  handle(channels.getPictures, operatorOnly, looks.pictures);
+  handle(channels.addPicture, operatorOnly, (value) =>
+    looks.addPicture(newPictureSchema.parse(value)),
+  );
+  handle(channels.removePicture, operatorOnly, (value) =>
+    looks.removePicture(idSchema.parse(value)),
   );
   handle(channels.getStorageProblem, operatorOnly, options.getStorageProblem);
 }

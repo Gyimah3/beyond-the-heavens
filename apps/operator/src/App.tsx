@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { currentSlide, songSlides, themes } from "@bth/core";
-import type { Deck, LiveCommand, Song, Theme } from "@bth/core";
+import { builtInThemes, currentSlide, findTheme, plainLook, songSlides } from "@bth/core";
+import type { Deck, LiveCommand, Picture, Slide, Song, Theme } from "@bth/core";
 import type {
   OperatorBridge,
   ProjectorChoice,
@@ -12,13 +12,18 @@ import { en, Mark, Screen, useLiveState } from "@bth/ui";
 import { emptySong } from "./editSong";
 import { Library } from "./Library";
 import { liveStatus } from "./liveStatus";
+import { LookEditor, withPicture } from "./LookEditor";
+import { LooksPanel } from "./LooksPanel";
+import type { Scope } from "./LooksPanel";
 import { ProjectorPicker } from "./ProjectorPicker";
+import { readPicture } from "./readPicture";
 import { SettingsPanel } from "./SettingsPanel";
 import { commandForKey, createBounceFilter } from "./shortcuts";
 import { SongEditor } from "./SongEditor";
 import { songNumbers } from "./songNumbers";
 import { textToSlides } from "./textToSlides";
 import { useLook } from "./useLook";
+import { useReducedMotion } from "./useReducedMotion";
 
 const storageMessages: Record<StorageProblem, string> = {
   damaged: en.storageDamaged,
@@ -35,10 +40,12 @@ interface AppProps {
   savedProjector: ProjectorStatus;
   savedSettings: SongSettings;
   profiles: { id: string; name: string }[];
+  savedThemes: Theme[];
+  savedPictures: Picture[];
   savedStorageProblem: StorageProblem | null;
 }
 
-type View = "songs" | "text" | "edit" | "settings";
+type View = "songs" | "text" | "edit" | "looks" | "settings";
 
 interface Notice {
   text: string;
@@ -51,7 +58,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const [storageProblem, setStorageProblem] = useState(saved.savedStorageProblem);
   const [draft, setDraft] = useState(savedDraft);
   const [selected, setSelected] = useState(0);
-  const [look, setLook] = useLook();
+  const [appLook, setAppLook] = useLook();
   const [problem, setProblem] = useState<string | null>(null);
 
   const [view, setView] = useState<View>(savedDraft.trim() === "" ? "songs" : "text");
@@ -62,23 +69,37 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const [settings, setSettings] = useState(saved.savedSettings);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [query, setQuery] = useState("");
+  const [themes, setThemes] = useState(saved.savedThemes);
+  const [pictures, setPictures] = useState(saved.savedPictures);
+  const [styled, setStyled] = useState<Theme | null>(null);
+  const [scope, setScope] = useState<Scope>("church");
+  const [adding, setAdding] = useState(false);
+  const [lost, setLost] = useState<string[]>([]);
+  const still = useReducedMotion();
   const searchBox = useRef<HTMLInputElement>(null);
   const lastOpened = useRef("");
 
   const shownSong = view === "edit" ? edited : isText ? null : song;
   const deck = useMemo((): Deck => {
-    const theme: Theme = { ...themes[settings.theme] };
-    if (settings.font) theme.font = settings.font;
+    const look = styled?.look ?? findTheme(themes, shownSong?.theme, settings.theme).look;
     if (shownSong) {
       const { id, title } = shownSong;
-      const slides = songSlides(shownSong, { theme, lines: settings.lines });
+      const slides = songSlides(shownSong, { look, lines: settings.lines });
       return { itemId: id, kind: "song", title, slides };
     }
-    const slides = isText ? textToSlides(draft, theme) : [];
+    const slides = isText ? textToSlides(draft, look) : [];
     return { itemId: "text", kind: "text", title: "", slides };
-  }, [shownSong, isText, draft, settings]);
+  }, [shownSong, isText, draft, settings, themes, styled]);
   const { slides } = deck;
   const index = Math.min(selected, Math.max(slides.length - 1, 0));
+  const lookScope = isText || !song ? "church" : scope;
+  const chosenTheme = findTheme(
+    themes,
+    lookScope === "song" ? song?.theme : undefined,
+    settings.theme,
+  );
+  const sample: Slide = { id: "sample", text: en.sample, look: (styled ?? chosenTheme).look };
+  const previewed = slides[index] ?? (view === "looks" ? sample : null);
 
   useEffect(() => bridge.onProjector(setProjector), [bridge]);
   useEffect(() => bridge.onStorageProblem(setStorageProblem), [bridge]);
@@ -88,6 +109,9 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       () => setProblem(null),
       () => setProblem(en.couldNotShow),
     );
+  };
+  const press = (type: Exclude<LiveCommand["type"], "goLive">) => {
+    send(type === "logo" && settings.logo ? { type, picture: settings.logo } : { type });
   };
   const goLive = (from = index) => {
     if (slides.length > 0) send({ type: "goLive", index: from, deck });
@@ -140,6 +164,95 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       () => setStorageProblem("notSaving"),
     );
   };
+  const chooseTheme = (id: string | null) => {
+    setProblem(null);
+    if (lookScope === "church" || !song) {
+      if (id) changeSettings({ ...settings, theme: id });
+      return;
+    }
+    const { theme: _old, ...plain } = song;
+    bridge.saveSong(id ? { ...plain, theme: id } : plain).then(setSong, fail(en.couldNotSaveSong));
+  };
+  const reloadThemes = () => bridge.getThemes().then(setThemes);
+  const saveTheme = async (theme: Theme) => {
+    const before = themes.find(({ id }) => id === theme.id);
+    try {
+      const kept = await bridge.saveTheme(theme);
+      await reloadThemes();
+      setStyled(null);
+      if (!before) chooseTheme(kept.id);
+      const undo = () => {
+        const back = before ? bridge.saveTheme(before) : bridge.removeTheme(kept.id);
+        back.then(reloadThemes).then(() => setNotice(null), fail(en.couldNotSaveLook));
+      };
+      setNotice({ text: en.lookSaved(kept.name), undo });
+      setProblem(null);
+    } catch {
+      setProblem(en.couldNotSaveLook);
+    }
+  };
+  const removeTheme = async (id: string) => {
+    const before = themes.find((theme) => theme.id === id);
+    if (!before) return;
+    try {
+      await bridge.removeTheme(id);
+      await reloadThemes();
+      setStyled(null);
+      const undo = () => {
+        bridge
+          .saveTheme(before)
+          .then(reloadThemes)
+          .then(() => setNotice(null), fail(en.couldNotSaveLook));
+      };
+      const isOurs = builtInThemes.some((theme) => theme.id === id);
+      setNotice({ text: (isOurs ? en.lookRestored : en.lookDeleted)(before.name), undo });
+    } catch {
+      setProblem(en.couldNotSaveLook);
+    }
+  };
+  const importTheme = () => {
+    bridge.importTheme().then(async (theme) => {
+      if (!theme) return;
+      await reloadThemes();
+      setPictures(await bridge.getPictures());
+      chooseTheme(theme.id);
+    }, fail(en.couldNotOpenLook));
+  };
+  const addPicture = async (file: File): Promise<Picture | null> => {
+    setAdding(true);
+    try {
+      const { about, source } = await readPicture(file);
+      const picture = await bridge.addPicture(about, source);
+      setPictures(await bridge.getPictures());
+      setProblem(null);
+      return picture;
+    } catch (error) {
+      console.error("Could not add a picture", error);
+      setProblem(en.couldNotAddPicture);
+      return null;
+    } finally {
+      setAdding(false);
+    }
+  };
+  /** One drop is enough: the picture becomes a look and is chosen at once. */
+  const addBackground = async (file: File) => {
+    const picture = await addPicture(file);
+    if (!picture) return;
+    if (styled) {
+      setStyled({ ...styled, look: withPicture(styled.look, picture) });
+    } else {
+      const look = withPicture({ ...plainLook, background: "#000000", color: "#ffffff" }, picture);
+      await saveTheme({ id: "", name: picture.name, look });
+    }
+  };
+  const addLogo = async (file: File) => {
+    const picture = await addPicture(file);
+    if (!picture) return;
+    changeSettings({ ...settings, logo: picture.id });
+    // A logo is not a background, so it does not belong in that list.
+    await bridge.removePicture(picture.id);
+    setPictures(await bridge.getPictures());
+  };
   const importSongs = () => {
     bridge.importSongs().then((report) => {
       if (!report) return;
@@ -169,7 +282,10 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
         : event.key === "/" && !isTextField;
       if (wantsSearch && view !== "edit") {
         event.preventDefault();
-        if (view === "settings") setView("songs");
+        if (view === "settings" || view === "looks") {
+          setStyled(null);
+          setView("songs");
+        }
         searchBox.current?.select();
         return;
       }
@@ -185,7 +301,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
         // Also stops Space from pressing the button that was clicked last.
         event.preventDefault();
         // A held key must not flash the screen or race through slides.
-        if (!isBounce(event.key, event.timeStamp) && !event.repeat) send({ type });
+        if (!isBounce(event.key, event.timeStamp) && !event.repeat) press(type);
       } else if (event.key === "Enter" && !isTextField && !hasModifier) {
         const button = target?.closest("button");
         const isChosenSlide = button?.matches("ol [aria-pressed=true]");
@@ -198,10 +314,37 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  useEffect(() => {
+    const allow = (event: DragEvent) => {
+      if (event.dataTransfer?.types.includes("Files")) event.preventDefault();
+    };
+    const drop = (event: DragEvent) => {
+      const file = event.dataTransfer?.files[0];
+      if (!file) return;
+      event.preventDefault();
+      if (adding || view === "edit") return;
+      setView("looks");
+      void addBackground(file);
+    };
+    window.addEventListener("dragover", allow);
+    window.addEventListener("drop", drop);
+    return () => {
+      window.removeEventListener("dragover", allow);
+      window.removeEventListener("drop", drop);
+    };
+  });
+
   const onScreen = live && currentSlide(live);
+  const noteLost = (slide: Slide | null) => {
+    const picture = slide?.look.picture;
+    if (picture) setLost((before) => [...before, picture]);
+  };
+  const isPictureLost = [previewed, onScreen].some((slide) => {
+    return slide?.look.picture !== undefined && lost.includes(slide.look.picture);
+  });
   const reaching = projector.output === "on" && onScreen !== null;
   const isDeckLive = live?.deck?.itemId === deck.itemId && deck.itemId !== "";
-  const otherLook = look === "service" ? "daylight" : "service";
+  const otherLook = appLook === "service" ? "daylight" : "service";
   const toggles = [
     { type: "black", label: en.black, shortcut: "B", on: live?.cover === "black" },
     { type: "clear", label: en.clear, shortcut: "C", on: live?.textHidden === true },
@@ -213,7 +356,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       <header>
         <Mark small />
         <h1>{en.appName}</h1>
-        <button type="button" className="quiet" onClick={() => setLook(otherLook)}>
+        <button type="button" className="quiet" onClick={() => setAppLook(otherLook)}>
           {otherLook === "daylight" ? en.daylightLook : en.serviceLook}
         </button>
         <ProjectorPicker status={projector} onChoose={choose} />
@@ -224,6 +367,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
           {storageProblem && <p role="alert">{storageMessages[storageProblem]}</p>}
           {projector.output === "disconnected" && <p role="alert">{en.projectorDisconnected}</p>}
           {projector.output === "blocked" && <p role="alert">{en.projectorBlocked}</p>}
+          {isPictureLost && <p role="alert">{en.pictureMissing}</p>}
           {problem && <p role="alert">{problem}</p>}
           {notice && (
             <div className="notice">
@@ -248,6 +392,20 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
               onSave={saveSong}
               onCancel={() => leaveEditor(song)}
               onDelete={() => song && deleteSong(song)}
+            />
+          ) : styled ? (
+            <LookEditor
+              theme={styled}
+              pictures={pictures}
+              adding={adding}
+              onChange={setStyled}
+              onSave={(theme) => void saveTheme(theme)}
+              onCancel={() => setStyled(null)}
+              onRemove={() => void removeTheme(styled.id)}
+              onAdd={(file) => void addBackground(file)}
+              onExport={() => {
+                bridge.exportTheme(styled).catch(fail(en.couldNotSaveLook));
+              }}
             />
           ) : (
             <>
@@ -282,20 +440,38 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
                   <small id="draft-hint">{en.textHint}</small>
                 </div>
               )}
+              {view === "looks" && (
+                <LooksPanel
+                  themes={themes}
+                  chosen={lookScope === "song" && !song?.theme ? null : chosenTheme.id}
+                  scope={lookScope}
+                  song={isText ? null : (song?.title ?? null)}
+                  adding={adding}
+                  onScope={setScope}
+                  onChoose={chooseTheme}
+                  onCustomize={() => setStyled(chosenTheme)}
+                  onAdd={(file) => void addBackground(file)}
+                  onImport={importTheme}
+                />
+              )}
               {view === "settings" && (
                 <SettingsPanel
                   settings={settings}
                   profiles={profiles}
                   onChange={changeSettings}
+                  adding={adding}
+                  onLogo={(file) => void addLogo(file)}
                   onImport={importSongs}
                   onExport={exportSongs}
                 />
               )}
               <nav>
-                <button type="button" className="new" onClick={() => edit(emptySong)}>
-                  {en.newSong}
-                </button>
-                {(["songs", "text", "settings"] as const).map((name) => (
+                {(view === "songs" || view === "text") && (
+                  <button type="button" className="new" onClick={() => edit(emptySong)}>
+                    {en.newSong}
+                  </button>
+                )}
+                {(["songs", "text", "looks", "settings"] as const).map((name) => (
                   <button
                     key={name}
                     type="button"
@@ -308,7 +484,14 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
                       }
                     }}
                   >
-                    {{ songs: en.songs, text: en.quickText, settings: en.settings }[name]}
+                    {
+                      {
+                        songs: en.songs,
+                        text: en.quickText,
+                        looks: en.looks,
+                        settings: en.settings,
+                      }[name]
+                    }
                   </button>
                 ))}
               </nav>
@@ -323,7 +506,16 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
               <span>{en.previewHint}</span>
             </figcaption>
             <div className="frame">
-              {slides[index] ? <Screen slide={slides[index]} /> : <p>{en.previewEmpty}</p>}
+              {previewed ? (
+                <Screen
+                  slide={previewed}
+                  still={still}
+                  noFade
+                  onMissing={() => noteLost(previewed)}
+                />
+              ) : (
+                <p>{en.previewEmpty}</p>
+              )}
             </div>
           </figure>
           <figure data-testid="live" className="live" data-reaching={reaching}>
@@ -333,7 +525,14 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
             </figcaption>
             <div className="frame">
               {live && (onScreen || live.cover !== "none") ? (
-                <Screen slide={onScreen} cover={live.cover} textHidden={live.textHidden} />
+                <Screen
+                  slide={onScreen}
+                  cover={live.cover}
+                  textHidden={live.textHidden}
+                  logo={live.logo}
+                  still={still}
+                  onMissing={() => noteLost(onScreen)}
+                />
               ) : (
                 <p>{en.liveEmpty}</p>
               )}
@@ -402,7 +601,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
         </div>
         <div>
           {toggles.map(({ type, label, shortcut, on }) => (
-            <button key={type} type="button" aria-pressed={on} onClick={() => send({ type })}>
+            <button key={type} type="button" aria-pressed={on} onClick={() => press(type)}>
               {label}
               <kbd aria-hidden="true">{shortcut}</kbd>
             </button>

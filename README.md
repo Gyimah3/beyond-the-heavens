@@ -8,7 +8,7 @@ Free, open source worship software for churches. <https://beyondtheheavens.org>
 
 The first app is **Beyond Worship**: songs, Scripture, media and slides on a church screen, with no internet needed. Children's ministry, slide preparation and church management are planned after it. It is for every church. In Settings you pick any church, or a denomination whose hymnals come first, starting with Seventh-day Adventist.
 
-**Status:** early development. The app finds, edits and shows songs, or any text you type, on a projector. It comes with 953 public domain hymns. Scripture and service order come next. Do not rely on it for a service yet.
+**Status:** early development. The app finds, edits and shows songs, or any text you type, on a projector. It comes with 953 public domain hymns and moving backgrounds, and shows your own pictures and videos behind the words. Scripture and service order come next. Do not rely on it for a service yet.
 
 ![The operator screen: song search on the left, a preview, and the live slide in a gold frame](docs/images/operator.png)
 
@@ -25,6 +25,8 @@ pnpm dev
 Then set **Projector** to a second screen, or to **Window on this screen**.
 
 To show a hymn with only the keyboard: press `/`, type a few words or a number, press Enter to see it, and Enter again to go live. The arrow keys move the slides.
+
+To change how slides look, open **Look** and click one, or drop a picture, video or GIF on the window. Nothing reaches the church until you press **Go Live**.
 
 | Command                                            | Does                                         |
 | -------------------------------------------------- | -------------------------------------------- |

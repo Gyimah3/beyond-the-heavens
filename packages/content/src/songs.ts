@@ -62,13 +62,13 @@ export function createSongs(db: DatabaseSync): Songs {
   const vocabulary = db.prepare("SELECT term FROM song_words WHERE length(term) >= ?");
   const write = db.prepare(
     `INSERT INTO songs (id, title, author, copyright, ccli, language, sections, play_order,
-       hymnal_numbers, sort_title, updated_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       hymnal_numbers, sort_title, updated_at, theme)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
      ON CONFLICT (id) DO UPDATE SET title = excluded.title, author = excluded.author,
        copyright = excluded.copyright, ccli = excluded.ccli, language = excluded.language,
        sections = excluded.sections, play_order = excluded.play_order,
        hymnal_numbers = excluded.hymnal_numbers, sort_title = excluded.sort_title,
-       updated_at = excluded.updated_at, deleted_at = NULL
+       updated_at = excluded.updated_at, theme = excluded.theme, deleted_at = NULL
      RETURNING number`,
   );
   const removeWords = db.prepare("DELETE FROM song_search WHERE rowid = ?");
@@ -107,6 +107,7 @@ export function createSongs(db: DatabaseSync): Songs {
       JSON.stringify(song.numbers),
       plain(song.title),
       now,
+      song.theme ?? null,
     )!["number"]!;
     removeWords.run(number);
     const text = song.sections.map((section) => section.text).join("\n");
@@ -307,6 +308,7 @@ function toSong(row: Row): Song {
     sections: JSON.parse(`${row["sections"]}`) as SongSection[],
     order: JSON.parse(`${row["play_order"]}`) as string[],
     numbers: toNumbers(row),
+    ...(row["theme"] === null ? {} : { theme: `${row["theme"]}` }),
   };
 }
 

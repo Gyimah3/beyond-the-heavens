@@ -5,6 +5,13 @@ import { en } from "@bth/ui/en";
 
 const developmentServer = app.isPackaged ? undefined : process.env["ELECTRON_RENDERER_URL"];
 
+/** Installed apps carry their own icon. Without this, one started from the code shows Electron's. */
+const icon = app.isPackaged ? undefined : join(import.meta.dirname, "../../build/icon.png");
+
+export function showIconInDock(): void {
+  if (icon) app.dock?.setIcon(icon);
+}
+
 type Page = "operator" | "output";
 
 const webPreferences = (page: Page) => ({
@@ -27,6 +34,7 @@ export function createOperatorWindow(area: Rectangle): BrowserWindow {
     minWidth: 800,
     minHeight: 500,
     title: en.appName,
+    ...(icon && { icon }),
     backgroundColor: "#15181d",
     webPreferences: webPreferences("operator"),
   });
@@ -53,6 +61,7 @@ export function createOutputWindow(bounds: Rectangle | null): BrowserWindow {
       : { width: 960, height: 540 }),
     show: false,
     title: en.projectorTitle,
+    ...(icon && { icon }),
     backgroundColor: "#000000",
     webPreferences: webPreferences("output"),
   });
@@ -72,8 +81,12 @@ export function lockDownPages(): void {
   const { defaultSession } = session;
   // Spelling dictionaries would be downloaded from the internet.
   defaultSession.setSpellCheckerEnabled(false);
-  defaultSession.setPermissionCheckHandler(() => false);
-  defaultSession.setPermissionRequestHandler((_contents, _permission, decide) => decide(false));
+  // Only the names of the fonts on this computer, so the operator can choose one.
+  const isAllowed = (permission: string) => permission === "local-fonts";
+  defaultSession.setPermissionCheckHandler((_contents, permission) => isAllowed(permission));
+  defaultSession.setPermissionRequestHandler((_contents, permission, decide) => {
+    decide(isAllowed(permission));
+  });
   defaultSession.webRequest.onBeforeRequest(({ url }, decide) => {
     decide({ cancel: !isLocal(url) });
   });
@@ -81,6 +94,7 @@ export function lockDownPages(): void {
 
 function isLocal(url: string): boolean {
   if (url.startsWith("file:") || url.startsWith("devtools:")) return true;
+  if (url.startsWith("bth-picture:") || url.startsWith("blob:")) return true;
   if (developmentServer === undefined) return false;
   return new URL(url).host === new URL(developmentServer).host;
 }

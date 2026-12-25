@@ -2,7 +2,7 @@ import * as fc from "fast-check";
 import { describe, expect, test } from "vitest";
 import { lyricsToText, parseLyrics, parseOrder, playOrder, songSlides } from "./song";
 import type { Song } from "./song";
-import { themes } from "./theme";
+import { plainLook } from "./theme";
 
 const song = (part: Partial<Song>): Song => ({
   id: "1",
@@ -112,18 +112,19 @@ test("parseOrder reads what people type, and reports what it does not know", () 
 });
 
 describe("songSlides", () => {
-  const theme = themes.sapphire;
-
   test("splits long parts evenly", () => {
     const text = "1a\n2a\n3a\n4a\n5a";
-    const slides = songSlides(song({ sections: [{ name: "v1", text }] }), { theme, lines: 4 });
+    const slides = songSlides(song({ sections: [{ name: "v1", text }] }), {
+      look: plainLook,
+      lines: 4,
+    });
     expect(slides.map((slide) => slide.text)).toEqual(["1a\n2a\n3a", "4a\n5a"]);
     expect(slides.map((slide) => slide.section)).toEqual(["v1", "v1"]);
   });
 
   test("gives every slide its own id, also when the chorus repeats", () => {
     const sections = parseLyrics("a\n\nb\n\nChorus\nc").sections;
-    const slides = songSlides(song({ sections }), { theme, lines: 4 });
+    const slides = songSlides(song({ sections }), { look: plainLook, lines: 4 });
     expect(slides.map((slide) => slide.text)).toEqual(["a", "c", "b", "c"]);
     expect(new Set(slides.map(({ id }) => id)).size).toBe(4);
   });
@@ -131,7 +132,9 @@ describe("songSlides", () => {
   test("shows the rights on the first slide only, and not for free songs", () => {
     const sections = parseLyrics("a\n\nb").sections;
     const footers = (part: Partial<Song>) =>
-      songSlides(song({ sections, ...part }), { theme, lines: 4 }).map(({ footer }) => footer);
+      songSlides(song({ sections, ...part }), { look: plainLook, lines: 4 }).map(
+        ({ footer }) => footer,
+      );
     expect(footers({ copyright: "© 2020 Someone", author: "A. Writer", ccli: "77" })).toEqual([
       "River of Light, A. Writer. © 2020 Someone. CCLI 77",
       undefined,
@@ -139,12 +142,9 @@ describe("songSlides", () => {
     expect(footers({ copyright: "Public domain" })).toEqual([undefined, undefined]);
   });
 
-  test("wears the theme", () => {
-    const [slide] = songSlides(song({ sections: [{ name: "v1", text: "a" }] }), {
-      theme: { background: "#000000", color: "#ffffff", font: "serif" },
-      lines: 4,
-    });
-    expect(slide).toMatchObject({ background: "#000000", color: "#ffffff", font: "serif" });
-    expect(slide).not.toHaveProperty("glow");
+  test("wears the look", () => {
+    const look = { ...plainLook, color: "#123456" };
+    const [slide] = songSlides(song({ sections: [{ name: "v1", text: "a" }] }), { look, lines: 4 });
+    expect(slide?.look).toEqual(look);
   });
 });

@@ -14,7 +14,8 @@ function Output() {
     if (loaded) void bridge.ready();
   }, [loaded]);
   if (!state) return null;
-  return <Screen slide={currentSlide(state)} cover={state.cover} textHidden={state.textHidden} />;
+  const { cover, textHidden, logo } = state;
+  return <Screen slide={currentSlide(state)} {...{ cover, textHidden, logo }} />;
 }
 
 createRoot(document.querySelector("#root")!).render(
