@@ -107,14 +107,14 @@
   text-align: left;
 }
 
-:is(.templates-list, .copy-list) :is(.thumbnail, img) {
+:is(.templates-list, .copy-list) button > :is(.thumbnail, img) {
   width: 100%;
   aspect-ratio: 16 / 9;
   border-radius: 0;
   object-fit: cover;
 }
 
-.templates-list b {
+.templates-list button > b {
   padding: 0.7rem 0.9rem 0;
   font-size: 1.2rem;
 }
@@ -124,7 +124,7 @@
   color: var(--quiet);
 }
 
-.copy-list b {
+.copy-list button > b {
   padding: 0.5rem 0.7rem 0.6rem;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -682,7 +682,7 @@
     grid-template-columns: 1fr 1fr;
   }
 
-  .templates-list b {
+  .templates-list button > b {
     font-size: 1.05rem;
   }
 

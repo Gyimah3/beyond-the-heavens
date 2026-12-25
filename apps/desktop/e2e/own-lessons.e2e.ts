@@ -720,3 +720,28 @@ test("making a lesson can be used by everyone, also on a small laptop", async ({
   await button(operator, "All lessons").click();
   await check();
 });
+
+test("a template card shows the quiz just as the class sees it", async ({ launch }) => {
+  const { operator: page } = await launch("stay");
+  await openChildren(page);
+  await button(page, "Make a lesson").click();
+  const card = button(page, /^Only a quiz/);
+  await expect(card.locator(".quiz-teams li")).toHaveCount(2);
+
+  const outside = await card.locator(".quiz-options li, .quiz-teams li").evaluateAll((rows) =>
+    rows.flatMap((row) => {
+      const room = row.getBoundingClientRect();
+      return [...row.children]
+        .filter((part) => {
+          const text = document.createRange();
+          text.selectNodeContents(part);
+          const drawn = text.getBoundingClientRect();
+          const middle = (drawn.top + drawn.bottom) / 2;
+          return Math.abs(middle - (room.top + room.bottom) / 2) > room.height / 5;
+        })
+        .map((part) => part.textContent);
+    }),
+  );
+
+  expect(outside).toEqual([]);
+});
