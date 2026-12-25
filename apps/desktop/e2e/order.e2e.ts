@@ -167,7 +167,8 @@ test("parts are moved, renamed, added and removed, and removing can be undone", 
   await part(operator, "Three").click();
   await button(operator, "Move up").click();
   await expect.poll(() => titles(operator)).toEqual(["One", "Three", "Two"]);
-  await part(operator, "Two").dragTo(part(operator, "One"));
+  // In steps, like a hand. A single jump is lost on a slow computer.
+  await part(operator, "Two").dragTo(part(operator, "One"), { steps: 10 });
   await expect.poll(() => titles(operator)).toEqual(["Two", "One", "Three"]);
 
   await part(operator, "One").click();
