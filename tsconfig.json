@@ -12,7 +12,10 @@
     "verbatimModuleSyntax": true,
     "isolatedModules": true,
     "skipLibCheck": true,
-    "noEmit": true
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "lib": ["ES2024", "DOM", "DOM.Iterable"]
   },
-  "include": ["*.ts", "tests/**/*.ts", "packages/*/src/**/*.ts"]
+  "exclude": ["**/node_modules", "**/out", "**/dist", "**/dist-dev"],
+  "include": ["*.ts", "tests/**/*.ts", "packages/*/src/**/*.ts", "apps/**/*.ts", "apps/**/*.tsx"]
 }

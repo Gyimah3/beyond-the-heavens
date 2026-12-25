@@ -1,0 +1,108 @@
+import * as fc from "fast-check";
+import { expect, test } from "vitest";
+import { applyCommand, currentSlide, initialLiveState } from "./live";
+import type { Deck, LiveCommand } from "./live";
+
+const deck: Deck = {
+  itemId: "a",
+  kind: "text",
+  title: "T",
+  slides: [
+    { id: "1", text: "one", background: "#000000" },
+    { id: "2", text: "two", background: "#000000" },
+  ],
+};
+const live = applyCommand(initialLiveState, { type: "goLive", deck, index: 0 });
+
+test("starts with nothing showing", () => {
+  expect(currentSlide(initialLiveState)).toBeNull();
+});
+
+test("goLive shows the chosen slide", () => {
+  expect(currentSlide(live)?.text).toBe("one");
+});
+
+test("goLive clamps an index outside the deck", () => {
+  expect(applyCommand(initialLiveState, { type: "goLive", deck, index: 9 }).index).toBe(1);
+  expect(applyCommand(initialLiveState, { type: "goLive", deck, index: -3 }).index).toBe(0);
+});
+
+test("goLive with no slides leaves state unchanged", () => {
+  const empty = { ...deck, slides: [] };
+  expect(applyCommand(live, { type: "goLive", deck: empty, index: 0 })).toBe(live);
+});
+
+test("next stops at the last slide", () => {
+  const end = applyCommand(live, { type: "next" });
+  expect(end.index).toBe(1);
+  expect(applyCommand(end, { type: "next" })).toBe(end);
+});
+
+test("previous goes back and stops at the first slide", () => {
+  const second = applyCommand(live, { type: "next" });
+  expect(applyCommand(second, { type: "previous" }).index).toBe(0);
+  expect(applyCommand(live, { type: "previous" })).toBe(live);
+});
+
+test("next and previous do nothing before anything is live", () => {
+  expect(applyCommand(initialLiveState, { type: "next" })).toBe(initialLiveState);
+  expect(applyCommand(initialLiveState, { type: "previous" })).toBe(initialLiveState);
+});
+
+test("black and logo toggle and replace each other", () => {
+  const black = applyCommand(live, { type: "black" });
+  expect(black.cover).toBe("black");
+  expect(applyCommand(black, { type: "logo" }).cover).toBe("logo");
+  expect(applyCommand(black, { type: "black" }).cover).toBe("none");
+});
+
+test("next while black moves on but stays black", () => {
+  const state = applyCommand(applyCommand(live, { type: "black" }), { type: "next" });
+  expect([state.index, state.cover]).toEqual([1, "black"]);
+});
+
+test("clear toggles text only", () => {
+  const cleared = applyCommand(live, { type: "clear" });
+  expect(cleared.textHidden).toBe(true);
+  expect(currentSlide(cleared)?.text).toBe("one");
+  expect(applyCommand(cleared, { type: "clear" }).textHidden).toBe(false);
+});
+
+test("goLive removes black, logo and clear", () => {
+  const covered = applyCommand(applyCommand(live, { type: "black" }), { type: "clear" });
+  const state = applyCommand(covered, { type: "goLive", deck, index: 1 });
+  expect([state.cover, state.textHidden]).toEqual(["none", false]);
+});
+
+test("editing the source deck does not change what is live", () => {
+  const draft = structuredClone(deck);
+  const state = applyCommand(initialLiveState, { type: "goLive", deck: draft, index: 0 });
+  draft.slides[0]!.text = "changed";
+  expect(currentSlide(state)?.text).toBe("one");
+});
+
+test("revision rises by one on each change", () => {
+  expect(applyCommand(live, { type: "next" }).revision).toBe(live.revision + 1);
+});
+
+test("any order of commands keeps a valid slide position", () => {
+  const command: fc.Arbitrary<LiveCommand> = fc.oneof(
+    fc
+      .constantFrom("next", "previous", "black", "clear", "logo")
+      .map((type) => ({ type }) as LiveCommand),
+    fc.record({
+      type: fc.constant("goLive" as const),
+      index: fc.oneof(fc.integer(), fc.double(), fc.constant(Number.NaN)),
+      deck: fc.nat(5).map((count) => ({
+        ...deck,
+        slides: Array.from({ length: count }, (_, i) => ({ ...deck.slides[0]!, id: `${i}` })),
+      })),
+    }),
+  );
+  fc.assert(
+    fc.property(fc.array(command, { maxLength: 30 }), (commands) => {
+      const state = commands.reduce(applyCommand, initialLiveState);
+      expect(state.deck === null).toBe(currentSlide(state) === null);
+    }),
+  );
+});

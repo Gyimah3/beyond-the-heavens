@@ -1,6 +1,7 @@
 node_modules/
 out/
 dist/
+dist-dev/
 coverage/
 test-results/
 playwright-report/
@@ -9,3 +10,4 @@ playwright-report/
 .env*
 .DS_Store
 .claude/settings.local.json
+.superpowers/

@@ -1,0 +1,73 @@
+export interface Slide {
+  id: string;
+  text: string;
+  /** CSS hex colour, such as #000000. */
+  background: string;
+}
+
+export interface Deck {
+  itemId: string;
+  kind: string;
+  title: string;
+  slides: Slide[];
+}
+
+export interface LiveState {
+  deck: Deck | null;
+  index: number;
+  cover: "none" | "black" | "logo";
+  textHidden: boolean;
+  /** Rises with every change, so a screen can ignore state older than what it shows. */
+  revision: number;
+}
+
+export type LiveCommand =
+  | { type: "goLive"; deck: Deck; index: number }
+  | { type: "next" }
+  | { type: "previous" }
+  | { type: "black" }
+  | { type: "clear" }
+  | { type: "logo" };
+
+export const initialLiveState: LiveState = {
+  deck: null,
+  index: 0,
+  cover: "none",
+  textHidden: false,
+  revision: 0,
+};
+
+/** Returns the same object when the command changes nothing. */
+export function applyCommand(state: LiveState, command: LiveCommand): LiveState {
+  const change = (part: Partial<LiveState>): LiveState => ({
+    ...state,
+    ...part,
+    revision: state.revision + 1,
+  });
+
+  switch (command.type) {
+    case "goLive": {
+      if (command.deck.slides.length === 0) return state;
+      // Copied, so later edits to the item never reach the projector by themselves.
+      const deck = structuredClone(command.deck);
+      const last = deck.slides.length - 1;
+      const index = Math.min(Math.max(Math.trunc(command.index) || 0, 0), last);
+      return change({ deck, index, cover: "none", textHidden: false });
+    }
+    case "next":
+      return state.deck !== null && state.index < state.deck.slides.length - 1
+        ? change({ index: state.index + 1 })
+        : state;
+    case "previous":
+      return state.index > 0 ? change({ index: state.index - 1 }) : state;
+    case "black":
+    case "logo":
+      return change({ cover: state.cover === command.type ? "none" : command.type });
+    case "clear":
+      return change({ textHidden: !state.textHidden });
+  }
+}
+
+export function currentSlide(state: LiveState): Slide | null {
+  return state.deck?.slides[state.index] ?? null;
+}
