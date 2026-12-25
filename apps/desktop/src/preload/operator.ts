@@ -24,6 +24,10 @@ const bridge: OperatorBridge = {
   getProfiles: () => ipcRenderer.invoke(channels.getProfiles),
   getSongSettings: () => ipcRenderer.invoke(channels.getSongSettings),
   saveSongSettings: (settings) => ipcRenderer.invoke(channels.saveSongSettings, settings),
+  getBibles: () => ipcRenderer.invoke(channels.getBibles),
+  searchBible: (bible, query) => ipcRenderer.invoke(channels.searchBible, { bible, query }),
+  getChapter: (bible, book, chapter) =>
+    ipcRenderer.invoke(channels.getChapter, { bible, book, chapter }),
   getThemes: () => ipcRenderer.invoke(channels.getThemes),
   saveTheme: (theme) => ipcRenderer.invoke(channels.saveTheme, theme),
   removeTheme: (id) => ipcRenderer.invoke(channels.removeTheme, id),

@@ -92,10 +92,21 @@ export const bibleBooks: BibleBook[] = BOOKS.map(([id, name, chapters]) => ({
 }));
 const bookById = new Map(bibleBooks.map((book) => [book.id, book]));
 
-const known = BOOKS.map(([id, name, , ...short], index) => {
-  const [, number = "", rest] = /^([123])? ?(.*)$/.exec(name)!;
-  return { book: bibleBooks[index]!, id, number, word: squeeze(rest!), short };
-});
+interface KnownName {
+  book: BibleBook;
+  number: string;
+  word: string;
+  short: string[];
+  /** Whether the number stands behind the name, as in "Korintotɔwo 1". */
+  isBehind: boolean;
+}
+
+function toKnown(book: BibleBook, name: string, short: string[] = []): KnownName {
+  const number = /^[123]|[123]$/.exec(name)?.[0] ?? "";
+  return { book, number, word: squeeze(name), short, isBehind: /\D[123]$/.test(name) };
+}
+
+const known = BOOKS.map(([, name, , ...short], index) => toKnown(bibleBooks[index]!, name, short));
 
 const NUMBERS: Record<string, string> = {
   i: "1",
@@ -116,8 +127,14 @@ const REFERENCE = new RegExp(
     .join(""),
 );
 
-/** Reads what people type, such as "jn 3 16-18". Gives every place it could mean, the likeliest first. */
-export function readReference(text: string): Reference[] {
+/**
+ * Reads what people type, such as "jn 3 16-18". Gives every place it could mean, the likeliest
+ * first. A translation may add the names it uses itself.
+ */
+export function readReference(
+  text: string,
+  names: { id: string; name: string }[] = [],
+): Reference[] {
   const typed = fold(text)
     .replace(/[\u2010-\u2015\u2212]/g, "-")
     .replace(/(\d)\s*(?:verses|verse|vs|vv|v)[\s.]*(?=\d)/g, "$1:")
@@ -127,33 +144,56 @@ export function readReference(text: string): Reference[] {
   const parts = REFERENCE.exec(typed);
   if (!parts) return [];
   const [, digit, word, name, ...places] = parts;
-  const [first, second, third] = places.map((place) => (place ? Number(place) : undefined));
+  const numbers = places.map((place) => (place ? Number(place) : undefined));
+  const bookNumber = digit ?? NUMBERS[word ?? ""] ?? "";
+  const typedName = squeeze(name!);
+  const own = names.flatMap(({ id, name: ownName }) => {
+    const book = bookById.get(id);
+    return book ? [toKnown(book, ownName)] : [];
+  });
+  const all = [...known, ...own];
+  const usual = () =>
+    findBooks(bookNumber, typedName, all).flatMap((book) => toReference(book, numbers));
 
-  return findBooks(digit ?? NUMBERS[word ?? ""] ?? "", squeeze(name!)).flatMap((book) => {
-    let [chapter = 1, from, to] = [first, second, third];
-    if (book.chapters === 1 && from === undefined && chapter > 1) [chapter, from] = [1, chapter];
-    if (chapter < 1 || chapter > book.chapters || from === 0) return [];
-    // An end before the start is usually a number that is still being typed.
-    if (from === undefined || to === undefined || to <= from) to = undefined;
-    return {
+  // "Korintotɔwo 1 13" is chapter 13 of the first letter.
+  const behind = `${numbers[0] ?? ""}`;
+  const numbered = own.filter(
+    (book) => book.isBehind && book.word.startsWith(typedName) && book.number === behind,
+  );
+  if (bookNumber !== "" || numbered.length === 0) return usual();
+  const isAlsoBook = all.some((book) => book.number === "" && book.word === typedName);
+  return [
+    ...(isAlsoBook ? usual() : []),
+    ...numbered.flatMap(({ book }) => toReference(book, numbers.slice(1))),
+  ];
+}
+
+function toReference(book: BibleBook, numbers: (number | undefined)[]): Reference[] {
+  let [chapter = 1, from, to] = numbers;
+  if (book.chapters === 1 && from === undefined && chapter > 1) [chapter, from] = [1, chapter];
+  if (chapter < 1 || chapter > book.chapters || from === 0) return [];
+  // An end before the start is usually a number that is still being typed.
+  if (from === undefined || to === undefined || to <= from) to = undefined;
+  return [
+    {
       book: book.id,
       chapter,
       ...(from === undefined ? {} : { from }),
       ...(to === undefined ? {} : { to }),
-    };
-  });
+    },
+  ];
 }
 
-export function formatReference({ book, chapter, from, to }: Reference): string {
-  const place = `${bookById.get(book)?.name ?? book} ${chapter}`;
+export function formatReference({ book, chapter, from, to }: Reference, name?: string): string {
+  const place = `${name ?? bookById.get(book)?.name ?? book} ${chapter}`;
   if (from === undefined) return place;
   return `${place}:${from}${to === undefined ? "" : `–${to}`}`;
 }
 
-function findBooks(number: string, typed: string): BibleBook[] {
-  const possible = known.filter((book) => number === "" || book.number === number);
-  const pick = (fits: (book: (typeof known)[number]) => boolean) =>
-    possible.filter(fits).map(({ book }) => book);
+function findBooks(number: string, typed: string, names: KnownName[]): BibleBook[] {
+  const possible = names.filter((book) => number === "" || book.number === number);
+  const once = (found: { book: BibleBook }[]) => [...new Set(found.map(({ book }) => book))];
+  const pick = (fits: (book: KnownName) => boolean) => once(possible.filter(fits));
 
   // "John" is the gospel, unless a number says that it is a letter.
   const exact = pick(
@@ -168,11 +208,12 @@ function findBooks(number: string, typed: string): BibleBook[] {
   // Measured both ways, so "jhon" is nearer to John than to Jonah.
   const distance = (word: string) =>
     Math.max(distanceToPrefix(typed, word), distanceToPrefix(word, typed));
-  return possible
-    .map(({ book, word }) => ({ book, far: distance(word) }))
-    .filter(({ far }) => far <= allowed)
-    .toSorted((a, b) => a.far - b.far)
-    .map(({ book }) => book);
+  return once(
+    possible
+      .map(({ book, word }) => ({ book, far: distance(word) }))
+      .filter(({ far }) => far <= allowed)
+      .toSorted((a, b) => a.far - b.far),
+  );
 }
 
 function squeeze(name: string): string {

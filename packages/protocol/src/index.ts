@@ -1,5 +1,16 @@
 import { alignments, places } from "@bth/core";
-import type { LiveCommand, LiveState, Look, Picture, Song, SongNumber, Theme } from "@bth/core";
+import type {
+  BibleChapter,
+  BibleInfo,
+  BibleResult,
+  LiveCommand,
+  LiveState,
+  Look,
+  Picture,
+  Song,
+  SongNumber,
+  Theme,
+} from "@bth/core";
 import { z } from "zod";
 
 const colorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
@@ -58,6 +69,8 @@ const slideSchema = z.object({
   look: lookSchema,
   section: z.string().max(20).exactOptional(),
   footer: z.string().max(3000).exactOptional(),
+  reference: z.string().max(300).exactOptional(),
+  verse: z.string().max(20).exactOptional(),
 });
 
 const deckSchema = z.object({
@@ -106,6 +119,8 @@ export interface SongSettings {
   theme: string;
   /** The most lines on one slide of a song. */
   lines: number;
+  /** The Bible that is searched and shown. */
+  bible: string;
   /** The picture behind the Logo button. Null shows ours. */
   logo: string | null;
 }
@@ -116,6 +131,7 @@ export const defaultSongSettings: SongSettings = {
   profile: "general",
   theme: "sapphire",
   lines: 4,
+  bible: "kjv",
   logo: null,
 };
 
@@ -125,6 +141,7 @@ export const songSettingsSchema: z.ZodType<SongSettings> = z.object({
   profile: z.string().max(100),
   theme: z.string().max(100),
   lines: z.int().min(1).max(12),
+  bible: z.string().max(100).default("kjv"),
   logo: pictureIdSchema.nullable().default(null),
 });
 
@@ -210,6 +227,10 @@ export interface OperatorBridge extends LiveBridge {
   getProfiles: () => Promise<{ id: string; name: string }[]>;
   getSongSettings: () => Promise<SongSettings>;
   saveSongSettings: (settings: SongSettings) => Promise<void>;
+  getBibles: () => Promise<BibleInfo[]>;
+  searchBible: (bible: string, query: string) => Promise<BibleResult[]>;
+  /** Null when this Bible does not have it. */
+  getChapter: (bible: string, book: string, chapter: number) => Promise<BibleChapter | null>;
   getThemes: () => Promise<Theme[]>;
   /** A theme with an empty id is new. Returns the theme as it was saved. */
   saveTheme: (theme: Theme) => Promise<Theme>;

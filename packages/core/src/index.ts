@@ -1,3 +1,4 @@
+export * from "./bible";
 export * from "./live";
 export * from "./openLyrics";
 export * from "./reference";

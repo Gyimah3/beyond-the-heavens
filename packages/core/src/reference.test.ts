@@ -1,7 +1,7 @@
 import { expect, test } from "vitest";
 import { bibleBooks, formatReference, readReference } from "./reference";
 
-const read = (typed: string) => readReference(typed).map(formatReference);
+const read = (typed: string) => readReference(typed).map((found) => formatReference(found));
 
 test("knows the 66 books and their 1189 chapters", () => {
   expect(bibleBooks).toHaveLength(66);
@@ -76,4 +76,26 @@ test.each([
   "for god so loved",
 ])("%j is no reference", (typed) => {
   expect(read(typed)).toEqual([]);
+});
+
+test("knows the names that a translation uses", () => {
+  const twi = [
+    { id: "JHN", name: "Yohane" },
+    { id: "1CO", name: "1 Korintofoɔ" },
+  ];
+  const ewe = [
+    { id: "JHN", name: "Yohanes" },
+    { id: "1CO", name: "Korintotɔwo 1" },
+    { id: "3JN", name: "Yohanes 3" },
+  ];
+  expect(readReference("yohane 3 16", twi)).toEqual(readReference("john 3 16"));
+  expect(readReference("1 korintofoo 13", twi)).toEqual(readReference("1 cor 13"));
+  expect(readReference("korintotowo 1 13", ewe)).toEqual(readReference("1 cor 13"));
+  // The gospel comes first, but it could also be the third letter.
+  expect(readReference("yohanes 3 1", ewe).map((found) => formatReference(found))).toEqual([
+    "John 3:1",
+    "3 John 1",
+  ]);
+  expect(readReference("john 3 16", twi)).toEqual(readReference("john 3 16"));
+  expect(formatReference({ book: "JHN", chapter: 3, from: 16 }, "Yohane")).toBe("Yohane 3:16");
 });

@@ -143,6 +143,8 @@ button:disabled {
 .library {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
+  /* Never wider than its place, or its buttons would lie under the Preview. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.7rem;
   min-height: 0;
   padding: 1rem 1.25rem;
@@ -604,6 +606,7 @@ figcaption :is(span, output) {
 }
 
 .slides button {
+  scroll-margin-block: 5.5rem;
   position: relative;
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1233,4 +1236,57 @@ header strong {
   button {
     transition: none;
   }
+}
+
+.library:has(> .narrow) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+/* Narrows the search. The version decides which Bible is searched and shown. */
+.narrow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+}
+
+.narrow button {
+  flex: none;
+  min-height: 2.2rem;
+  padding: 0 0.55rem;
+  font-size: 0.9rem;
+}
+
+.narrow select {
+  flex: 1 1 6.5rem;
+  min-width: 0;
+  padding-left: 0.6rem;
+  min-height: 2.2rem;
+  padding-block: 0;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+}
+
+.deck-title button + button {
+  margin-left: 0;
+}
+
+.settings summary {
+  cursor: pointer;
+}
+
+.settings dl {
+  display: grid;
+  gap: 0.8rem;
+  margin: 0.8rem 0 0;
+}
+
+.settings dt {
+  font-weight: 700;
+}
+
+.settings dd {
+  margin: 0;
+  color: var(--quiet);
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
 }

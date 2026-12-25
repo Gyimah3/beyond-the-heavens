@@ -33,6 +33,9 @@ test("the packaged app starts, saves and projects", async ({ folder }) => {
     const output = await openOutput(app);
     await show(operator, "Amazing grace");
     await expect(words(output)).toHaveText("Amazing grace");
+    await operator.getByLabel("Search songs and the Bible").fill("john 3 16");
+    await operator.getByLabel("Search songs and the Bible").press("Enter");
+    await expect(operator.getByTestId("preview")).toContainText("For God so loved the world");
     await operator.getByRole("button", { name: "Logo", exact: true }).click();
     const drawn = () =>
       output.locator("img").evaluate((image) => (image as HTMLImageElement).naturalWidth);

@@ -2,22 +2,34 @@
    a combobox as in the ARIA guide: the keys belong to the search box, and a datalist has no room for the line that matched */
 import { useEffect, useRef, useState } from "react";
 import type { RefObject } from "react";
-import type { OperatorBridge, SongResult } from "@bth/protocol";
+import type { BibleInfo, BibleResult } from "@bth/core";
+import type { OperatorBridge } from "@bth/protocol";
 import { en } from "@bth/ui";
+import { mergeResults } from "./mergeResults";
+import type { Found } from "./mergeResults";
 import { songNumbers } from "./songNumbers";
+
+export type Only = "all" | "songs" | "bible";
+const kinds: Only[] = ["all", "songs", "bible"];
 
 interface SearchProps {
   bridge: OperatorBridge;
   inputRef: RefObject<HTMLInputElement | null>;
   query: string;
   onQuery: (query: string) => void;
-  /** The song in the Preview. */
+  only: Only;
+  onOnly: (only: Only) => void;
+  bibles: BibleInfo[];
+  bible: string;
+  onBible: (id: string) => void;
+  /** The song or verse in the Preview. */
   openId: string | null;
   /** Changes when songs change, so the list is read again. */
   version: number;
   showResults: boolean;
   onSearch: () => void;
   onOpen: (id: string) => void;
+  onOpenVerse: (verse: BibleResult) => void;
   onGoLive: () => void;
   onMoveSlide: (type: "next" | "previous") => void;
   onProblem: () => void;
@@ -25,10 +37,11 @@ interface SearchProps {
 
 /** The one search box, and what it finds. Everything works from the keyboard. */
 export function Library(props: SearchProps) {
-  const { bridge, inputRef, query, openId, version, showResults, onProblem } = props;
-  const [results, setResults] = useState<SongResult[] | null>(null);
+  const { bridge, inputRef, query, only, bible, openId, version, showResults, onProblem } = props;
+  const short = props.bibles.find(({ id }) => id === bible)?.short;
+  const [results, setResults] = useState<Found[] | null>(null);
   const [marked, setMarked] = useState(0);
-  const latest = useRef<Promise<SongResult[]>>(Promise.resolve([]));
+  const latest = useRef<Promise<Found[]>>(Promise.resolve([]));
   const list = useRef<HTMLUListElement>(null);
 
   const reportProblem = useRef(onProblem);
@@ -37,7 +50,10 @@ export function Library(props: SearchProps) {
   });
 
   useEffect(() => {
-    const request = bridge.searchSongs(query);
+    const request = Promise.all([
+      only === "bible" ? [] : bridge.searchSongs(query),
+      only === "songs" || query.trim() === "" ? [] : bridge.searchBible(bible, query),
+    ]).then(([songs, verses]) => mergeResults(query, songs, verses));
     latest.current = request;
     request.then(
       (found) => {
@@ -46,18 +62,23 @@ export function Library(props: SearchProps) {
       () => reportProblem.current(),
     );
     // eslint-disable-next-line react/exhaustive-effect-dependencies -- a new version means other songs
-  }, [bridge, query, version]);
+  }, [bridge, query, only, bible, version]);
 
   useEffect(() => {
     if (results?.[marked]) list.current?.children[marked]?.scrollIntoView({ block: "nearest" });
   }, [marked, results]);
 
-  /** Waits for the search, so fast typing and Enter never opens the song from before. */
+  const open = (found: Found) => {
+    if (found.kind === "song") props.onOpen(found.id);
+    else props.onOpenVerse(found);
+  };
+
+  /** Waits for the search, so fast typing and Enter never opens what was found before. */
   const choose = async () => {
-    const song = (await latest.current.catch(() => []))[marked];
-    if (!song) return;
-    if (song.id !== openId) {
-      props.onOpen(song.id);
+    const found = (await latest.current.catch(() => []))[marked];
+    if (!found) return;
+    if (found.id !== openId) {
+      open(found);
       return;
     }
     props.onGoLive();
@@ -68,6 +89,12 @@ export function Library(props: SearchProps) {
     const last = (results?.length ?? 0) - 1;
     setMarked(Math.max(0, Math.min(last, marked + step)));
   };
+
+  const none = {
+    all: en.nothingFound,
+    songs: en.noSongs,
+    bible: query.trim() === "" ? en.bibleHint : en.noVerses,
+  }[only];
 
   return (
     <>
@@ -110,26 +137,59 @@ export function Library(props: SearchProps) {
         }}
       />
       {showResults && (
+        <div className="narrow">
+          {kinds.map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              aria-label={en.only[kind]}
+              title={en.only[kind]}
+              aria-pressed={only === kind}
+              onClick={() => {
+                setMarked(0);
+                props.onOnly(kind);
+              }}
+            >
+              {en.onlyShort[kind]}
+            </button>
+          ))}
+          <select
+            aria-label={en.bibleVersion}
+            value={bible}
+            onChange={(event) => props.onBible(event.target.value)}
+          >
+            {props.bibles.map(({ id, name, short: letters }) => (
+              <option key={id} value={id}>
+                {en.version(letters, name)}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
+      {showResults && (
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- lets the keyboard scroll it
         <div className="results" tabIndex={0}>
-          {results?.length === 0 && <output>{en.noSongs}</output>}
-          <ul id="results" ref={list} role="listbox" aria-label={en.songs}>
-            {results?.map((song, position) => (
+          {results?.length === 0 && <output>{none}</output>}
+          <ul id="results" ref={list} role="listbox" aria-label={en.onlyShort[only]}>
+            {results?.map((found, position) => (
               <li
-                key={song.id}
+                key={found.id}
                 id={`result-${position}`}
                 role="option"
-                aria-selected={song.id === openId}
+                aria-selected={found.id === openId}
                 data-marked={position === marked}
                 onClick={() => {
                   setMarked(position);
-                  props.onOpen(song.id);
+                  open(found);
                 }}
-                onDoubleClick={() => song.id === openId && props.onGoLive()}
+                onDoubleClick={() => found.id === openId && props.onGoLive()}
               >
-                <b>{song.title}</b>
-                <span>{song.line}</span>
-                {song.numbers.length > 0 && <small>{songNumbers(song.numbers)}</small>}
+                <b>{found.title}</b>
+                <span>{found.line}</span>
+                {found.kind === "verse" && <small>{short}</small>}
+                {found.kind === "song" && found.numbers.length > 0 && (
+                  <small>{songNumbers(found.numbers)}</small>
+                )}
               </li>
             ))}
           </ul>

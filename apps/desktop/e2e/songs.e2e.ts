@@ -115,7 +115,7 @@ test("the church's own hymnal comes first, and the choice is kept", async ({ lau
   await expect(option(first.operator, "")).not.toContainText("Christ in Song");
   await button(first.operator, "Settings").click();
   await first.operator.getByLabel("Church", { exact: true }).selectOption("Seventh-day Adventist");
-  await button(first.operator, "Songs").click();
+  await button(first.operator, "Find").click();
   await expect(option(first.operator, "")).toContainText("Christ in Song 327");
   await stop(first.electron);
   const second = await launch();

@@ -173,7 +173,7 @@ The profile format arrives with songs (milestone 2). The question appears with s
 Title, author, copyright line, optional CCLI number, language, sections (verse, chorus, bridge) and play order. Entries can belong to several hymnals, each with its own number. Search covers number, title and lyrics, ignoring accents. Paste lyrics and blank lines become sections. Long sections split into slides by a lines-per-slide setting. Import and export OpenLyrics files.
 
 ### Bible
-KJV included. References such as `john 3 16`, `jn 3:16-18` and `1 cor 13` resolve as typed. Verses split to fit the screen, with reference and translation shown. Other translations install as data packs only where licensing allows.
+Seven Bibles are included: [their sources](../../bible-sources.md). References such as `john 3 16`, `jn 3:16-18` and `1 cor 13` resolve as typed. Verses split to fit the screen, with reference and translation shown. A whole chapter opens, so the reader can go on. Other translations come later, only where licensing allows.
 
 ### Media and slides
 Images (PNG, JPEG, WebP) and video (MP4 with H.264, WebM). Files are copied into the app's library so moving the original breaks nothing. Simple slides: title, text, image, background. Themes set font, size, colour, position and background.

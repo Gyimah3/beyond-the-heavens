@@ -1,5 +1,7 @@
+import { join } from "node:path";
 import { app, dialog, Menu, powerMonitor, screen } from "electron";
 import type { BrowserWindow, MenuItemConstructorOptions } from "electron";
+import { openBibles } from "@bth/content";
 import { applyCommand, initialLiveState } from "@bth/core";
 import { channels, projectorChoiceSchema } from "@bth/protocol";
 import type { DisplayInfo } from "@bth/protocol";
@@ -61,6 +63,10 @@ function start(): void {
     operator?.webContents.send(channels.storageProblem, problem);
   });
   const { settings } = storage;
+  // SQLite cannot read inside the app's own archive, so the Bibles lie beside it.
+  const bibles = openBibles(
+    app.isPackaged ? join(process.resourcesPath, "bibles") : join(import.meta.dirname, "../bibles"),
+  );
   // Only a normal end takes this note away.
   const wasInterrupted = settings.get(LIVE_NOTE) === true;
   servePictures(storage.looks);
@@ -126,6 +132,7 @@ function start(): void {
     getStorageProblem: storage.problem,
     songs: createSongDesk(storage, () => operator, today),
     looks: createLookDesk(storage, () => operator),
+    bibles,
   });
 
   const askToQuit = async () => {
@@ -163,6 +170,7 @@ function start(): void {
   app.on("will-quit", () => {
     settings.set(LIVE_NOTE, false);
     storage.close();
+    bibles.close();
   });
   app.on("second-instance", () => {
     if (operator?.isMinimized()) operator.restore();

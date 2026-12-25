@@ -282,7 +282,7 @@ test("the looks do not cover each other, also in the smallest window", async ({ 
           await box("Sapphire"),
           await box("Light"),
           await box("Customize"),
-          await box("Songs"),
+          await box("Find"),
         ];
         return (
           first.height > first.width / 2 &&
