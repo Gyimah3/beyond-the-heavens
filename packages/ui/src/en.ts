@@ -27,9 +27,9 @@ export const en = {
   finishFirst: "Save or cancel this first. Then you can start something else.",
   comingLater: "Coming later",
   laterParts: {
-    children: { name: "Children", about: "Games and quizzes" },
-    slides: { name: "Slides", about: "Prepare a sermon or a lesson" },
-    management: { name: "Church management", about: "Members, groups and events" },
+    children: { name: "Children", about: "Lessons, games and quizzes" },
+    study: { name: "Bible & Prayer", about: "Study and pray together" },
+    management: { name: "Church management", about: "Members, giving, events" },
   },
   howToStart: "How to start",
   threeSteps: [
