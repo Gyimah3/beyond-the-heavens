@@ -7,7 +7,7 @@ import type { PartSearchProps } from "./PartSearch";
 
 interface ServicePanelProps extends Pick<
   PartSearchProps,
-  "bridge" | "bible" | "ownHymnal" | "version" | "onMoveSlide" | "onProblem"
+  "bridge" | "bible" | "ownHymnal" | "version" | "onProblem"
 > {
   service: Service;
   current: string | null;
@@ -16,8 +16,6 @@ interface ServicePanelProps extends Pick<
   isSaved: boolean;
   onChange: (how: (service: Service) => Service) => void;
   onAddPart: (label: string) => void;
-  /** Whether the church sees anything now. */
-  isLive: boolean;
   onOpen: (item: ServiceItem) => void;
   onFill: (item: ServiceItem, content: ServiceContent) => void;
   onGoLive: () => void;
@@ -32,7 +30,7 @@ export const partName = ({ label, content }: ServiceItem) =>
 /** The order of one service. Clicking a part opens it in the Preview, and nowhere else. */
 export function ServicePanel(props: ServicePanelProps) {
   const { service, current, liveItem, onChange, onOpen } = props;
-  const { bridge, bible, version, onMoveSlide, onProblem } = props;
+  const { bridge, bible, version, onProblem } = props;
   const [added, setAdded] = useState("");
   /** The empty part that was clicked. Its search box gets the keys. */
   const [clicked, setClicked] = useState({ part: "", times: 0 });
@@ -100,8 +98,7 @@ export function ServicePanel(props: ServicePanelProps) {
                   setOver(null);
                 }}
                 onClick={() => {
-                  // While something is live, the keys must keep moving the slides.
-                  if (!item.content && !props.isLive) {
+                  if (!item.content) {
                     setClicked(({ times }) => ({ part: item.id, times: times + 1 }));
                   }
                   onOpen(item);
@@ -115,7 +112,7 @@ export function ServicePanel(props: ServicePanelProps) {
               {item.id === current && (
                 <PartSearch
                   key={item.id}
-                  {...{ bridge, bible, version, onMoveSlide, onProblem }}
+                  {...{ bridge, bible, version, onProblem }}
                   ownHymnal={props.ownHymnal}
                   name={partName(item)}
                   isFilled={item.content !== null}

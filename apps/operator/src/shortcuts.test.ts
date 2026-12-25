@@ -28,6 +28,19 @@ test("typing never changes the projector", () => {
   expect(commandForKey("b", { ...nowhere, isTextField: true })).toBeNull();
 });
 
+test("in a box of one line, a clicker still works, and arrows do while the box is empty", () => {
+  const typed = { hasModifier: false, isTextField: true, line: "words" };
+  expect(commandForKey("PageDown", typed)).toBe("next");
+  for (const key of ["ArrowRight", "ArrowDown", " ", "b"]) {
+    expect(commandForKey(key, typed)).toBeNull();
+  }
+  const empty = { ...typed, line: "" };
+  expect(commandForKey("ArrowRight", empty)).toBe("next");
+  expect(commandForKey("ArrowLeft", empty)).toBe("previous");
+  expect(commandForKey(" ", empty)).toBe("next");
+  for (const key of ["b", "c", "l"]) expect(commandForKey(key, empty)).toBeNull();
+});
+
 test("Cmd+C still copies", () => {
   expect(commandForKey("c", { ...nowhere, hasModifier: true })).toBeNull();
 });

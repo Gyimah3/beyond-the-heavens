@@ -17,10 +17,9 @@ export interface PartSearchProps {
   /** The part that gets what is chosen. */
   name: string;
   isFilled: boolean;
-  /** Goes up with each click that asks for the cursor. Zero leaves the keys to the slides. */
+  /** Goes up with each click that asks for the cursor. Zero leaves the cursor alone. */
   clicks: number;
   onChoose: (content: ServiceContent) => void;
-  onMoveSlide: (type: "next" | "previous") => void;
   onProblem: () => void;
 }
 
@@ -96,9 +95,6 @@ export function PartSearch(props: PartSearchProps) {
           const actions: Record<string, () => void> = {
             ArrowDown: () => move(1),
             ArrowUp: () => move(-1),
-            // Clickers send these. They must move the slides, whatever has the cursor.
-            PageDown: () => event.repeat || props.onMoveSlide("next"),
-            PageUp: () => event.repeat || props.onMoveSlide("previous"),
             Escape: () => {
               setQuery("");
               event.currentTarget.blur();
@@ -108,7 +104,8 @@ export function PartSearch(props: PartSearchProps) {
             },
           };
           const action = actions[event.key];
-          if (!action) return;
+          // In an empty box the arrows still move the slides, as everywhere in the service.
+          if (!action || (typed === "" && event.key.startsWith("Arrow"))) return;
           event.preventDefault();
           action();
         }}

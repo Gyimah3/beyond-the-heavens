@@ -135,7 +135,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   });
   /** A child plays now, and must not reach the church screen or anything else. */
   const isChildAlone = place === "children" && children.page.kind === "play";
-  const enterAtHome = useRef(-Infinity);
+  /** When Enter last did something else, so that a second press does not go live. */
+  const enterUsed = useRef(-Infinity);
   const [projector, setProjector] = useState(saved.savedProjector);
   const [storageProblem, setStorageProblem] = useState(saved.savedStorageProblem);
   const [draft, setDraft] = useState(savedDraft);
@@ -587,6 +588,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     else addContent({ kind: "slides", slides: of.id, title: nameOfSlides(of) }, of);
   };
   const fillPart = (item: ServiceItem, content: ServiceContent) => {
+    enterUsed.current = performance.now();
     const put = (next: ServiceItem) => {
       order.change((before) => changeItem(before, item.id, { content: next.content }));
       openItem(next, true);
@@ -803,7 +805,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       }
       // The editor has its own keys. There, B and C are letters and not commands.
       if (isEditingSlides || isChoosingTemplate) return;
-      if (place === "home" && event.key === "Enter") enterAtHome.current = event.timeStamp;
+      if (place === "home" && event.key === "Enter") enterUsed.current = event.timeStamp;
       const target = event.target instanceof Element ? event.target : null;
       const isTextField = target?.closest("textarea, input, select:open") != null;
       const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
@@ -839,7 +841,14 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
         if (!isBounce(event.key, event.timeStamp) && !event.repeat) openNextItem();
         return;
       }
-      const type = commandForKey(event.key, { isTextField, hasModifier });
+      const isLine =
+        view === "service" &&
+        place === "worship" &&
+        !event.defaultPrevented &&
+        target instanceof HTMLInputElement &&
+        ["text", "search"].includes(target.type);
+      const line = isLine ? target.value : undefined;
+      const type = commandForKey(event.key, { isTextField, hasModifier, line });
       if (type) {
         // Also stops Space from pressing the button that was clicked last.
         event.preventDefault();
@@ -847,7 +856,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
         if (!isBounce(event.key, event.timeStamp) && !event.repeat) press(type);
       } else if (event.key === "Enter" && !isTextField && !hasModifier) {
         if (place === "home" && !event.repeat) enterWorship();
-        if (place !== "worship" || event.timeStamp - enterAtHome.current < SETTLE_TIME) return;
+        if (place !== "worship" || event.timeStamp - enterUsed.current < SETTLE_TIME) return;
         const button = target?.closest("button");
         const isChosenSlide = button?.matches(":is(.slides, .order) [aria-pressed=true]");
         if (button && !isChosenSlide && !event.repeat) return;
@@ -1247,10 +1256,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                     bible={settings.bible}
                     ownHymnal={ownHymnal}
                     version={songsVersion}
-                    isLive={onScreen !== null}
                     onOpen={openItem}
                     onFill={fillPart}
-                    onMoveSlide={(type) => send({ type })}
                     onProblem={fail(en.couldNotOpenSong)}
                     onGoLive={() => goLive()}
                     onEmpty={emptyPart}
@@ -1265,6 +1272,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                     onStart={(template) => {
                       order.start(template);
                       setListing(false);
+                      // Its Undo belongs to the service from before.
+                      setNotice(null);
                     }}
                     onOpen={(id) => withService(id, order.open)}
                     onCopy={(id) =>
