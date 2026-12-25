@@ -92,6 +92,14 @@ export class Output {
     this.#fill();
   }
 
+  /**
+   * Call when any window hides. macOS hides every window of an app at once, which would show the
+   * desktop to the church, and does not always tell the projector window about it.
+   */
+  appHidden(): void {
+    if (process.platform === "darwin" && this.#window) app.show();
+  }
+
   /** A replugged projector can have a new id, so remember it as it is now. */
   #follow(displays: DisplayInfo[], displayId: number): void {
     const display = displays.find(({ id }) => id === displayId);
@@ -103,9 +111,8 @@ export class Output {
   #open(fullscreen: boolean): void {
     const window = createOutputWindow(fullscreen ? this.#bounds() : null);
     this.#window = window;
-    // macOS hides every window of an app at once, which would show the desktop to the church.
     window.on("hide", () => {
-      if (process.platform === "darwin" && this.#window === window) app.show();
+      if (this.#window === window) this.appHidden();
     });
     window.on("closed", () => {
       // Closed by the operator, not by us: treat it as turning the projector off.

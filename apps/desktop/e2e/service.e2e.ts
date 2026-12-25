@@ -14,6 +14,17 @@ const projectorIsVisible = (electron: ElectronApplication) =>
     outputTitle,
   );
 
+const hideApp = (electron: ElectronApplication) =>
+  electron.evaluate(async ({ app, BrowserWindow }) => {
+    const hidden = new Promise<void>((resolve) => {
+      for (const window of BrowserWindow.getAllWindows()) window.once("hide", () => resolve());
+    });
+    // macOS ignores it while the app is still coming to the front, so ask until it happens.
+    const asking = setInterval(() => app.hide(), 250);
+    await hidden;
+    clearInterval(asking);
+  });
+
 test("keys on the projector list move slides, never the projector", async ({ launch }) => {
   const { electron, operator } = await launch();
   await pretend(electron, { projector: 77 });
@@ -49,16 +60,15 @@ test("hiding the app does not uncover the desktop on the projector", async ({ la
       ).length,
   );
   expect(hideItems).toBe(0);
-  await app.electron.evaluate(async ({ app: main, BrowserWindow }, title) => {
+  await hideApp(app.electron);
+  await expect.poll(() => projectorIsVisible(app.electron)).toBe(true);
+
+  // Now and then macOS tells only the operator window that the app was hidden.
+  await app.electron.evaluate(({ BrowserWindow }, title) => {
     const window = BrowserWindow.getAllWindows().find((w) => w.getTitle() === title)!;
-    const hidden = new Promise<void>((resolve) => {
-      window.once("hide", () => resolve());
-    });
-    // macOS ignores it while the app is still coming to the front, so ask until it happens.
-    const asking = setInterval(() => main.hide(), 250);
-    await hidden;
-    clearInterval(asking);
+    window.removeAllListeners("hide");
   }, outputTitle);
+  await hideApp(app.electron);
   await expect.poll(() => projectorIsVisible(app.electron)).toBe(true);
 });
 
