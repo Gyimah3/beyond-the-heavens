@@ -252,8 +252,11 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const press = (type: ShortcutCommand) => {
     send(type === "logo" && settings.logo ? { type, picture: settings.logo } : { type });
   };
+  const lastLive = useRef<string>(undefined);
   const goLive = (from = index) => {
     if (slides.length === 0) return;
+    // On a slow computer the next slide can be live before this window has seen this one.
+    lastLive.current = slides[from]?.id;
     send({ type: "goLive", index: from, deck });
     setShown(presentation);
   };
@@ -873,7 +876,6 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     () => reveal("[aria-pressed=true]", "center"),
     [deck.itemId, openVerse, place, slides.length],
   );
-  const lastLive = useRef(liveId);
   const followLive = useEffectEvent(() => {
     const before = lastLive.current;
     lastLive.current = liveId;
