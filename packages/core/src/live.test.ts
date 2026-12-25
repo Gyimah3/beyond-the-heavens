@@ -178,3 +178,54 @@ describe("steps of a slide", () => {
     expect(currentSlide(next)?.text).toBe("!");
   });
 });
+
+const film: Deck = {
+  ...deck,
+  slides: [
+    { id: "1", text: "one", look: plainLook, video: "a.mp4" },
+    { id: "2", text: "two", look: plainLook, sound: "b.mp3" },
+    { id: "3", text: "three", look: plainLook },
+  ],
+};
+const film1 = applyCommand(initialLiveState, { type: "goLive", deck: film, index: 0 });
+const playing = applyCommand(film1, { type: "play", now: 1000 });
+
+test("a video or sound plays only when it is asked for, and goes on after a pause", () => {
+  expect(film1.playing).toBeNull();
+  expect(playing.playing).toEqual({ at: 0, since: 1000 });
+  expect(applyCommand(playing, { type: "play", now: 1500 })).toBe(playing);
+  const paused = applyCommand(playing, { type: "pause", now: 3500 });
+  expect(paused.playing).toEqual({ at: 2.5, since: null });
+  expect(applyCommand(paused, { type: "pause", now: 4000 })).toBe(paused);
+  const again = applyCommand(paused, { type: "play", now: 9000 });
+  expect(again.playing).toEqual({ at: 2.5, since: 9000 });
+  expect(applyCommand(again, { type: "stop" }).playing).toBeNull();
+  expect(applyCommand(film1, { type: "stop" })).toBe(film1);
+  expect(applyCommand(film1, { type: "pause", now: 1 })).toBe(film1);
+});
+
+test("it stops with another page and when the screen is covered, and never starts again by itself", () => {
+  const stops: LiveCommand[] = [
+    { type: "next" },
+    { type: "black" },
+    { type: "clear" },
+    { type: "logo" },
+    { type: "goLive", deck: film, index: 0 },
+    { type: "update", deck: film },
+  ];
+  for (const command of stops) expect(applyCommand(playing, command).playing).toBeNull();
+  const black = applyCommand(playing, { type: "black" });
+  expect(applyCommand(black, { type: "black" }).playing).toBeNull();
+});
+
+test("nothing plays behind a covered screen or on a page without a video or sound", () => {
+  for (const type of ["black", "clear", "logo"] as const) {
+    const covered = applyCommand(film1, { type });
+    expect(applyCommand(covered, { type: "play", now: 1 })).toBe(covered);
+  }
+  expect(applyCommand(initialLiveState, { type: "play", now: 1 })).toBe(initialLiveState);
+  const last = applyCommand(film1, { type: "goLive", deck: film, index: 2 });
+  expect(applyCommand(last, { type: "play", now: 1 })).toBe(last);
+  const sound = applyCommand(film1, { type: "next" });
+  expect(applyCommand(sound, { type: "play", now: 1 }).playing).not.toBeNull();
+});

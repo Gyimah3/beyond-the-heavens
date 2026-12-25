@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { isPoint, veil, withoutPoint } from "@bth/core";
 import type { LiveState, Look, Slide, TransitionKind } from "@bth/core";
@@ -9,6 +9,7 @@ import { fontFamily } from "./fontFamily";
 import { Mark } from "./Mark";
 import { PageView } from "./PageView";
 import { pictureUrl } from "./pictureUrl";
+import { OnTop, Player, Playback } from "./Player";
 import { QuizScreen } from "./QuizScreen";
 import "./screen.css";
 
@@ -33,73 +34,85 @@ interface ScreenProps {
   /** Changes happen at once, but the background moves. */
   noFade?: boolean;
   onMissing?: () => void;
+  /** Where the video or sound of the slide is. */
+  playing?: LiveState["playing"];
+  /** Only the output is, so nothing is heard twice. */
+  loud?: boolean;
 }
 
 /** What the congregation sees. The operator's Preview and Live boxes use it too. */
 export function Screen(props: ScreenProps) {
   const { slide, step, cover = "none", textHidden = false, logo = null, still = false } = props;
+  const { playing = null, loud = false } = props;
   const page = textHidden ? undefined : slide?.page;
   const { kind: change = "fade", time = FADE } = slide?.page?.transition ?? {};
   const melts = !still && !props.noFade;
+  const playback = useMemo(() => ({ playing, loud }), [playing, loud]);
   return (
-    <div className="screen">
-      {cover === "logo" && (
-        <div className="screen-logo">
-          {logo ? (
-            <img src={pictureUrl(logo)} alt="" data-own draggable={false} />
-          ) : (
-            <>
-              <Mark />
-              <span>{en.suiteName}</span>
-            </>
-          )}
-        </div>
-      )}
-      {cover === "none" && slide && (
-        <div className="screen-slide" data-testid="slide">
-          <Layers
-            // The colours under a picture do not matter, so the picture alone decides.
-            name={
-              slide.page
-                ? JSON.stringify([slide.look, page])
-                : (slide.look.picture ?? slide.look.background + slide.look.glow)
-            }
-            slide={slide.page && slide.id}
-            change={change}
-            time={time}
-            fade={melts && (slide.page?.transition ? change !== "none" : slide.look.fade)}
-          >
-            <Backdrop look={slide.look} still={still} onMissing={props.onMissing} />
-            {page && <PageView {...{ page, still, step }} onMissing={props.onMissing} />}
-          </Layers>
-          <Layers
-            name={JSON.stringify([
-              textHidden,
-              slide.text,
-              slide.footer,
-              slide.reference,
-              slide.look,
-              slide.layout,
-              slide.heading,
-              slide.image,
-              // The rest of a quiz changes in its place, without a fade.
-              slide.board?.number,
-            ])}
-            fade={slide.look.fade && melts}
-          >
-            {!textHidden &&
-              !slide.page &&
-              (slide.board ? (
-                <QuizScreen board={slide.board} still={still} onMissing={props.onMissing} />
-              ) : slide.layout ? (
-                <Message slide={slide} still={still} onMissing={props.onMissing} />
-              ) : (
-                <Words slide={slide} />
-              ))}
-          </Layers>
-        </div>
-      )}
-    </div>
+    <Playback value={playback}>
+      <div className="screen">
+        {cover === "logo" && (
+          <div className="screen-logo">
+            {logo ? (
+              <img src={pictureUrl(logo)} alt="" data-own draggable={false} />
+            ) : (
+              <>
+                <Mark />
+                <span>{en.suiteName}</span>
+              </>
+            )}
+          </div>
+        )}
+        {cover === "none" && slide && (
+          <div className="screen-slide" data-testid="slide">
+            <Layers
+              // The colours under a picture do not matter, so the picture alone decides.
+              name={
+                slide.page
+                  ? JSON.stringify([slide.look, page])
+                  : (slide.look.picture ?? slide.look.background + slide.look.glow)
+              }
+              slide={slide.page && slide.id}
+              change={change}
+              time={time}
+              fade={melts && (slide.page?.transition ? change !== "none" : slide.look.fade)}
+            >
+              <Backdrop look={slide.look} still={still} onMissing={props.onMissing} />
+              {page && <PageView {...{ page, still, step }} onMissing={props.onMissing} />}
+            </Layers>
+            <Layers
+              name={JSON.stringify([
+                textHidden,
+                slide.text,
+                slide.footer,
+                slide.reference,
+                slide.look,
+                slide.layout,
+                slide.heading,
+                slide.image,
+                slide.video,
+                // The rest of a quiz changes in its place, without a fade.
+                slide.board?.number,
+              ])}
+              fade={slide.look.fade && melts}
+            >
+              {!textHidden &&
+                !slide.page &&
+                (slide.board ? (
+                  <QuizScreen board={slide.board} still={still} onMissing={props.onMissing} />
+                ) : slide.layout ? (
+                  <Message slide={slide} still={still} onMissing={props.onMissing} />
+                ) : (
+                  <Words slide={slide} />
+                ))}
+            </Layers>
+          </div>
+        )}
+        {cover === "none" && !textHidden && loud && slide?.sound && (
+          <Player key={slide.id} kind="audio" id={slide.sound} />
+        )}
+      </div>
+    </Playback>
   );
 }
 
@@ -148,7 +161,7 @@ function Layers({ name, fade, slide, change = "fade", time = FADE, children }: L
           if (isTop && event.target === event.currentTarget) setLayers([top]);
         }}
       >
-        {content}
+        <OnTop value={isTop}>{content}</OnTop>
       </div>
     );
   });
@@ -188,7 +201,7 @@ interface MessageProps {
 
 /** A slide that the church made: a heading, words or points, and a picture. */
 function Message({ slide, still, onMissing }: MessageProps) {
-  const { layout = "title", heading = "", text, image, look } = slide;
+  const { layout = "title", heading = "", text, image, video, look } = slide;
   const [headingSize, textSize] = messageSizes[layout];
   const hasPoints = text.split("\n").some(isPoint);
   // Points in the middle of the screen would each start somewhere else.
@@ -205,6 +218,7 @@ function Message({ slide, still, onMissing }: MessageProps) {
       data-text={text.trim() !== ""}
     >
       {image && <Image key={image} {...{ image, still, onMissing }} />}
+      {video && <Player key={video} kind="video" id={video} onMissing={onMissing} />}
       <div className="message-words">
         {heading !== "" && (
           <div

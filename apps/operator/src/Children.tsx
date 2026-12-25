@@ -3,21 +3,33 @@ import type { Dispatch, ReactNode, SetStateAction } from "react";
 import {
   ages,
   childrenLook,
+  copyOwnLesson,
   currentSlide,
+  isSameDeck,
   lessonSteps,
+  newOwnLesson,
+  ownLessonOf,
+  ownLessonSteps,
+  picturesOf,
   mostTeams,
   playQuiz,
+  quizTime,
+  readyQuestions,
   quizBoard,
   resumeQuiz,
+  shuffle,
   songSlides,
   startQuiz,
 } from "@bth/core";
 import type {
   Age,
+  BibleInfo,
   Deck,
   Lesson,
   LiveCommand,
   LiveState,
+  OwnLesson,
+  Picture,
   QuizAction,
   QuizGame,
   Slide,
@@ -25,24 +37,56 @@ import type {
 } from "@bth/core";
 import type { ChildrenShelf, ChildrenWords, OperatorBridge } from "@bth/protocol";
 import { en, optionLetter, pictureUrl, Screen } from "@bth/ui";
-import { createBounceFilter } from "./shortcuts";
+import { LessonEditor } from "./LessonEditor";
+import type { EditorPlace } from "./LessonEditor";
+import type { KeepPicture } from "./lessonMedia";
+import { LessonTemplates } from "./LessonTemplates";
+import type { MediaSources } from "./MediaPicker";
+import { OurLessonCard } from "./OurLessonCard";
+import { PlayControls } from "./PlayControls";
 import { playSound } from "./sounds";
 import type { Sound } from "./sounds";
+import { Strip } from "./Strip";
+import { ActivityIcon } from "./ActivityIcon";
+import { Play } from "./Play";
+import type { PlaySide, PlaySource } from "./Play";
+import { useKeys } from "./useKeys";
+import type { OurLessons } from "./useOwnLessons";
 
-const isBounce = createBounceFilter();
+/** What a quiz needs of a lesson. */
+type QuizSource = Pick<Lesson, "id" | "title" | "questions">;
 
 type Page =
   | { kind: "all" }
-  | { kind: "steps"; steps: Steps; at: number }
-  | { kind: "teams"; lesson: Lesson }
+  | { kind: "templates" }
+  | { kind: "edit"; id: string; place: EditorPlace }
+  | { kind: "steps"; steps: Steps; at: number; back: Page }
+  | { kind: "teams"; lesson: QuizSource; back: Page }
+  /** A child plays alone, and the rest of the app is out of reach. */
+  | { kind: "play"; side: PlaySide }
   /** The last game is now. The ones before it are for Undo. */
-  | { kind: "quiz"; lesson: Lesson; games: QuizGame[] };
+  | { kind: "quiz"; lesson: QuizSource; games: QuizGame[]; back: Page };
+
+const firstPlace: EditorPlace = { tab: "pages", page: 0, question: 0 };
+
+/** A mixed quiz takes about as long as the quiz of one story. */
+const MIXED_QUESTIONS = 10;
+const LEAST_SECONDS = 5;
+const MOST_SECONDS = 300;
+
+const secondsOf = ({ seconds, age }: ChildrenState) => seconds[age] ?? quizTime[age] / 1000;
+
+const nextId = () => crypto.randomUUID();
 
 /** Kept by the app, so a class goes on where it was after a look at another part. */
 export interface ChildrenState {
   page: Page;
   age: Age;
+  /** Which of the things to do is open on the first page. */
+  shelf: "stories" | "teams" | "songs";
   teams: string[];
+  /** Seconds for each question, once the teacher chose another time. */
+  seconds: Partial<Record<Age, number>>;
   speed: boolean;
   sound: boolean;
 }
@@ -50,6 +94,8 @@ export interface ChildrenState {
 export const firstChildrenState: ChildrenState = {
   page: { kind: "all" },
   age: "middle",
+  shelf: "stories",
+  seconds: {},
   teams: [...en.teamNames.slice(0, 2)],
   speed: true,
   sound: true,
@@ -57,6 +103,12 @@ export const firstChildrenState: ChildrenState = {
 
 interface ChildrenProps {
   bridge: OperatorBridge;
+  ours: OurLessons;
+  /** Pictures and videos that the church added, and the ones of the app. */
+  pictures: Picture[];
+  onKeepPicture: KeepPicture;
+  bibles: BibleInfo[];
+  bible: string;
   live: LiveState | null;
   /** What happens to the projector now, in words. */
   status: string;
@@ -69,12 +121,13 @@ interface ChildrenProps {
   send: (command: LiveCommand) => void;
   /** Black, Clear and Logo. */
   covers: ReactNode;
+  onNotice: (notice: { text: string; undo?: () => void } | null) => void;
   onProblem: () => void;
 }
 
 /** Everything a teacher needs in class: stories, quizzes and songs. */
 export function Children(props: ChildrenProps) {
-  const { bridge, state, onState, onProblem } = props;
+  const { bridge, state, onState, onNotice, onProblem, ours } = props;
   const [shelf, setShelf] = useState<ChildrenShelf | null>(null);
   const failed = useRef(onProblem);
   useEffect(() => {
@@ -84,14 +137,120 @@ export function Children(props: ChildrenProps) {
   const { page, age } = state;
   const { id: church, children: names } = props.profile;
 
+  const all: Page = { kind: "all" };
+  const setAge = (one: Age) =>
+    onState((before) => ({ ...before, age: one, speed: one !== "young" }));
+  const edit = (id: string, place = firstPlace) => {
+    // The one before it belongs to another page.
+    onNotice(null);
+    goTo({ kind: "edit", id, place });
+  };
+  const tell = (lesson: OwnLesson, back: Page) =>
+    goTo({ kind: "steps", steps: ownLessonSteps(lesson, age), at: 0, back });
+  const play = ({ id, title, questions }: OwnLesson, back: Page) =>
+    goTo({ kind: "teams", lesson: { id, title, questions: readyQuestions(questions) }, back });
+  const copyOwn = (lesson: OwnLesson) => {
+    const title = lesson.title.trim() === "" ? "" : en.copyName(lesson.title).slice(0, 80);
+    const copy = copyOwnLesson(lesson, title, nextId);
+    ours.add(copy, false);
+    edit(copy.id);
+  };
+  const deleteOwn = (lesson: OwnLesson) => {
+    ours.remove(lesson.id).then(() => {
+      const undo = () => {
+        ours.restore(lesson).then(() => onNotice(null), onProblem);
+      };
+      onNotice({ text: en.wasDeleted(lesson.title.trim() || en.unnamedLesson), undo });
+    }, onProblem);
+  };
+
+  // Every quiz of the app and of this church, for one team quiz or one child.
+  const sources: PlaySource[] = [
+    ...ours.lessons.map((lesson) => ({
+      id: lesson.id,
+      title: lesson.title.trim() || en.unnamedLesson,
+      questions: readyQuestions(lesson.questions),
+      ...(picturesOf(lesson)[0] && { picture: picturesOf(lesson)[0] }),
+    })),
+    ...(shelf?.lessons ?? []),
+  ].filter(({ questions }) => questions.some((question) => question.ages.includes(age)));
+
+  if (page.kind === "play" && shelf) {
+    return (
+      <Play
+        side={page.side}
+        {...{ age, sources }}
+        stories={shelf.lessons}
+        sound={state.sound}
+        still={props.still}
+        onLeave={() => goTo(all)}
+      />
+    );
+  }
+  if (page.kind === "templates") {
+    return (
+      <LessonTemplates
+        ready={shelf?.lessons ?? []}
+        own={ours.lessons}
+        onTemplate={(template) => {
+          const made = newOwnLesson({
+            template,
+            guides: en.lessonGuides,
+            church: names.pages,
+            nextId,
+          });
+          ours.add(made, true);
+          const isQuiz = template.pages.length === 0;
+          edit(made.id, isQuiz ? { tab: "quiz", page: 0, question: null } : firstPlace);
+        }}
+        onCopyReady={(lesson) => {
+          const { title } = lesson;
+          const copy = ownLessonOf(lesson, { title, words: en.lessonWords, church, nextId });
+          ours.add(copy, false);
+          edit(copy.id);
+        }}
+        onCopyOwn={copyOwn}
+        onLeave={() => goTo(all)}
+      />
+    );
+  }
+  const edited = page.kind === "edit" && ours.lessons.find(({ id }) => id === page.id);
+  if (page.kind === "edit" && edited) {
+    return (
+      <LessonEditor
+        {...{ bridge, names, age, onNotice }}
+        // Another lesson starts without the messages of this one.
+        key={edited.id}
+        bibles={props.bibles}
+        bible={props.bible}
+        sources={mediaSources(shelf, ours.lessons, props.pictures, props.onKeepPicture)}
+        lesson={edited}
+        isSaved={ours.isSaved}
+        onAge={setAge}
+        place={page.place}
+        onPlace={(place) => goTo({ ...page, place })}
+        onChange={(how) => ours.change(edited.id, how)}
+        onTell={() => tell(edited, page)}
+        onPlay={() => play(edited, page)}
+        onLeave={() => {
+          ours.leave(edited.id);
+          goTo(all);
+        }}
+        still={props.still}
+        covers={props.covers}
+      />
+    );
+  }
+
   if (page.kind === "steps") {
     return (
       <StepsPage
         {...props}
         steps={page.steps}
         at={page.at}
+        backTo={page.back.kind === "edit" ? en.backToEditing : en.allLessons}
         onAt={(at) => goTo({ ...page, at })}
-        onLeave={() => goTo({ kind: "all" })}
+        onLeave={() => goTo(page.back)}
       />
     );
   }
@@ -100,16 +259,19 @@ export function Children(props: ChildrenProps) {
       <TeamsPage
         {...{ state, onState }}
         lesson={page.lesson}
-        onLeave={() => goTo({ kind: "all" })}
+        backTo={page.back.kind === "edit" ? en.backToEditing : en.allLessons}
+        onLeave={() => goTo(page.back)}
         onStart={() => {
           const { lesson } = page;
           const teams = state.teams.map((name, team) => name.trim() || en.teamNames[team]!);
           const { title, questions } = lesson;
           const { speed } = state;
-          const game = startQuiz({ title, questions, teams, age, speed, random: Math.random });
+          const time = secondsOf(state) * 1000;
+          const { random } = Math;
+          const game = startQuiz({ title, questions, teams, age, speed, time, random });
           props.send({ type: "goLive", deck: quizDeck(lesson, game), index: 0 });
           if (state.sound) playSound("start");
-          goTo({ kind: "quiz", lesson, games: [game] });
+          goTo({ ...page, kind: "quiz", games: [game] });
         }}
       />
     );
@@ -120,9 +282,10 @@ export function Children(props: ChildrenProps) {
         {...props}
         lesson={page.lesson}
         games={page.games}
+        backTo={page.back.kind === "edit" ? en.backToEditing : en.allLessons}
         onGames={(games) => goTo({ ...page, games })}
-        onAgain={() => goTo({ kind: "teams", lesson: page.lesson })}
-        onLeave={() => goTo({ kind: "all" })}
+        onAgain={() => goTo({ kind: "teams", lesson: page.lesson, back: page.back })}
+        onLeave={() => goTo(page.back)}
       />
     );
   }
@@ -132,8 +295,17 @@ export function Children(props: ChildrenProps) {
       if (!song) return onProblem();
       const slides = songSlides(song, { look: childrenLook, lines: 4 });
       const deck = { itemId: song.id, kind: "song", title: song.title, slides };
-      goTo({ kind: "steps", steps: { deck, notes: [] }, at: 0 });
+      goTo({ kind: "steps", steps: { deck, notes: [] }, at: 0, back: all });
     }, onProblem);
+  };
+
+  const playMixed = () => {
+    const fitting = sources
+      .flatMap((source) => source.questions)
+      .filter((question) => question.ages.includes(age));
+    const questions = shuffle(fitting, Math.random).slice(0, MIXED_QUESTIONS);
+    const lesson = { id: "mixed", title: en.allStories, questions };
+    goTo({ kind: "teams", lesson, back: all });
   };
 
   return (
@@ -142,50 +314,121 @@ export function Children(props: ChildrenProps) {
         <fieldset className="choice ages">
           <legend>{names.group}</legend>
           {ages.map((one) => (
-            <button
-              key={one}
-              type="button"
-              aria-pressed={age === one}
-              onClick={() => onState((before) => ({ ...before, age: one, speed: one !== "young" }))}
-            >
+            <button key={one} type="button" aria-pressed={age === one} onClick={() => setAge(one)}>
               {names.ages[one] && <small>{names.ages[one]}</small>}
               {en.ages[one]}
             </button>
           ))}
         </fieldset>
-        <div className="children-shelf">
-          <section aria-label={en.lessons} className="lesson-cards">
-            {shelf?.lessons.map((lesson) => (
-              <article
-                key={lesson.id}
-                className="lesson-card"
-                aria-labelledby={`lesson-${lesson.id}`}
-              >
-                <img src={pictureUrl(lesson.picture)} alt="" loading="lazy" />
-                <div>
-                  <h2 id={`lesson-${lesson.id}`}>{lesson.title}</h2>
-                  <p>{lesson.remember}</p>
-                  <small>{lesson.passage}</small>
+        <section aria-label={en.whatToDo} className="activities">
+          {(["stories", "teams", "alone", "games", "songs"] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              data-activity={name}
+              {...(name !== "alone" &&
+                name !== "games" && { "aria-pressed": state.shelf === name })}
+              onClick={() => {
+                if (name === "alone" || name === "games") {
+                  goTo({ kind: "play", side: name });
+                } else onState((before) => ({ ...before, shelf: name }));
+              }}
+            >
+              <ActivityIcon name={name} />
+              <b>{en.activities[name].name}</b>
+              <span>{en.activities[name].about}</span>
+            </button>
+          ))}
+        </section>
+        {state.shelf === "stories" && (
+          <div className="lesson-shelves">
+            <section className="lesson-cards">
+              <header>
+                <h2>{ours.lessons.length > 0 ? en.ourLessons : en.makeYourOwn}</h2>
+                <p>{en.makeLessonAbout}</p>
+                <button type="button" className="main" onClick={() => goTo({ kind: "templates" })}>
+                  {en.makeLesson}
+                </button>
+              </header>
+              {ours.lessons.map((lesson) => (
+                <OurLessonCard
+                  key={lesson.id}
+                  {...{ lesson, age }}
+                  onTell={() => tell(lesson, all)}
+                  onPlay={() => play(lesson, all)}
+                  onChange={() => edit(lesson.id)}
+                  onCopy={() => copyOwn(lesson)}
+                  onDelete={() => deleteOwn(lesson)}
+                />
+              ))}
+            </section>
+            <section aria-label={en.lessons} className="lesson-cards">
+              <header>
+                <h2>{en.readyLessons}</h2>
+              </header>
+              {shelf?.lessons.map((lesson) => (
+                <article
+                  key={lesson.id}
+                  className="lesson-card"
+                  aria-labelledby={`lesson-${lesson.id}`}
+                >
+                  <img src={pictureUrl(lesson.picture)} alt="" loading="lazy" />
                   <div>
-                    <button
-                      type="button"
-                      className="main"
-                      onClick={() => {
-                        const steps = lessonSteps(lesson, age, en.lessonWords, church);
-                        goTo({ kind: "steps", steps, at: 0 });
-                      }}
-                    >
-                      {en.tellStory}
-                    </button>
-                    <button type="button" onClick={() => goTo({ kind: "teams", lesson })}>
-                      {en.playQuiz}
-                    </button>
+                    <h2 id={`lesson-${lesson.id}`}>{lesson.title}</h2>
+                    <p>{lesson.remember}</p>
+                    <small>{lesson.passage}</small>
+                    <div>
+                      <button
+                        type="button"
+                        className="main"
+                        onClick={() => {
+                          const steps = lessonSteps(lesson, age, en.lessonWords, church);
+                          goTo({ kind: "steps", steps, at: 0, back: all });
+                        }}
+                      >
+                        {en.tellStory}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => goTo({ kind: "teams", lesson, back: all })}
+                      >
+                        {en.playQuiz}
+                      </button>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
-            <small>{en.pictureCredit}</small>
+                </article>
+              ))}
+              <small>{en.pictureCredit}</small>
+            </section>
+          </div>
+        )}
+        {state.shelf === "teams" && (
+          <section className="quiz-shelf">
+            <h2>{en.whichQuiz}</h2>
+            <div>
+              <button type="button" className="mixed-quiz" onClick={playMixed}>
+                <ActivityIcon name="teams" />
+                <b>{en.allStories}</b>
+                <small>{en.mixedQuiz}</small>
+              </button>
+              {sources.map((lesson) => (
+                <button
+                  key={lesson.id}
+                  type="button"
+                  onClick={() => goTo({ kind: "teams", lesson, back: all })}
+                >
+                  {lesson.picture ? (
+                    <img src={pictureUrl(lesson.picture)} alt="" loading="lazy" />
+                  ) : (
+                    <ActivityIcon name="teams" />
+                  )}
+                  <b>{lesson.title}</b>
+                </button>
+              ))}
+            </div>
           </section>
+        )}
+        {state.shelf === "songs" && (
           <section className="children-songs">
             <h2>{en.childrenSongs}</h2>
             <ul>
@@ -199,10 +442,29 @@ export function Children(props: ChildrenProps) {
               ))}
             </ul>
           </section>
-        </div>
+        )}
       </div>
     </main>
   );
+}
+
+/** Every picture that a teacher can choose without looking for a file. */
+function mediaSources(
+  shelf: ChildrenShelf | null,
+  own: OwnLesson[],
+  pictures: Picture[],
+  keep: KeepPicture,
+): MediaSources {
+  const used = own.flatMap((lesson) =>
+    picturesOf(lesson)
+      .filter((id) => !id.startsWith("lesson:"))
+      .map((id, index) => ({
+        id,
+        name: en.biblePicture(lesson.title.trim() || en.unnamedLesson, index + 1),
+      })),
+  );
+  const church = new Map([...used, ...pictures].map(({ id, name }) => [id, { id, name }]));
+  return { ready: shelf?.lessons ?? [], church: [...church.values()], keep };
 }
 
 /** What the class sees now, with gold around it once it is on the projector. */
@@ -210,9 +472,10 @@ function ClassScreen(
   props: Pick<ChildrenProps, "live" | "status" | "reaching" | "still"> & {
     slide: Slide | null;
     isLive: boolean;
+    onMissing?: () => void;
   },
 ) {
-  const { live, status, reaching, still, slide, isLive } = props;
+  const { live, status, reaching, still, slide, isLive, onMissing } = props;
   return (
     <figure data-testid="class-screen" className="live" data-reaching={isLive && reaching}>
       <figcaption>
@@ -226,10 +489,12 @@ function ClassScreen(
             cover={live.cover}
             textHidden={live.textHidden}
             logo={live.logo}
+            playing={live.playing}
             still={still}
+            {...(onMissing && { onMissing })}
           />
         ) : (
-          <Screen slide={slide} still={still} noFade />
+          <Screen slide={slide} still={still} noFade {...(onMissing && { onMissing })} />
         )}
       </div>
     </figure>
@@ -239,6 +504,8 @@ function ClassScreen(
 interface StepsPageProps extends ChildrenProps {
   steps: Steps;
   at: number;
+  /** What the way back is called. */
+  backTo: string;
   onAt: (at: number) => void;
   onLeave: () => void;
 }
@@ -247,19 +514,20 @@ interface StepsPageProps extends ChildrenProps {
 function StepsPage(props: StepsPageProps) {
   const { live, send, onAt, onLeave } = props;
   const { deck, notes } = props.steps;
-  const isLive =
-    live?.deck?.itemId === deck.itemId && live.deck.slides[0]?.id === deck.slides[0]?.id;
-  const at = isLive ? live.index : props.at;
+  // A lesson that was changed meanwhile is another one, until the teacher shows it again.
+  const isLive = isSameDeck(live?.deck ?? null, deck);
+  const at = isLive && live ? live.index : props.at;
   const slide = deck.slides[at] ?? null;
   const note = notes[at];
-  const list = useRef<HTMLOListElement>(null);
+  const media = slide?.video ?? slide?.sound;
+  const isPlaying = live?.playing != null;
+  const [lost, setLost] = useState<string[]>([]);
+  // Whoever goes to another page has no button left to stop it.
+  const leaving = useRef(() => undefined as void);
   useEffect(() => {
-    const strip = list.current;
-    const step = strip?.children[at];
-    if (!strip || !(step instanceof HTMLElement)) return;
-    // scrollIntoView would also move the page around it.
-    strip.scrollLeft = step.offsetLeft - (strip.clientWidth - step.offsetWidth) / 2;
-  }, [at]);
+    leaving.current = () => isPlaying && send({ type: "stop" });
+  });
+  useEffect(() => () => leaving.current(), []);
   const show = (to: number) => {
     if (to < 0 || to >= deck.slides.length) return;
     onAt(to);
@@ -267,6 +535,10 @@ function StepsPage(props: StepsPageProps) {
   };
   const start = () => send({ type: "goLive", deck, index: at });
   useKeys((key) => {
+    if (key.toLowerCase() === "p" && media && live && isLive && props.reaching) {
+      send({ type: live.playing?.since ? "pause" : "play", now: Date.now() });
+      return true;
+    }
     // While it is live, the usual keys of the app move it.
     if (isLive) return false;
     if (key === "Enter") start();
@@ -281,9 +553,18 @@ function StepsPage(props: StepsPageProps) {
       <main className="children class">
         <section className="teacher">
           <button type="button" className="quiet back" onClick={onLeave}>
-            {en.allLessons}
+            {props.backTo}
           </button>
-          <h2>{deck.title}</h2>
+          <h2>{deck.title.trim() || en.unnamedLesson}</h2>
+          {slide?.image && lost.includes(slide.image) && <p role="alert">{en.mediaMissing}</p>}
+          {slide?.video && lost.includes(slide.video) && <p role="alert">{en.mediaMissing}</p>}
+          {slide && media && (
+            <PlayControls
+              key={slide.id}
+              reaching={props.reaching}
+              {...{ slide, live, isLive, send }}
+            />
+          )}
           {note && (
             <>
               <h3>{en.forTeacher}</h3>
@@ -294,19 +575,20 @@ function StepsPage(props: StepsPageProps) {
           )}
         </section>
         <section className="class-stage">
-          <ClassScreen {...props} {...{ slide, isLive }} />
-          <ol className="strip" ref={list} aria-label={en.steps}>
-            {deck.slides.map((one, index) => (
-              <li key={one.id}>
-                <button type="button" aria-pressed={index === at} onClick={() => show(index)}>
-                  <i className="spoken">{en.step(index + 1, deck.slides.length)}</i>
-                  <span className="thumbnail" aria-hidden="true">
-                    <Screen slide={one} still />
-                  </span>
-                </button>
-              </li>
-            ))}
-          </ol>
+          <ClassScreen
+            {...props}
+            {...{ slide, isLive }}
+            onMissing={() => {
+              const gone = slide?.image ?? slide?.video;
+              if (gone) setLost((before) => [...before, gone]);
+            }}
+          />
+          <Strip
+            label={en.steps}
+            at={at}
+            onSelect={show}
+            items={deck.slides.map((one) => ({ id: one.id, slide: one }))}
+          />
         </section>
       </main>
       <footer>
@@ -345,14 +627,24 @@ function StepsPage(props: StepsPageProps) {
 }
 
 interface TeamsPageProps extends Pick<ChildrenProps, "state" | "onState"> {
-  lesson: Lesson;
+  lesson: QuizSource;
+  backTo: string;
   onStart: () => void;
   onLeave: () => void;
 }
 
-function TeamsPage({ lesson, state, onState, onStart, onLeave }: TeamsPageProps) {
+function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPageProps) {
   const { teams, speed, sound, age } = state;
   const count = lesson.questions.filter((question) => question.ages.includes(age)).length;
+  const seconds = secondsOf(state);
+  /** What stands in the box while it is being typed, such as nothing at all. */
+  const [typed, setTyped] = useState<string | null>(null);
+  const keepSeconds = (next: number) =>
+    onState((before) => ({ ...before, seconds: { ...before.seconds, [age]: Math.round(next) } }));
+  const setSeconds = (next: number) => {
+    setTyped(null);
+    keepSeconds(Math.min(Math.max(next, LEAST_SECONDS), MOST_SECONDS));
+  };
   const setTeams = (next: string[]) => onState((before) => ({ ...before, teams: next }));
   return (
     <main className="children">
@@ -364,7 +656,7 @@ function TeamsPage({ lesson, state, onState, onStart, onLeave }: TeamsPageProps)
         }}
       >
         <button type="button" className="quiet back" onClick={onLeave}>
-          {en.allLessons}
+          {backTo}
         </button>
         <h2>{en.whoPlays}</h2>
         <p>{en.quizAbout(count, en.ages[age])}</p>
@@ -399,6 +691,32 @@ function TeamsPage({ lesson, state, onState, onStart, onLeave }: TeamsPageProps)
             {en.addTeam}
           </button>
         )}
+        <div className="seconds">
+          <label htmlFor="seconds">{en.secondsEach}</label>
+          <button
+            type="button"
+            aria-label={en.fewerSeconds}
+            onClick={() => setSeconds(seconds - 5)}
+          >
+            −
+          </button>
+          <input
+            id="seconds"
+            type="number"
+            min={LEAST_SECONDS}
+            max={MOST_SECONDS}
+            value={typed ?? seconds}
+            onChange={(event) => {
+              setTyped(event.target.value);
+              const wanted = event.target.valueAsNumber;
+              if (wanted >= LEAST_SECONDS && wanted <= MOST_SECONDS) keepSeconds(wanted);
+            }}
+            onBlur={() => setTyped(null)}
+          />
+          <button type="button" aria-label={en.moreSeconds} onClick={() => setSeconds(seconds + 5)}>
+            +
+          </button>
+        </div>
         <label className="check">
           <input
             type="checkbox"
@@ -416,7 +734,7 @@ function TeamsPage({ lesson, state, onState, onStart, onLeave }: TeamsPageProps)
           {en.quizSounds}
         </label>
         <div className="actions">
-          <button type="submit" className="main">
+          <button type="submit" className="main" disabled={count === 0}>
             {en.startQuiz}
           </button>
           <button type="button" onClick={() => playSound("right")}>
@@ -428,9 +746,9 @@ function TeamsPage({ lesson, state, onState, onStart, onLeave }: TeamsPageProps)
   );
 }
 
-const quizItemId = (lesson: Lesson) => `quiz:${lesson.id}`;
+const quizItemId = (lesson: QuizSource) => `quiz:${lesson.id}`;
 
-function quizDeck(lesson: Lesson, game: QuizGame): Deck {
+function quizDeck(lesson: QuizSource, game: QuizGame): Deck {
   const board = quizBoard(game);
   const slide: Slide = { id: `quiz-${board.number}`, text: "", look: childrenLook, board };
   return { itemId: quizItemId(lesson), kind: "quiz", title: lesson.title, slides: [slide] };
@@ -448,7 +766,8 @@ function soundFor(before: QuizGame, after: QuizGame): Sound | null {
 }
 
 interface QuizPageProps extends ChildrenProps {
-  lesson: Lesson;
+  lesson: QuizSource;
+  backTo: string;
   games: QuizGame[];
   onGames: (games: QuizGame[]) => void;
   onAgain: () => void;
@@ -477,8 +796,15 @@ function QuizPage(props: QuizPageProps) {
     if (next === game) return;
     onGames([...games, next]);
     show(next, action.type !== "timeUp");
-    const sound = soundFor(game, next);
+    const sound = action.type === "tell" ? null : soundFor(game, next);
     if (sound && state.sound) playSound(sound);
+  };
+  /** Goes on at once, without points, when the class does not need this question any more. */
+  const skip = () => {
+    const next = playQuiz(playQuiz(game, { type: "tell" }), { type: "next" });
+    onGames([...games, next]);
+    show(next, true);
+    if (next.phase === "over" && state.sound) playSound("winner");
   };
   const undo = () => {
     if (games.length < 2) return;
@@ -509,6 +835,12 @@ function QuizPage(props: QuizPageProps) {
   const isLast = game.at === game.rounds.length - 1;
   const isJudged = question?.kind === "order";
   const answer = (option: number) => play({ type: "answer", option, now: Date.now() });
+  const giveRight = () =>
+    play(
+      isJudged
+        ? { type: "judge", isRight: true, now: Date.now() }
+        : { type: "answer", option: round!.answer, now: Date.now() },
+    );
   const main =
     phase === "start"
       ? { label: en.firstQuestion, run: () => play({ type: "next" }) }
@@ -518,11 +850,16 @@ function QuizPage(props: QuizPageProps) {
           ? { label: isLast ? en.showWinner : en.nextQuestion, run: () => play({ type: "next" }) }
           : phase === "over"
             ? { label: en.endQuiz, run: props.onLeave }
-            : null;
+            : phase === "asking"
+              ? { label: en.showAnswer, run: () => play({ type: "tell" }) }
+              : { label: en.theyAreRight, run: giveRight };
+  /** A clicker or a second press of Enter must not end a question that is still open. */
+  const isOpen = phase === "asking" || phase === "answering";
   useKeys((key) => {
     const letter = "abcd".indexOf(key.toLowerCase());
-    if (key === "Enter" || key === " " || key === "ArrowRight" || key === "PageDown") main?.run();
-    else if (/^[1-4]$/.test(key)) play({ type: "team", team: Number(key) - 1, now: Date.now() });
+    if (key === "Enter" || key === " " || key === "ArrowRight" || key === "PageDown") {
+      if (!isOpen) main.run();
+    } else if (/^[1-4]$/.test(key)) play({ type: "team", team: Number(key) - 1, now: Date.now() });
     // Also outside its moment, or a late B for an answer would make the screen black.
     else if (letter >= 0) {
       if (letter < board.options.length) answer(letter);
@@ -537,7 +874,7 @@ function QuizPage(props: QuizPageProps) {
         <section className="teacher quiz-desk">
           <div className="desk-top">
             <button type="button" className="quiet back" onClick={props.onLeave}>
-              {en.allLessons}
+              {props.backTo}
             </button>
             <button type="button" className="quiet" disabled={games.length < 2} onClick={undo}>
               {en.undo}
@@ -552,7 +889,7 @@ function QuizPage(props: QuizPageProps) {
               )}
             </>
           )}
-          {phase === "asking" && (
+          {(phase === "reading" || phase === "asking") && (
             <fieldset aria-label={en.whichTeam} className="desk-teams">
               {teams.map(({ name }, team) => (
                 <button
@@ -566,10 +903,20 @@ function QuizPage(props: QuizPageProps) {
                   {name}
                 </button>
               ))}
-              <button type="button" onClick={() => play({ type: "timeUp" })}>
-                {en.nobodyKnows}
-              </button>
             </fieldset>
+          )}
+          {phase === "asking" && (
+            <div className="desk-clock">
+              <button
+                type="button"
+                onClick={() => play({ type: endsAt === null ? "clock" : "pause", now: Date.now() })}
+              >
+                {endsAt === null ? en.goOnClock : en.pauseClock}
+              </button>
+              <button type="button" onClick={() => play({ type: "more", time: 10_000 })}>
+                {en.addTime}
+              </button>
+            </div>
           )}
           {question?.kind === "clues" && (phase === "reading" || phase === "asking") && (
             <button
@@ -649,37 +996,18 @@ function QuizPage(props: QuizPageProps) {
       </main>
       <footer className="quiz-footer">
         <div>
-          <button type="button" className="go" disabled={!main} onClick={main?.run}>
-            {main?.label ?? en.waiting}
+          {/* Another button each time, so a second click cannot press what comes after it. */}
+          <button key={`${game.at}-${phase}`} type="button" className="go" onClick={main.run}>
+            {main.label}
           </button>
+          {isOpen && (
+            <button type="button" onClick={skip}>
+              {isLast ? en.showWinner : en.nextQuestion}
+            </button>
+          )}
         </div>
         {props.covers}
       </footer>
     </>
   );
-}
-
-/**
- * Keys of this page come before those of the app. `run` tells whether it used the key.
- * With `takesAll`, the app gets no extra presses either, as a held key or a worn clicker sends.
- */
-function useKeys(run: (key: string) => boolean, takesAll = false) {
-  const latest = useRef(run);
-  useEffect(() => {
-    latest.current = run;
-  });
-  useEffect(() => {
-    const onKeyDown = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      const target = event.target instanceof Element ? event.target : null;
-      if (target?.closest("input, textarea, select")) return;
-      if (target?.closest("button") && (event.key === "Enter" || event.key === " ")) return;
-      const isExtra = event.repeat || isBounce(event.key, event.timeStamp);
-      if (isExtra ? !takesAll : !latest.current(event.key)) return;
-      event.preventDefault();
-      event.stopImmediatePropagation();
-    };
-    window.addEventListener("keydown", onKeyDown, { capture: true });
-    return () => window.removeEventListener("keydown", onKeyDown, { capture: true });
-  }, [takesAll]);
 }

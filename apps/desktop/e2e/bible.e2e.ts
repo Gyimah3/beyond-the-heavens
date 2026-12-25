@@ -44,6 +44,25 @@ test("one search finds songs and verses, and can be narrowed", async ({ launch }
   expect(await accessibilityProblems(operator)).toEqual([]);
 });
 
+test("a place is listed once, and leaves with the Bible", async ({ launch }) => {
+  const { operator } = await launch();
+  await button(operator, "Only the Bible").click();
+  for (const typed of ["jo", "jon", "jona", "jon"]) {
+    await search(operator).fill(typed);
+    await expect(results(operator).filter({ hasText: "KJV" }).first()).toBeVisible();
+  }
+  await expect(results(operator).first()).toContainText("Jonah 1");
+  await expect(results(operator).filter({ hasText: "Now the word of the LORD" })).toHaveCount(1);
+
+  await button(operator, "Only songs").click();
+  await expect(results(operator).filter({ hasText: "Christ in Song" }).first()).toBeVisible();
+  await expect(results(operator).filter({ hasText: "KJV" })).toHaveCount(0);
+  await expect(version(operator)).toHaveCount(0);
+  await button(operator, "Only slides").click();
+  await expect(operator.getByText("No slides have those words.")).toBeVisible();
+  await expect(results(operator)).toHaveCount(0);
+});
+
 test("changing the version keeps the verse, and leaves the projector alone", async ({ launch }) => {
   const app = await launch();
   const { operator } = app;

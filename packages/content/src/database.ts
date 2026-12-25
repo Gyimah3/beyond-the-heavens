@@ -98,7 +98,18 @@ export const appMigrations: Migration[] = [
     ) STRICT`,
   },
   {
-    // 6 belongs to the lessons that churches write.
+    version: 6,
+    sql: `CREATE TABLE lessons (
+      number INTEGER PRIMARY KEY,
+      id TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      pages TEXT NOT NULL,
+      questions TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    ) STRICT`,
+  },
+  {
     version: 7,
     sql: "ALTER TABLE presentations ADD COLUMN details TEXT NOT NULL DEFAULT '{}'",
     change: giveSlidesACanvas,

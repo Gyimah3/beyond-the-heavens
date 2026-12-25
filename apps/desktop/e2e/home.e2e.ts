@@ -187,7 +187,7 @@ test("welcome, home and settings are accessible and fit a small window", async (
   await check("Finish");
   await button(operator, "Finish").click();
   await check("Start");
-  await button(operator, "Daylight look").click();
+  await button(operator, "Light screen").click();
   await check("Start");
   await button(operator, "Settings").click();
   await check("Home");

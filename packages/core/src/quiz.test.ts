@@ -1,5 +1,16 @@
-import { expect, test } from "vitest";
-import { placeOf, playQuiz, quizBoard, resumeQuiz, startQuiz } from "./quiz";
+import * as fc from "fast-check";
+import { describe, expect, test } from "vitest";
+import {
+  partOf,
+  placeOf,
+  playQuiz,
+  questionNeeds,
+  quizBoard,
+  readyQuestions,
+  resumeQuiz,
+  spotOf,
+  startQuiz,
+} from "./quiz";
 import type { QuizAction, QuizGame, QuizOptions, QuizQuestion } from "./quiz";
 
 const about = { why: "Because", verse: "Matthew 14:29" };
@@ -74,11 +85,45 @@ test("mixes the options and still knows the right one", () => {
 test("the clock starts when the question has been read", () => {
   const reading = play(start(), { type: "next" });
   expect(reading).toMatchObject({ phase: "reading", endsAt: null });
-  expect(play(reading, { type: "team", team: 0, now: 0 })).toBe(reading);
   expect(play(reading, { type: "clock", now: 1000 })).toMatchObject({
     phase: "asking",
     endsAt: 21_000,
   });
+});
+
+test("a team that knows it before the clock starts may answer at once", () => {
+  const early = play(start(), { type: "next" }, { type: "team", team: 1, now: 500 });
+  expect(early).toMatchObject({ phase: "answering", answering: 1, endsAt: null, left: 20_000 });
+  expect(play(early, right(early)).won).toMatchObject({ team: 1, points: 150 });
+});
+
+test("the teacher sets the time, gives more of it, and stops the clock", () => {
+  const game = play(start({ time: 45_000 }), ...asked);
+  expect(game).toMatchObject({ time: 45_000, endsAt: 46_000 });
+  const more = play(game, { type: "more", time: 10_000 });
+  expect(more.endsAt).toBe(56_000);
+  expect(quizBoard(more).time).toBe(55_000);
+  const stopped = play(more, { type: "pause", now: 6000 });
+  expect(stopped).toMatchObject({ phase: "asking", endsAt: null, left: 50_000 });
+  expect(play(stopped, { type: "clock", now: 90_000 }).endsAt).toBe(140_000);
+  // More time never earns more than answering at once.
+  const quick = play(stopped, { type: "team", team: 0, now: 99_000 });
+  expect(quick.left).toBe(50_000);
+  expect(play(quick, right(quick)).won?.points).toBe(150);
+  // The next question has the usual time again.
+  const next = play(quick, right(quick), { type: "next" });
+  expect(quizBoard(next)).toMatchObject({ time: 45_000, left: 45_000 });
+});
+
+test("the teacher can go on at any moment", () => {
+  const reading = play(start(), { type: "next" });
+  const asking = play(reading, { type: "clock", now: 0 });
+  const answering = play(asking, { type: "team", team: 0, now: 0 });
+  for (const game of [reading, asking, answering]) {
+    const told = play(game, { type: "tell" });
+    expect(told).toMatchObject({ phase: "told", won: null, endsAt: null, answering: null });
+    expect(play(told, { type: "next" })).toMatchObject({ phase: "reading", at: 1 });
+  }
 });
 
 test("a quick right answer earns more", () => {
@@ -195,4 +240,70 @@ test("going back gives the clock its time again", () => {
 test("equal scores share a place", () => {
   const teams = [{ score: 5 }, { score: 9 }, { score: 9 }];
   expect(teams.map(({ score }) => placeOf(teams, score))).toEqual([3, 1, 1]);
+});
+
+describe("questions that a teacher writes", () => {
+  const base = { id: "q", ages: ["young" as const], ask: "Who?", why: "", verse: "" };
+  const ruth = { ...base, kind: "choice" as const, options: ["Ruth", "Naomi"] };
+
+  test("tells what is still missing", () => {
+    const missing = (question: QuizQuestion) => questionNeeds(question);
+    expect(missing(ruth)).toBeNull();
+    expect(missing({ ...ruth, ask: " " })).toBe("ask");
+    expect(missing({ ...ruth, ages: [] })).toBe("ages");
+    expect(missing({ ...ruth, options: ["", "Naomi", "Boaz"] })).toBe("answers");
+    expect(missing({ ...ruth, options: ["Ruth", " "] })).toBe("answers");
+    expect(missing({ ...ruth, options: ["Ruth", "ruth "] })).toBe("same");
+    expect(missing({ ...base, kind: "truth", isTrue: true })).toBeNull();
+    const asClues = { ...ruth, kind: "clues" as const };
+    expect(missing({ ...asClues, clues: ["", " "] })).toBe("clues");
+    expect(missing({ ...asClues, clues: ["I am from Moab"] })).toBeNull();
+    const picture = { ...ruth, kind: "picture" as const, spot: { x: 1, y: 1, zoom: 2 } };
+    expect(missing({ ...picture, picture: "" })).toBe("picture");
+    expect(missing({ ...picture, picture: "lesson:water-1" })).toBeNull();
+    const asOrder = { ...base, kind: "order" as const };
+    expect(missing({ ...asOrder, events: ["One", "", ""] })).toBe("events");
+    expect(missing({ ...asOrder, events: ["One", "one"] })).toBe("same");
+    expect(missing({ ...asOrder, events: ["One", "Two"] })).toBeNull();
+  });
+
+  test("only finished questions are played, without their empty lines", () => {
+    const played = readyQuestions([
+      { ...ruth, options: [" Ruth ", "", "Naomi"] },
+      { ...ruth, ask: "" },
+      { ...base, kind: "clues", clues: ["", "Moab"], options: ["Ruth", "Naomi"] },
+      { ...base, kind: "order", events: ["One", "", "Two"] },
+      { ...base, kind: "truth", isTrue: false },
+    ]);
+    expect(played).toMatchObject([
+      { options: ["Ruth", "Naomi"] },
+      { clues: ["Moab"] },
+      { events: ["One", "Two"] },
+      { isTrue: false },
+    ]);
+  });
+});
+
+test("a part of a picture becomes a place and a size, and back", () => {
+  const spot = spotOf({ left: 0.25, top: 0.5, width: 0.25 });
+  expect(spot.zoom).toBe(4);
+  expect(partOf(spot)).toEqual({ left: 0.25, top: 0.5, width: 0.25 });
+  // Never outside the picture, never so small that it is only colour, never all of it.
+  expect(partOf(spotOf({ left: -1, top: 9, width: 0.01 }))).toEqual({
+    left: 0,
+    top: 0.9,
+    width: 0.1,
+  });
+  expect(partOf(spotOf({ left: 0.5, top: 0.5, width: 1 })).width).toBe(0.8);
+  fc.assert(
+    fc.property(
+      fc.record({ left: fc.nat(100), top: fc.nat(100), width: fc.nat(100) }),
+      ({ left, top, width }) => {
+        const part = partOf(spotOf({ left: left / 100, top: top / 100, width: width / 100 }));
+        expect(part.left).toBeGreaterThanOrEqual(0);
+        expect(part.left + part.width).toBeLessThanOrEqual(1.001);
+        expect(part.top + part.width).toBeLessThanOrEqual(1.001);
+      },
+    ),
+  );
 });

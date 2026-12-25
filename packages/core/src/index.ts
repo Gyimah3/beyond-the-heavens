@@ -2,6 +2,8 @@ export * from "./bible";
 export * from "./lesson";
 export * from "./live";
 export * from "./openLyrics";
+export * from "./ownLesson";
+export * from "./play";
 export * from "./presentation";
 export * from "./quiz";
 export * from "./reference";

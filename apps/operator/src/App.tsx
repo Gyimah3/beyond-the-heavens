@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   addToService,
   builtInThemes,
@@ -50,7 +50,8 @@ import { Home } from "./Home";
 import type { Task } from "./Home";
 import { Library } from "./Library";
 import type { Only } from "./Library";
-import { liveStatus } from "./liveStatus";
+import { isUnseen, liveStatus } from "./liveStatus";
+import type { KeepPicture } from "./lessonMedia";
 import { LookEditor, withPicture } from "./LookEditor";
 import { LooksPanel } from "./LooksPanel";
 import type { Scope } from "./LooksPanel";
@@ -69,9 +70,11 @@ import { Gallery } from "./slides/Gallery";
 import { askForPowerPoint, openPowerPoint, sayFileProblem } from "./slides/openPowerPoint";
 import { isPowerPoint } from "./slides/pictureFiles";
 import { SlideEditor } from "./slides/SlideEditor";
+import type { ShortcutCommand } from "./shortcuts";
 import { SongEditor } from "./SongEditor";
 import { songNumbers } from "./songNumbers";
 import { textToSlides } from "./textToSlides";
+import { useOwnLessons } from "./useOwnLessons";
 import { useLook } from "./useLook";
 import { useReducedMotion } from "./useReducedMotion";
 import { useSaving } from "./useSaving";
@@ -130,6 +133,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     // Answers cannot be kept while the data file is not usable, so do not ask each time.
     return saved.savedSettings.welcomed || saved.savedStorageProblem ? "home" : "welcome";
   });
+  /** A child plays now, and must not reach the church screen or anything else. */
+  const isChildAlone = place === "children" && children.page.kind === "play";
   const enterAtHome = useRef(-Infinity);
   const [projector, setProjector] = useState(saved.savedProjector);
   const [storageProblem, setStorageProblem] = useState(saved.savedStorageProblem);
@@ -244,7 +249,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       () => setProblem(en.couldNotShow),
     );
   };
-  const press = (type: Exclude<LiveCommand["type"], "goLive" | "update">) => {
+  const press = (type: ShortcutCommand) => {
     send(type === "logo" && settings.logo ? { type, picture: settings.logo } : { type });
   };
   const goLive = (from = index) => {
@@ -416,6 +421,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   };
   const showText = () => {
     setView("text");
+    // Without words there is nothing to show, so what was ready stays ready.
+    if (draft.trim() === "" && opened) return;
     setIsText(true);
     setSelected(0);
   };
@@ -497,6 +504,11 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     saved.savedService,
     (id) => changeSettings({ service: id }),
     () => setStorageProblem("notSaving"),
+  );
+  const ours = useOwnLessons(
+    bridge,
+    () => setStorageProblem("notSaving"),
+    fail(en.couldNotOpenLessons),
   );
   const currentItem = service?.items.find(({ id }) => id === current);
   const isItemOpen = ({ id, content }: ServiceItem) =>
@@ -706,13 +718,21 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       await saveTheme({ id: "", name: picture.name, look });
     }
   };
-  /** For a logo or a slide. It is not a background, so it does not belong in that list. */
+  /** A picture that is not a background does not belong in that list. */
+  const unlistNew = async (picture: Picture) => {
+    if (pictures.some(({ id }) => id === picture.id)) return;
+    await bridge.removePicture(picture.id);
+    setPictures(await bridge.getPictures());
+  };
+  /** For a logo or a slide. */
   const addOtherPicture = async (file: File) => {
     const picture = await addPicture(file);
-    if (picture && !pictures.some(({ id }) => id === picture.id)) {
-      await bridge.removePicture(picture.id);
-      setPictures(await bridge.getPictures());
-    }
+    if (picture) await unlistNew(picture);
+    return picture;
+  };
+  const keepLessonPicture: KeepPicture = async (about, source) => {
+    const picture = await bridge.addPicture(about, source);
+    await unlistNew(picture);
     return picture;
   };
   const addLogo = async (file: File) => {
@@ -742,7 +762,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const isChoosingTemplate = place === "worship" && view === "begin";
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (place === "welcome") return;
+      if (place === "welcome" || isChildAlone) return;
       if (presenting) {
         const button = event.target instanceof Element && event.target.closest("button, select");
         const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
@@ -823,7 +843,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       const file = event.dataTransfer?.files[0];
       if (!file) return;
       event.preventDefault();
-      if (adding || view === "edit" || place === "welcome") return;
+      if (adding || view === "edit" || place === "welcome" || isChildAlone) return;
       if (isEditingSlides || isChoosingTemplate || presenting) return;
       if (isPowerPoint(file)) {
         startFromHome(() => void openFile(file));
@@ -853,8 +873,18 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     () => reveal("[aria-pressed=true]", "center"),
     [deck.itemId, openVerse, place, slides.length],
   );
+  const lastLive = useRef(liveId);
+  const followLive = useEffectEvent(() => {
+    const before = lastLive.current;
+    lastLive.current = liveId;
+    reveal("[data-live=true]", "nearest");
+    // The Preview goes along with the live slide, or Go Live would jump back.
+    // Another slide that is being prepared stays where it is.
+    if (before === undefined || liveId === undefined || slides[index]?.id !== before) return;
+    setSelected(slides.findIndex(({ id }) => id === liveId));
+  });
   // eslint-disable-next-line react/exhaustive-effect-dependencies -- when another slide goes live
-  useEffect(() => reveal("[data-live=true]", "nearest"), [liveId]);
+  useEffect(() => followLive(), [liveId]);
   const noteLost = (slide: Slide | null) => {
     const picture = slide?.image ?? slide?.look.picture;
     if (picture) setLost((before) => [...before, picture]);
@@ -1053,13 +1083,16 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
 
   if (place === "children") {
     return (
-      <div className="app children-app">
-        {header}
+      <div className="app children-app" data-alone={isChildAlone}>
+        {!isChildAlone && header}
         <div className="below">
           {alerts}
           <div className="children-place">
             <Children
-              {...{ bridge, live, reaching, still, send, covers }}
+              {...{ bridge, ours, pictures, bibles, live, reaching, still, send, covers }}
+              bible={settings.bible}
+              onKeepPicture={keepLessonPicture}
+              onNotice={setNotice}
               status={liveStatus(live, projector)}
               profile={profiles.find(({ id }) => id === settings.profile) ?? profiles[0]!}
               state={children}
@@ -1125,6 +1158,29 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             />
           ) : (
             <>
+              <nav>
+                {(["songs", "service", "text", "looks", "settings"] as const).map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={view === name}
+                    onClick={() => {
+                      if (name === "text") showText();
+                      else setView(name);
+                    }}
+                  >
+                    {
+                      {
+                        songs: en.find,
+                        service: en.service,
+                        text: en.quickText,
+                        looks: en.looks,
+                        settings: en.settings,
+                      }[name]
+                    }
+                  </button>
+                ))}
+              </nav>
               <Library
                 bridge={bridge}
                 inputRef={searchBox}
@@ -1196,13 +1252,17 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                     value={draft}
                     onChange={(event) => {
                       setDraft(event.target.value);
+                      if (!isText) {
+                        setIsText(true);
+                        setSelected(0);
+                      }
                       bridge
                         .saveDraft(event.target.value)
                         .catch(() => setStorageProblem("notSaving"));
                     }}
                   />
                   <small id="draft-hint">{en.textHint}</small>
-                  {addButton}
+                  {isText && addButton}
                 </div>
               )}
               {view === "looks" && (
@@ -1220,39 +1280,16 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                 />
               )}
               {view === "settings" && settingsPanel}
-              <nav>
-                {(view === "songs" || view === "text") && (
-                  <>
-                    <button type="button" className="new" onClick={() => edit(emptySong)}>
-                      {en.newSong}
-                    </button>
-                    <button type="button" className="new" onClick={chooseTemplate}>
-                      {en.newSlides}
-                    </button>
-                  </>
-                )}
-                {(["service", "songs", "text", "looks", "settings"] as const).map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    aria-pressed={view === name}
-                    onClick={() => {
-                      if (name === "text") showText();
-                      else setView(name);
-                    }}
-                  >
-                    {
-                      {
-                        service: en.service,
-                        songs: en.find,
-                        text: en.quickText,
-                        looks: en.looks,
-                        settings: en.settings,
-                      }[name]
-                    }
+              {(view === "songs" || view === "text") && (
+                <div className="begin-new">
+                  <button type="button" onClick={() => edit(emptySong)}>
+                    {en.newSong}
                   </button>
-                ))}
-              </nav>
+                  <button type="button" onClick={chooseTemplate}>
+                    {en.newSlides}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </section>
@@ -1279,7 +1316,9 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
           <figure data-testid="live" className="live" data-reaching={reaching}>
             <figcaption>
               <strong>{en.live}</strong>
-              <output>{liveStatus(live, projector)}</output>
+              <output data-warning={isUnseen(live, projector.output)}>
+                {liveStatus(live, projector)}
+              </output>
             </figcaption>
             <div className="frame">
               {live && (onScreen || live.cover !== "none") ? (

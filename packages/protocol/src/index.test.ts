@@ -1,8 +1,10 @@
 import { expect, test } from "vitest";
-import { builtInThemes, plainLook } from "@bth/core";
+import { builtInThemes, emptyPage, plainLook } from "@bth/core";
 import {
   defaultSongSettings,
   liveCommandSchema,
+  newSoundSchema,
+  ownLessonSchema,
   projectorChoiceSchema,
   slideFileSchema,
   songSchema,
@@ -101,4 +103,61 @@ test("a slide file has a name and bytes, and nothing that says where it goes", (
   expect(accepted({ ...file, path: "/etc/hosts" })).toBe(false);
   expect(accepted({ ...file, bytes: "PK" })).toBe(false);
   expect(accepted({ ...file, bytes: new Uint8Array() })).toBe(false);
+});
+
+const hash = "a".repeat(64);
+
+test("a slide plays only a video or sound of this app", () => {
+  const withPart = (part: object) => {
+    const command = goLive({ text: "", background: "#000000" });
+    Object.assign(command.deck.slides[0]!, part);
+    return accepts(command);
+  };
+  expect(withPart({ video: `${hash}.mp4`, sound: `${hash}.mp3` })).toBe(true);
+  expect(withPart({ video: "https://example.com/a.mp4" })).toBe(false);
+  expect(withPart({ video: `${hash}.webp` })).toBe(false);
+  expect(withPart({ sound: "../../secret.mp3" })).toBe(false);
+  expect(accepts({ type: "play", now: 1 })).toBe(true);
+  expect(accepts({ type: "play" })).toBe(false);
+  expect(accepts({ type: "pause", now: Infinity })).toBe(false);
+  expect(accepts({ type: "stop" })).toBe(true);
+});
+
+test("an own lesson may be unfinished, but holds nothing that reaches outside the app", () => {
+  const page = emptyPage("p", "story");
+  const question = { id: "q", ages: [], ask: "", why: "", verse: "" };
+  const spot = { x: 0, y: 0, zoom: 2 };
+  const valid = (pagePart: object = {}, questions: object[] = [], lesson: object = {}) =>
+    ownLessonSchema.safeParse({
+      id: "a",
+      title: "",
+      pages: [{ ...page, ...pagePart }],
+      questions: questions.map((one) => ({ ...question, ...one })),
+      ...lesson,
+    }).success;
+  expect(valid()).toBe(true);
+  expect(valid({ text: { young: "a", middle: "b", older: "c" }, picture: `${hash}.gif` })).toBe(
+    true,
+  );
+  expect(valid({ sound: { id: `${hash}.ogg`, name: "Rain" } })).toBe(true);
+  expect(
+    valid({}, [
+      { kind: "choice", options: ["", ""] },
+      { kind: "truth", isTrue: true },
+      { kind: "clues", options: [], clues: [""] },
+      { kind: "picture", options: [], picture: "", spot },
+      { kind: "order", events: ["", ""] },
+    ]),
+  ).toBe(true);
+
+  expect(valid({ text: { young: "a" } })).toBe(false);
+  expect(valid({ layout: "html" })).toBe(false);
+  expect(valid({ picture: "../secret.webp" })).toBe(false);
+  expect(valid({ picture: "https://example.com/a.webp" })).toBe(false);
+  expect(valid({ sound: { id: "C:\\a.mp3", name: "" } })).toBe(false);
+  expect(valid({}, [{ kind: "picture", options: [], picture: "/etc/passwd", spot }])).toBe(false);
+  expect(valid({}, [{ kind: "choice", options: ["a", "b", "c", "d", "e"] }])).toBe(false);
+  expect(valid({}, [], { id: "" })).toBe(false);
+  expect(valid({ text: "x".repeat(5001) })).toBe(false);
+  expect(newSoundSchema.safeParse({ path: "" }).success).toBe(false);
 });

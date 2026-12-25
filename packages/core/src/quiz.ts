@@ -34,6 +34,68 @@ export interface Spot {
   zoom: number;
 }
 
+/** What a question lacks before children can play it. */
+export type QuestionNeed =
+  "ask" | "ages" | "answers" | "clues" | "picture" | "events" | "same" | null;
+
+const written = (lines: string[]) => lines.map((line) => line.trim()).filter(Boolean);
+
+export function questionNeeds(question: QuizQuestion): QuestionNeed {
+  if (question.ask.trim() === "") return "ask";
+  if (question.ages.length === 0) return "ages";
+  if (question.kind === "truth") return null;
+  if (question.kind === "clues" && written(question.clues).length === 0) return "clues";
+  if (question.kind === "picture" && question.picture === "") return "picture";
+  const lines = question.kind === "order" ? question.events : question.options;
+  const filled = written(lines);
+  if (question.kind === "order" ? filled.length < 2 : filled.length < 2 || !lines[0]?.trim()) {
+    return question.kind === "order" ? "events" : "answers";
+  }
+  const isTwice = new Set(filled.map((line) => line.toLowerCase())).size < filled.length;
+  return isTwice ? "same" : null;
+}
+
+/** The finished questions, without lines that were left empty. */
+export function readyQuestions(questions: QuizQuestion[]): QuizQuestion[] {
+  return questions
+    .filter((question) => questionNeeds(question) === null)
+    .map((question) => {
+      if (question.kind === "truth") return question;
+      if (question.kind === "order") return { ...question, events: written(question.events) };
+      const options = written(question.options);
+      if (question.kind !== "clues") return { ...question, options };
+      return { ...question, options, clues: written(question.clues) };
+    });
+}
+
+/** A part of a picture, from 0 to 1. It has the shape of the picture, so one size is enough. */
+export interface PicturePart {
+  left: number;
+  top: number;
+  width: number;
+}
+
+const SMALLEST_PART = 0.1;
+const LARGEST_PART = 0.8;
+
+const rounded = (value: number, steps: number) => Math.round(value * steps) / steps;
+const between = (least: number, value: number, most: number) =>
+  Math.min(Math.max(value, least), most);
+
+/** Keeps the part inside the picture. */
+export function spotOf({ left, top, width }: PicturePart): Spot {
+  const size = between(SMALLEST_PART, width, LARGEST_PART);
+  const room = 1 - size;
+  const place = (from: number) => rounded((between(0, from, room) / room) * 100, 10);
+  return { x: place(left), y: place(top), zoom: rounded(1 / size, 100) };
+}
+
+export function partOf({ x, y, zoom }: Spot): PicturePart {
+  const width = 1 / zoom;
+  const place = (at: number) => rounded((at / 100) * (1 - width), 1000);
+  return { left: place(x), top: place(y), width: rounded(width, 1000) };
+}
+
 export interface Team {
   name: string;
   score: number;
@@ -64,6 +126,8 @@ export interface QuizGame {
   endsAt: number | null;
   /** What was on the clock when it last started or stopped. */
   left: number;
+  /** Time that the teacher added to this question. */
+  extra: number;
   answering: number | null;
   /** Teams that were wrong, and options that were tried. */
   out: number[];
@@ -81,6 +145,12 @@ export type QuizAction =
   /** For an order, the teacher says whether it was right. */
   | { type: "judge"; isRight: boolean; now: number }
   | { type: "clue" }
+  /** Stops the clock. `clock` lets it go on. */
+  | { type: "pause"; now: number }
+  /** More time for this question, in milliseconds. */
+  | { type: "more"; time: number }
+  /** The teacher shows the answer and goes on. */
+  | { type: "tell" }
   | { type: "timeUp" };
 
 export const mostTeams = 4;
@@ -102,28 +172,32 @@ export interface QuizOptions {
   teams: string[];
   age: Age;
   speed: boolean;
+  /** Time for each question in milliseconds, or else the usual time for this age. */
+  time?: number;
   /** From 0 up to 1, like Math.random. */
   random: () => number;
 }
 
-export function startQuiz({ title, questions, teams, age, speed, random }: QuizOptions): QuizGame {
+export function startQuiz(options: QuizOptions): QuizGame {
+  const { title, questions, teams, age, speed, random, time = quizTime[age] } = options;
   return {
     title,
     rounds: questions
       .filter((question) => question.ages.includes(age))
-      .map((question) => mix(question, random)),
+      .map((question) => mixOptions(question, random)),
     teams: teams.map((name) => ({ name, score: 0, streak: 0 })),
-    time: quizTime[age],
+    time,
     speed,
     phase: "start",
     at: -1,
-    ...freshRound(quizTime[age]),
+    ...freshRound(time),
   };
 }
 
 const freshRound = (time: number) => ({
   endsAt: null,
   left: time,
+  extra: 0,
   answering: null,
   out: [],
   tried: [],
@@ -131,7 +205,7 @@ const freshRound = (time: number) => ({
   won: null,
 });
 
-function mix(question: QuizQuestion, random: () => number): Round {
+export function mixOptions(question: QuizQuestion, random: () => number): Round {
   if (question.kind === "truth") {
     return { question, options: [], answer: question.isTrue ? 0 : 1 };
   }
@@ -143,7 +217,7 @@ function mix(question: QuizQuestion, random: () => number): Round {
   return { question, options, answer: options.indexOf(inOrder[0]!) };
 }
 
-function shuffle<Item>(items: Item[], random: () => number): Item[] {
+export function shuffle<Item>(items: Item[], random: () => number): Item[] {
   const mixed = [...items];
   for (let last = mixed.length - 1; last > 0; last -= 1) {
     const other = Math.floor(random() * (last + 1));
@@ -167,12 +241,14 @@ export function playQuiz(game: QuizGame, action: QuizAction): QuizGame {
 
   switch (action.type) {
     case "clock":
-      return phase === "reading"
+      return phase === "reading" || (phase === "asking" && game.endsAt === null)
         ? { ...game, phase: "asking", endsAt: action.now + game.left }
         : game;
     case "team": {
-      if (phase !== "asking" || !teams[action.team] || out.includes(action.team)) return game;
-      const left = Math.max(0, (game.endsAt ?? action.now) - action.now);
+      // Someone may know it before the clock has started.
+      if (phase !== "reading" && phase !== "asking") return game;
+      if (!teams[action.team] || out.includes(action.team)) return game;
+      const left = leftAt(game, action.now);
       return { ...game, phase: "answering", answering: action.team, endsAt: null, left };
     }
     case "notThisTeam":
@@ -182,6 +258,21 @@ export function playQuiz(game: QuizGame, action: QuizAction): QuizGame {
       if ((phase !== "reading" && phase !== "asking") || game.clues >= most) return game;
       return { ...game, clues: game.clues + 1 };
     }
+    case "pause":
+      if (phase !== "asking" || game.endsAt === null) return game;
+      return { ...game, endsAt: null, left: leftAt(game, action.now) };
+    case "more": {
+      if (phase !== "asking") return game;
+      const { endsAt, left, extra } = game;
+      return {
+        ...game,
+        endsAt: endsAt === null ? null : endsAt + action.time,
+        left: left + action.time,
+        extra: extra + action.time,
+      };
+    }
+    case "tell":
+      return phase === "told" ? game : tell(game);
     case "timeUp":
       return phase === "asking" ? tell(game) : game;
     case "judge":
@@ -193,6 +284,9 @@ export function playQuiz(game: QuizGame, action: QuizAction): QuizGame {
       return action.option === round.answer ? right(game) : wrong(game, action.option, action.now);
   }
 }
+
+const leftAt = ({ endsAt, left }: QuizGame, now: number) =>
+  endsAt === null ? left : Math.max(0, endsAt - now);
 
 /** The clock never starts with less than a fair moment. */
 function goOn(game: QuizGame, now: number): QuizGame {
@@ -211,7 +305,8 @@ function right(game: QuizGame): QuizGame {
   const team = game.answering!;
   const before = game.teams[team]!;
   const isFirstTry = game.out.length === 0;
-  const quick = game.speed && isFirstTry ? Math.round((SPEED_POINTS * game.left) / game.time) : 0;
+  const quick =
+    game.speed && isFirstTry ? Math.round(SPEED_POINTS * Math.min(game.left / game.time, 1)) : 0;
   const streak = before.streak + 1;
   const row = Math.min(STREAK_POINTS * (streak - 1), MOST_STREAK_POINTS);
   const points = POINTS + quick + row - CLUE_COST * (game.clues - 1);
@@ -266,7 +361,7 @@ export interface QuizBoard {
 }
 
 export function quizBoard(game: QuizGame): QuizBoard {
-  const { phase, title, teams, answering, out, won, time, left, endsAt, tried } = game;
+  const { phase, title, teams, answering, out, won, left, endsAt, tried } = game;
   const round = phase === "over" ? undefined : game.rounds[game.at];
   const question = round?.question;
   const isTold = phase === "told";
@@ -291,7 +386,7 @@ export function quizBoard(game: QuizGame): QuizBoard {
     answering,
     out,
     won,
-    time,
+    time: game.time + game.extra,
     left,
     endsAt,
   };

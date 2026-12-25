@@ -1,11 +1,13 @@
 import { ipcMain } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
-import type { Bibles, Presentations, Services } from "@bth/content";
+import type { Bibles, OwnLessons, Presentations, Services } from "@bth/content";
 import type { LiveCommand, LiveState } from "@bth/core";
 import {
   channels,
   liveCommandSchema,
   newPictureSchema,
+  newSoundSchema,
+  ownLessonSchema,
   presentationSchema,
   projectorChoiceSchema,
   serviceSchema,
@@ -46,6 +48,7 @@ export interface LookDesk {
   importFile: OperatorBridge["importTheme"];
   pictures: () => Answer<"getPictures">;
   addPicture: (picture: NewPicture) => ReturnType<OperatorBridge["addPicture"]>;
+  addSound: (sound: { path: string }) => ReturnType<OperatorBridge["addSound"]>;
   removePicture: (id: string) => void;
   readPicture: OperatorBridge["readPicture"];
   saveSlideFile: OperatorBridge["saveSlideFile"];
@@ -64,6 +67,7 @@ interface IpcOptions {
   looks: LookDesk;
   bibles: Bibles;
   presentations: Presentations;
+  lessons: OwnLessons;
   services: Services;
 }
 
@@ -81,7 +85,7 @@ const draftSchema = z.string().max(1_000_000);
 
 /** The only way into the main process from a page. Every handler checks who asks, and for what. */
 export function handleMessages(options: IpcOptions): void {
-  const { output, songs, looks, bibles, presentations, services } = options;
+  const { output, songs, looks, bibles, presentations, lessons, services } = options;
   const isFrom = (event: IpcMainInvokeEvent, window: BrowserWindow | null) =>
     window !== null &&
     event.sender === window.webContents &&
@@ -123,6 +127,15 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.importSongs, operatorOnly, songs.importFiles);
   handle(channels.exportSongs, operatorOnly, songs.exportFiles);
   handle(channels.getChildrenShelf, operatorOnly, songs.forChildren);
+  handle(channels.getOwnLessons, operatorOnly, lessons.list);
+  handle(channels.saveOwnLesson, operatorOnly, (value) =>
+    lessons.save(ownLessonSchema.parse(value)),
+  );
+  handle(channels.deleteOwnLesson, operatorOnly, (value) => lessons.remove(idSchema.parse(value)));
+  handle(channels.restoreOwnLesson, operatorOnly, (value) =>
+    lessons.restore(idSchema.parse(value)),
+  );
+  handle(channels.addSound, operatorOnly, (value) => looks.addSound(newSoundSchema.parse(value)));
   handle(channels.getProfiles, operatorOnly, songs.profiles);
   handle(channels.getSongSettings, operatorOnly, songs.settings);
   handle(channels.saveSongSettings, operatorOnly, (value) =>

@@ -1,4 +1,4 @@
-import type { Age, ServiceTemplate, SlideTemplate } from "@bth/core";
+import type { Age, ChurchPage, ServiceTemplate, SlideTemplate } from "@bth/core";
 import christInSong from "./books/christ-in-song.json";
 import general from "./books/general.json";
 import adventist from "./profiles/seventh-day-adventist.json";
@@ -34,6 +34,8 @@ export interface Profile {
     group: string;
     /** Names of the classes, where the church has them. */
     ages: Partial<Record<Age, string>>;
+    /** What the church adds to the templates for new lessons. */
+    pages: ChurchPage[];
   };
   /** Slides to begin with. */
   slides: {

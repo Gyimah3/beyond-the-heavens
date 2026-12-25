@@ -22,6 +22,12 @@ const bridge: OperatorBridge = {
   importSongs: () => ipcRenderer.invoke(channels.importSongs),
   exportSongs: () => ipcRenderer.invoke(channels.exportSongs),
   getChildrenShelf: () => ipcRenderer.invoke(channels.getChildrenShelf),
+  getOwnLessons: () => ipcRenderer.invoke(channels.getOwnLessons),
+  saveOwnLesson: (lesson) => ipcRenderer.invoke(channels.saveOwnLesson, lesson),
+  deleteOwnLesson: (id) => ipcRenderer.invoke(channels.deleteOwnLesson, id),
+  restoreOwnLesson: (id) => ipcRenderer.invoke(channels.restoreOwnLesson, id),
+  addSound: (file) =>
+    ipcRenderer.invoke(channels.addSound, { path: webUtils.getPathForFile(file) }),
   getProfiles: () => ipcRenderer.invoke(channels.getProfiles),
   getSongSettings: () => ipcRenderer.invoke(channels.getSongSettings),
   saveSongSettings: (settings) => ipcRenderer.invoke(channels.saveSongSettings, settings),

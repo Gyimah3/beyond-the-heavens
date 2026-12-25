@@ -21,7 +21,8 @@
   ],
   "children": {
     "group": "How old are the children?",
-    "ages": {}
+    "ages": {},
+    "pages": []
   },
   "slides": {
     "first": ["sermon", "announcements", "welcome", "bible-study", "communion"],

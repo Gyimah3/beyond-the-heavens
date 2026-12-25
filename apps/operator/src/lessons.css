@@ -1,0 +1,712 @@
+/* Making a lesson: large pictures of what the class will see, and few words around them. */
+.lesson-shelves {
+  display: grid;
+  gap: 1.8rem;
+}
+
+.lesson-shelves > section {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.lesson-cards > header {
+  display: grid;
+  grid-column: 1 / -1;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.1rem 1rem;
+  padding: 0;
+}
+
+.lesson-cards > header h2,
+.page-title h2 {
+  font-size: 1.4rem;
+}
+
+.lesson-cards > header p {
+  grid-row: 2;
+  margin: 0;
+  color: var(--quiet);
+}
+
+.lesson-cards > header button {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  min-height: 2.9rem;
+  padding: 0 1.4rem;
+  font-size: 1.1rem;
+}
+
+.lesson-card > .thumbnail {
+  border-radius: 0;
+}
+
+.thumbnail[data-empty="true"] {
+  box-sizing: border-box;
+  border: 1px dashed var(--line);
+  background: var(--back);
+}
+
+.lesson-card .card-tools {
+  margin-top: 0;
+}
+
+.lesson-card .card-tools button {
+  min-height: 2.2rem;
+  border-color: transparent;
+  background: none;
+  color: var(--quiet);
+  font-size: 0.95rem;
+}
+
+.lesson-card .card-tools button:hover {
+  background: var(--control-hover);
+  color: var(--text);
+}
+
+.page-title {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.page-title p {
+  margin: 0;
+  color: var(--quiet);
+}
+
+.page-title .back {
+  margin-left: -0.9rem;
+}
+
+.templates-list,
+.copy-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.templates-list {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.copy-list {
+  grid-template-columns: repeat(auto-fill, minmax(10.5rem, 1fr));
+}
+
+:is(.templates-list, .copy-list) button {
+  display: grid;
+  align-content: start;
+  box-sizing: border-box;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  overflow: hidden;
+  border-radius: 12px;
+  text-align: left;
+}
+
+:is(.templates-list, .copy-list) button > :is(.thumbnail, img) {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border-radius: 0;
+  object-fit: cover;
+}
+
+.templates-list button > b {
+  padding: 0.7rem 0.9rem 0;
+  font-size: 1.2rem;
+}
+
+.templates-list button > span:last-child {
+  padding: 0.2rem 0.9rem 0.9rem;
+  color: var(--quiet);
+}
+
+.copy-list button > b {
+  padding: 0.5rem 0.7rem 0.6rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lesson-editor {
+  grid-template-columns: minmax(18rem, 25rem) minmax(0, 1fr);
+}
+
+.lesson-editor .teacher {
+  grid-template-columns: minmax(0, 1fr);
+  font-size: 1rem;
+}
+
+.lesson-editor .teacher > :is(p, div, fieldset),
+.lesson-editor .question-lines p {
+  display: grid;
+  gap: 0.3rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.lesson-editor .desk-top {
+  display: flex !important;
+  align-items: center;
+  margin-left: -0.9rem !important;
+}
+
+.desk-top output {
+  color: var(--quiet);
+}
+
+.lesson-editor :is(input[type="text"], select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 2.6rem;
+  padding: 0 0.8rem;
+}
+
+.lesson-editor textarea {
+  min-height: 0;
+  padding: 0.6rem 0.8rem;
+  resize: vertical;
+}
+
+.lesson-editor #lesson-name {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.lesson-editor .tabs {
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.page-guide {
+  padding-top: 0.8rem !important;
+  border-top: 1px solid var(--line) !important;
+}
+
+.page-guide p {
+  color: var(--quiet);
+}
+
+.page-media > div,
+.page-sound > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.page-media > :is(img, video) {
+  width: 100%;
+  max-height: 9rem;
+  border-radius: 8px;
+  background: #000;
+  object-fit: contain;
+}
+
+.page-sound audio {
+  width: 100%;
+  height: 2.4rem;
+}
+
+.page-sound span {
+  overflow-wrap: anywhere;
+}
+
+.bible-help > div {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 0.4rem;
+}
+
+.bible-help ul {
+  display: grid;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.bible-help li button {
+  display: grid;
+  width: 100%;
+  padding: 0.4rem 0.8rem;
+  text-align: left;
+}
+
+.bible-help li small {
+  display: -webkit-box;
+  overflow: hidden;
+  line-height: 1.35;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.lesson-editor .teacher > .page-layouts {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.4rem;
+}
+
+.page-layouts legend {
+  float: left;
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.page-layouts button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.25rem;
+  padding: 0.4rem 0.1rem;
+  font-size: 0.85rem;
+  line-height: 1.15;
+}
+
+/* Small drawings of the layouts: solid for a picture, a line for words. */
+.page-layouts i {
+  position: relative;
+  width: 2.7rem;
+  height: 1.55rem;
+  border: 1px solid currentcolor;
+  border-radius: 3px;
+}
+
+.page-layouts i b {
+  position: absolute;
+  border-radius: 1px;
+  background: currentcolor;
+}
+
+.page-layouts i b:first-child {
+  inset: 0;
+  opacity: 0.45;
+}
+
+.page-layouts i b:last-child {
+  inset: auto 20% 14%;
+  height: 0.16rem;
+}
+
+.page-layouts [data-layout="cover"] b:last-child {
+  height: 0.32rem;
+}
+
+.page-layouts [data-layout="story"] b:first-child {
+  bottom: 38%;
+}
+
+.page-layouts [data-layout="side"] b:first-child {
+  right: 50%;
+}
+
+.page-layouts [data-layout="side"] b:last-child {
+  inset: 44% 12% auto 60%;
+}
+
+.page-layouts [data-layout="picture"] b:last-child {
+  display: none;
+}
+
+.page-layouts :is([data-layout="title"], [data-layout="points"], [data-layout="verse"]) b {
+  opacity: 1;
+}
+
+.page-layouts [data-layout="title"] b:first-child {
+  inset: 32% 14% auto;
+  height: 0.42rem;
+}
+
+.page-layouts [data-layout="title"] b:last-child {
+  inset: auto 30% 16%;
+}
+
+.page-layouts [data-layout="points"] b:first-child {
+  inset: 16% 40% auto 14%;
+  height: 0.28rem;
+}
+
+.page-layouts [data-layout="points"] b:last-child {
+  inset: 50% 22% auto 14%;
+  box-shadow: 0 0.36rem 0 currentcolor;
+}
+
+.page-layouts [data-layout="verse"] b:first-child {
+  inset: 22% 14% auto;
+  height: 0.16rem;
+  box-shadow: 0 0.36rem 0 currentcolor;
+}
+
+.page-layouts [data-layout="verse"] b:last-child {
+  inset: auto 36% 12%;
+  opacity: 0.6;
+}
+
+.question-kinds {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.question-kinds button {
+  display: grid;
+  gap: 0.1rem;
+  padding: 0.6rem 0.9rem;
+  text-align: left;
+}
+
+.question-lines [data-right="true"] input {
+  border-color: #3c9a5a;
+  box-shadow: 0 0 0 1px #3c9a5a;
+}
+
+.lesson-editor .teacher > .two-choices {
+  grid-template-columns: repeat(auto-fit, minmax(6rem, 1fr));
+}
+
+.two-choices legend {
+  float: left;
+  grid-column: 1 / -1;
+  margin: 0;
+}
+
+.two-choices .check {
+  flex-wrap: wrap;
+  gap: 0 0.4rem;
+}
+
+.lesson-editor .check input {
+  flex: none;
+}
+
+.spot {
+  display: grid;
+  gap: 0.4rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.spot-picture {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0a1632;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.spot-picture img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+}
+
+/* What stays hidden is dark, as in the quiz. */
+.spot-picture i {
+  position: absolute;
+  box-sizing: border-box;
+  border: 2px solid #fff;
+  border-radius: 4px;
+  box-shadow: 0 0 0 100vmax #0a1632b0;
+  cursor: move;
+}
+
+.spot label {
+  display: grid;
+  grid-template-columns: 9.5rem minmax(0, 1fr);
+  align-items: center;
+  font-weight: 400;
+}
+
+.spot input[type="range"] {
+  min-width: 0;
+  accent-color: var(--focus);
+}
+
+.lesson-editor .class-stage {
+  --caption: 2.8rem;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  container-type: inline-size;
+}
+
+/* The picture takes the room that the others leave, whatever their height is. */
+.lesson-editor .class-stage > figure {
+  display: grid;
+  flex: 1 1 0;
+  grid-template-rows: var(--caption) auto;
+  align-content: start;
+  justify-items: center;
+  min-height: 0;
+  max-width: none;
+  max-height: calc(100cqw * 9 / 16 + var(--caption));
+  container-type: size;
+}
+
+.lesson-editor .class-stage > figure > * {
+  width: min(100cqw, (100cqh - var(--caption)) * 16 / 9);
+}
+
+.lesson-editor .class-stage > :not(figure) {
+  flex: none;
+}
+
+.lesson-editor figcaption {
+  align-items: center;
+  justify-content: space-between;
+  margin: 0;
+}
+
+.small-choice {
+  display: flex;
+  gap: 0.3rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.small-choice button {
+  min-height: 2rem;
+  padding: 0 0.7rem;
+  font-size: 0.95rem;
+}
+
+.small-choice small {
+  color: inherit;
+}
+
+.empty-page {
+  display: grid;
+  align-content: center;
+  gap: 0.3rem;
+  box-sizing: border-box;
+  height: 100%;
+  padding: 1rem;
+  border: 2px dashed var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--quiet);
+  text-align: center;
+}
+
+.empty-page b {
+  color: var(--text);
+  font-size: 1.3rem;
+}
+
+.stage-notes {
+  text-align: center;
+  display: grid;
+  gap: 0.4rem;
+}
+
+.stage-notes [role="alert"],
+.media-picker [role="alert"],
+.teacher [role="alert"] {
+  border-radius: 8px;
+}
+
+.page-tools {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.4rem;
+}
+
+.strip small {
+  display: block;
+  padding: 0.25rem 0.1rem 0;
+  overflow: hidden;
+  color: inherit;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Drawn to be measured, not to be seen. */
+.word-check {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.word-check > div {
+  width: 960px;
+  height: 540px;
+}
+
+.play-controls {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.8rem;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--control);
+}
+
+.play-controls > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.play-controls button {
+  min-height: 2.8rem;
+}
+
+.play-controls .main kbd {
+  color: inherit;
+}
+
+.play-controls span {
+  color: var(--quiet);
+  font-variant-numeric: tabular-nums;
+}
+
+.play-controls progress {
+  width: 100%;
+  height: 0.4rem;
+  accent-color: var(--focus);
+}
+
+.media-picker {
+  box-sizing: border-box;
+  width: min(60rem, 94vw);
+  height: min(44rem, 92vh);
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--back);
+  color: var(--text);
+}
+
+.media-picker[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+}
+
+.media-picker::backdrop {
+  background: #050b1cb0;
+}
+
+.media-picker > header {
+  justify-content: space-between;
+  padding: 0.8rem 0.8rem 0.6rem 1.25rem;
+}
+
+.media-picker > [role="alert"] {
+  margin: 0 1.25rem;
+}
+
+.media-choices {
+  display: grid;
+  grid-row: 3;
+  align-content: start;
+  gap: 1.3rem;
+  padding: 0.4rem 1.25rem 1.25rem;
+  overflow: auto;
+}
+
+.media-choices section {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.media-choices :is(h3, h4) {
+  margin: 0;
+}
+
+.media-choices h4 {
+  margin-top: 0.4rem;
+  font-weight: 600;
+}
+
+.media-choices .from-computer {
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8rem;
+}
+
+.from-computer button {
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  border-color: var(--selected);
+  background: var(--selected);
+  color: #f8fafe;
+  font-weight: 700;
+}
+
+.media-choices ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(8rem, 1fr));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.media-choices li button {
+  display: block;
+  width: 100%;
+  padding: 0;
+  overflow: hidden;
+}
+
+.media-choices li :is(img, video) {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+@media (width < 1000px), (height < 620px) {
+  .lesson-editor {
+    grid-template-columns: 17.5rem minmax(0, 1fr);
+  }
+
+  .templates-list {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .templates-list button > b {
+    font-size: 1.05rem;
+  }
+
+  .lesson-editor .class-stage {
+    --caption: 2.2rem;
+
+    gap: 0.35rem;
+  }
+
+  .lesson-editor figcaption strong {
+    display: none;
+  }
+
+  .small-choice button,
+  .page-tools button {
+    min-height: 1.9rem;
+    padding: 0 0.5rem;
+    font-size: 0.85rem;
+  }
+
+  .page-layouts button {
+    font-size: 0.8rem;
+  }
+}
