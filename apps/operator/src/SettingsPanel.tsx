@@ -1,13 +1,14 @@
 import type { BibleInfo } from "@bth/core";
-import type { SongSettings } from "@bth/protocol";
+import type { ChurchProfile, SongSettings } from "@bth/protocol";
 import { en, Screen } from "@bth/ui";
 import { AddPicture } from "./LooksPanel";
+import { PlaceFields } from "./PlaceFields";
 
 const lineChoices = [2, 3, 4, 5, 6, 8];
 
 interface SettingsPanelProps {
   settings: SongSettings;
-  profiles: { id: string; name: string }[];
+  profiles: ChurchProfile[];
   bibles: BibleInfo[];
   onChange: (part: Partial<SongSettings>) => void;
   adding: boolean;
@@ -36,6 +37,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
         </select>
         <small id="church-hint">{en.churchHint}</small>
       </p>
+      <PlaceFields {...{ settings, profiles, bibles: props.bibles, onChange }} />
       <p>
         <label htmlFor="church-name">{en.churchName}</label>
         <input

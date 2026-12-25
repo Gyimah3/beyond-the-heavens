@@ -7,6 +7,8 @@ import type { SongFields } from "./editSong";
 
 interface SongEditorProps {
   song: Song;
+  /** The hymnals of this church, to choose from. Others can be typed. */
+  hymnals: string[];
   /** Called on every change, so the Preview follows. */
   onChange: (song: Song) => void;
   onSave: (song: Song) => void;
@@ -14,7 +16,8 @@ interface SongEditorProps {
   onDelete: () => void;
 }
 
-export function SongEditor({ song, onChange, onSave, onCancel, onDelete }: SongEditorProps) {
+export function SongEditor(props: SongEditorProps) {
+  const { song, onChange, onSave, onCancel, onDelete } = props;
   const [saved] = useState(() => songToFields(song));
   const [fields, setFields] = useState(saved);
   const [original] = useState(song);
@@ -69,7 +72,17 @@ export function SongEditor({ song, onChange, onSave, onCancel, onDelete }: SongE
           {textField("author", en.songAuthor)}
           {textField("copyright", en.songCopyright)}
           {textField("ccli", en.songCcli)}
-          {textField("hymnal", en.songHymnal)}
+          <p>
+            <label htmlFor="song-hymnal">{en.songHymnal}</label>
+            <input type="text" list="hymnals" {...bind("hymnal")} />
+            <datalist id="hymnals">
+              {props.hymnals.map((hymnal) => (
+                <option key={hymnal} value={hymnal}>
+                  {hymnal}
+                </option>
+              ))}
+            </datalist>
+          </p>
           {textField("number", en.songNumber)}
           {!isNew && (
             <button type="button" className="quiet" onClick={onDelete}>

@@ -2,6 +2,23 @@
   "id": "seventh-day-adventist",
   "name": "Seventh-day Adventist",
   "hymnals": ["SDA Hymnal", "Christ in Song"],
+  "local": [
+    {
+      "country": "GH",
+      "languages": ["Asante Twi", "Akuapem Twi"],
+      "hymnal": "Twi SDA Hymnal"
+    },
+    {
+      "country": "GH",
+      "languages": ["Ewe"],
+      "hymnal": "Ewe SDA Hymnal"
+    },
+    {
+      "country": "GH",
+      "languages": ["Ga"],
+      "hymnal": "Ga SDA Hymnal"
+    }
+  ],
   "worshipDay": 6,
   "templates": [
     {

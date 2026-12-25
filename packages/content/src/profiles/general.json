@@ -2,6 +2,7 @@
   "id": "general",
   "name": "Any church",
   "hymnals": [],
+  "local": [],
   "worshipDay": 0,
   "templates": [
     {
