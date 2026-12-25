@@ -6,10 +6,12 @@ import {
   beginSlides,
   button,
   canvas,
+  chooseInMenu,
   drag,
   frameOf,
   notes,
   objects,
+  ownClipboard,
   pictureFile,
   placeOn,
   saved,
@@ -143,6 +145,40 @@ test("several objects are marked with a box, grouped, and move together", async 
 test("copy and paste work between slides, and plain words come in without anything else", async ({
   launch,
 }) => {
+  const { operator } = await launch();
+  const clipboard = await ownClipboard(operator);
+  await beginSlides(operator, "Paste");
+  await write(operator, "Click to add a title", "Peace");
+  await operator.keyboard.press("Escape");
+  await clipboard.copy();
+  await operator.keyboard.press("ControlOrMeta+m");
+  await clipboard.paste();
+  await expect(objects(operator).nth(2)).toHaveText("Peace");
+  await operator.keyboard.press("Escape");
+
+  await clipboard.hold({ "text/plain": "From a letter" });
+  await chooseInMenu(operator, "Paste");
+  await expect(objects(operator).nth(3)).toHaveText("From a letter");
+  // This is how a web page or another program would hand over more than words.
+  await clipboard.hold({
+    "text/plain": "Only words",
+    "text/html": '<b>Only words</b><img src="https://example.org/x.png">',
+    "application/x-bth-slides": '{"objects":[{"kind":"box","html":"<img>"}]}',
+  });
+  await clipboard.paste();
+  await expect(objects(operator).nth(4)).toHaveText("Only words");
+  await expect(canvas(operator).locator("img, b:not(.canvas-step)")).toHaveCount(0);
+
+  // A slide with everything on it is copied in the list.
+  await slideItems(operator).nth(1).click();
+  await clipboard.copy();
+  await clipboard.paste();
+  await expect(slideItems(operator)).toHaveCount(3);
+  await expect(objects(operator)).toHaveCount(5);
+});
+
+test("the keys and the menu use the clipboard of the computer", async ({ launch }) => {
+  test.skip(!process.env["CI"], "It would replace what the person at this computer has copied");
   const { electron, operator } = await launch();
   await beginSlides(operator, "Paste");
   await write(operator, "Click to add a title", "Peace");
@@ -152,28 +188,9 @@ test("copy and paste work between slides, and plain words come in without anythi
   await operator.keyboard.press("ControlOrMeta+v");
   await expect(objects(operator).nth(2)).toHaveText("Peace");
   await operator.keyboard.press("Escape");
-
   await electron.evaluate(({ clipboard }) => clipboard.writeText("From a letter"));
-  await button(operator, "Paste").click();
+  await chooseInMenu(operator, "Paste");
   await expect(objects(operator).nth(3)).toHaveText("From a letter");
-  // This is how a web page or another program would hand over more than words.
-  await operator.evaluate(() => {
-    const data = new DataTransfer();
-    data.setData("text/plain", "Only words");
-    data.setData("text/html", '<b>Only words</b><img src="https://example.org/x.png">');
-    data.setData("application/x-bth-slides", '{"objects":[{"kind":"box","html":"<img>"}]}');
-    const event = new ClipboardEvent("paste", { clipboardData: data, bubbles: true });
-    document.activeElement!.dispatchEvent(event);
-  });
-  await expect(objects(operator).nth(4)).toHaveText("Only words");
-  await expect(canvas(operator).locator("img, b:not(.canvas-step)")).toHaveCount(0);
-
-  // A slide with everything on it is copied in the list.
-  await slideItems(operator).nth(1).click();
-  await operator.keyboard.press("ControlOrMeta+c");
-  await operator.keyboard.press("ControlOrMeta+v");
-  await expect(slideItems(operator)).toHaveCount(3);
-  await expect(objects(operator)).toHaveCount(5);
 });
 
 test("slides are moved, copied, hidden and deleted in the list", async ({ launch }) => {

@@ -93,3 +93,38 @@ export const setSize = async (
         .setContentSize(size.width, size.height),
     { width, height },
   );
+
+/** From the menu of the right mouse button, which every window size has. */
+export async function chooseInMenu(page: Page, name: string): Promise<void> {
+  await canvas(page).click({ button: "right" });
+  await page
+    .locator(".context-menu")
+    .getByRole("button", { name: new RegExp(`^${name}`) })
+    .click();
+}
+
+/** Copies and pastes inside the page, so a test never replaces what the person has copied. */
+export async function ownClipboard(page: Page) {
+  await page.evaluate(() => {
+    const held = { data: new DataTransfer() };
+    Object.assign(window, { held });
+    document.execCommand = (command) => {
+      if (command !== "paste") held.data = new DataTransfer();
+      const clipboardData = held.data;
+      const event = new ClipboardEvent(command, { clipboardData, bubbles: true, cancelable: true });
+      return !(document.activeElement ?? document.body).dispatchEvent(event);
+    };
+  });
+  const run = (command: string) =>
+    page.evaluate((name) => void document.execCommand(name), command);
+  return {
+    copy: () => run("copy"),
+    paste: () => run("paste"),
+    hold: (words: Record<string, string>) =>
+      page.evaluate((all) => {
+        const data = new DataTransfer();
+        for (const [type, text] of Object.entries(all)) data.setData(type, text);
+        (window as unknown as { held: { data: DataTransfer } }).held.data = data;
+      }, words),
+  };
+}
