@@ -207,15 +207,16 @@ test("smaller words get smaller, also in a long verse", async ({ launch }) => {
 });
 
 test("the fonts of this computer can be chosen", async ({ launch }) => {
+  test.slow();
   const { operator } = await launch();
   const problems: string[] = [];
   operator.on("console", (message) => problems.push(message.text()));
   await looks(operator).click();
   await operator.getByRole("button", { name: "Customize" }).click();
-  // Windows can take a while to list them for the first time.
+  // A new computer can take a while to list them for the first time.
   await expect
     .poll(() => operator.locator("#look-font optgroup option").count(), {
-      timeout: 20_000,
+      timeout: 60_000,
       message: `Fonts are listed. ${problems.join(" ")}`,
     })
     .toBeGreaterThan(3);
