@@ -89,7 +89,8 @@ export function fromOldSlide(old: OldSlide): PresentationSlide {
     objects.push(
       words("title", heading, frame, {
         size: headingSize,
-        anchor: !hasText ? "look" : layout === "title" ? "bottom" : "middle",
+        // Alone, words were at the top whatever the look said.
+        anchor: !hasText ? "top" : layout === "title" ? "bottom" : "middle",
         align: hasPoints && layout !== "title" ? "start" : "look",
       }),
     );
@@ -101,7 +102,7 @@ export function fromOldSlide(old: OldSlide): PresentationSlide {
     objects.push(
       words(slot, text, layout === "picture" ? caption : hasHeading ? below : whole, {
         size: textSize,
-        anchor: layout === "picture" ? "middle" : hasHeading ? "top" : "look",
+        anchor: layout === "picture" ? "middle" : "top",
         align: hasPoints ? "start" : "look",
       }),
     );

@@ -51,7 +51,7 @@ describe("slides from before there was a canvas", () => {
     expect(heading!.text!.paragraphs[0]!.runs[0]!.size).toBeCloseTo(56.7);
     expect(text!.text!.paragraphs[0]).toMatchObject({ marker: "•", align: "left" });
     const [plain] = shown(old("points", "", "For all")) as DrawnBox[];
-    expect(plain!.text).toMatchObject({ anchor: "middle", paragraphs: [{ align: "center" }] });
+    expect(plain!.text).toMatchObject({ anchor: "top", paragraphs: [{ align: "center" }] });
     const [picture] = shown(old("picture", "", "", "x.webp")) as DrawnPicture[];
     expect(picture!.frame.height).toBe(540);
   });
