@@ -33,8 +33,10 @@ async function makeFile(page: Page, file: string, type: "image/png" | "video/web
       const stopped = new Promise((resolve) => {
         recorder.onstop = resolve;
       });
-      recorder.start();
-      for (let step = 0; step < 20; step += 1) {
+      recorder.start(100);
+      // A slow computer needs longer before the first pictures are in the file.
+      const size = () => parts.reduce((sum, part) => sum + part.size, 0);
+      for (let step = 0; step < 20 || (size() < 1000 && step < 200); step += 1) {
         paint(step % 2 ? "#ffffff" : "#ff0000");
         await new Promise((resolve) => {
           setTimeout(resolve, 50);

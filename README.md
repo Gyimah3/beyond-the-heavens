@@ -10,6 +10,8 @@ The first app is **Beyond Worship**: songs, Scripture, media and slides on a chu
 
 **Status:** early development. The app finds, edits and shows songs, or any text you type, on a projector. It comes with 953 public domain hymns and moving backgrounds, and shows your own pictures and videos behind the words. Scripture and service order come next. Do not rely on it for a service yet.
 
+![The home screen: a large Worship card with a river at sunset, smaller cards for the parts that come later, and songs used lately](docs/images/home.png)
+
 ![The operator screen: song search on the left, a preview, and the live slide in a gold frame](docs/images/operator.png)
 
 ## Try it

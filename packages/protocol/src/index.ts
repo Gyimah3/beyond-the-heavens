@@ -97,6 +97,10 @@ export const songSchema: z.ZodType<Song> = z.object({
 
 /** What this church chose. */
 export interface SongSettings {
+  /** Empty when the church did not say. */
+  churchName: string;
+  /** Whether the first questions were answered or skipped. */
+  welcomed: boolean;
   profile: string;
   /** The theme of every song that has none of its own, and of quick text. */
   theme: string;
@@ -107,6 +111,8 @@ export interface SongSettings {
 }
 
 export const defaultSongSettings: SongSettings = {
+  churchName: "",
+  welcomed: false,
   profile: "general",
   theme: "sapphire",
   lines: 4,
@@ -114,6 +120,8 @@ export const defaultSongSettings: SongSettings = {
 };
 
 export const songSettingsSchema: z.ZodType<SongSettings> = z.object({
+  churchName: z.string().max(200).default(""),
+  welcomed: z.boolean().default(false),
   profile: z.string().max(100),
   theme: z.string().max(100),
   lines: z.int().min(1).max(12),
@@ -188,6 +196,8 @@ export interface OperatorBridge extends LiveBridge {
   getDraft: () => Promise<string>;
   saveDraft: (text: string) => Promise<void>;
   searchSongs: (query: string) => Promise<SongResult[]>;
+  /** The songs that were shown last, the newest first. */
+  getRecentSongs: () => Promise<SongResult[]>;
   getSong: (id: string) => Promise<Song | null>;
   /** A song with an empty id is new. Returns the song as it was saved. */
   saveSong: (song: Song) => Promise<Song>;
@@ -213,6 +223,8 @@ export interface OperatorBridge extends LiveBridge {
   /** Give the bytes of a WebP picture, or the video or GIF file that the user chose. */
   addPicture: (about: AboutPicture, source: Uint8Array | File) => Promise<Picture>;
   removePicture: (id: string) => Promise<void>;
+  /** Whether the app ended by accident while something was live. */
+  wasInterrupted: () => Promise<boolean>;
   getStorageProblem: () => Promise<StorageProblem | null>;
   onStorageProblem: (listener: (problem: StorageProblem | null) => void) => () => void;
 }

@@ -6,6 +6,7 @@ import "./style.css";
 
 const bridge = (window as unknown as { bth: OperatorBridge }).bth;
 
+const [live, wasInterrupted] = await Promise.all([bridge.getState(), bridge.wasInterrupted()]);
 const [savedDraft, savedProjector, storageProblem, savedSettings, profiles, themes, pictures] =
   await Promise.all([
     bridge.getDraft(),
@@ -28,6 +29,7 @@ createRoot(document.querySelector("#root")!).render(
       savedThemes={themes}
       savedPictures={pictures}
       savedStorageProblem={storageProblem}
+      opensInService={wasInterrupted || live.deck !== null}
     />
   </StrictMode>,
 );

@@ -1,6 +1,6 @@
 import type { Song } from "@bth/core";
 import { parseLyrics } from "@bth/core";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test, vi } from "vitest";
 import { books, profiles } from "./library";
 import { openDatabase } from "./database";
 import { createSongs } from "./songs";
@@ -129,6 +129,23 @@ describe("search", () => {
     for (const title of ["Cedar", "Ash", "Birch"]) songs.save(make(title, title, "x"));
     songs.markUsed("Cedar");
     expect(find(" ")).toEqual(["Cedar", "Ash", "Birch"]);
+  });
+
+  test("recent songs are only the ones that were used, the last one first", () => {
+    for (const title of ["Ash", "Birch", "Cedar"]) songs.save(make(title, title, "x"));
+    expect(songs.recent(5)).toEqual([]);
+    vi.useFakeTimers({ now: 1000 });
+    songs.markUsed("Birch");
+    vi.setSystemTime(2000);
+    songs.markUsed("Cedar");
+    vi.setSystemTime(3000);
+    songs.markUsed("Ash");
+    vi.useRealTimers();
+    const recent = (most: number) => songs.recent(most).map(({ id }) => id);
+    expect(recent(5)).toEqual(["Ash", "Cedar", "Birch"]);
+    expect(recent(2)).toEqual(["Ash", "Cedar"]);
+    songs.remove("Ash");
+    expect(recent(1)).toEqual(["Cedar"]);
   });
 
   test("odd input is only text", () => {

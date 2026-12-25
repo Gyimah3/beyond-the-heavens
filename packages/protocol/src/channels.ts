@@ -10,6 +10,7 @@ export const channels = {
   getDraft: "draft:get",
   saveDraft: "draft:save",
   searchSongs: "songs:search",
+  getRecentSongs: "songs:recent",
   getSong: "songs:get",
   saveSong: "songs:save",
   deleteSong: "songs:delete",
@@ -27,6 +28,7 @@ export const channels = {
   getPictures: "looks:getPictures",
   addPicture: "looks:addPicture",
   removePicture: "looks:removePicture",
+  wasInterrupted: "live:was-interrupted",
   getStorageProblem: "storage:get-problem",
   storageProblem: "storage:problem",
 } as const;

@@ -1,17 +1,6 @@
-import { AxeBuilder } from "@axe-core/playwright";
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
-import { openOutput, show, test, words } from "./app";
-
-async function accessibilityProblems(page: Page) {
-  // Buttons fade between looks. Halfway through, their contrast is not what people get.
-  await page.evaluate(() =>
-    Promise.all(document.getAnimations().map(({ finished }) => finished.catch(() => {}))),
-  );
-  // Legacy mode, because Electron cannot open the extra page Axe normally uses.
-  const { violations } = await new AxeBuilder({ page }).setLegacyMode().analyze();
-  return violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(" ")}`);
-}
+import { accessibilityProblems, enterWorship, openOutput, show, test, words } from "./app";
 
 const live = (page: Page) => page.getByTestId("live");
 
@@ -51,6 +40,7 @@ test("remembers the chosen look", async ({ launch }) => {
   const first = await launch();
   await first.operator.getByRole("button", { name: "Daylight look" }).click();
   await first.operator.reload();
+  await enterWorship(first.operator);
   await expect(first.operator.locator("html")).toHaveAttribute("data-look", "daylight");
 });
 

@@ -20,6 +20,7 @@ type Answer<Method extends keyof Methods> = Awaited<ReturnType<Methods[Method]>>
 /** The part of the operator's bridge that is about songs, without the messages. */
 export interface SongDesk {
   search: (query: string) => Answer<"searchSongs">;
+  recent: () => Answer<"getRecentSongs">;
   get: (id: string) => Answer<"getSong">;
   save: (...song: Parameters<OperatorBridge["saveSong"]>) => Answer<"saveSong">;
   remove: (id: string) => void;
@@ -50,6 +51,7 @@ interface IpcOptions {
   send: (command: LiveCommand) => void;
   getDraft: () => string;
   saveDraft: (text: string) => void;
+  wasInterrupted: boolean;
   getStorageProblem: () => StorageProblem | null;
   songs: SongDesk;
   looks: LookDesk;
@@ -95,6 +97,7 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.searchSongs, operatorOnly, (value) =>
     songs.search(z.string().max(1000).parse(value)),
   );
+  handle(channels.getRecentSongs, operatorOnly, songs.recent);
   handle(channels.getSong, operatorOnly, (value) => songs.get(idSchema.parse(value)));
   handle(channels.saveSong, operatorOnly, (value) => songs.save(songSchema.parse(value)));
   handle(channels.deleteSong, operatorOnly, (value) => songs.remove(idSchema.parse(value)));
@@ -118,5 +121,6 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.removePicture, operatorOnly, (value) =>
     looks.removePicture(idSchema.parse(value)),
   );
+  handle(channels.wasInterrupted, operatorOnly, () => options.wasInterrupted);
   handle(channels.getStorageProblem, operatorOnly, options.getStorageProblem);
 }

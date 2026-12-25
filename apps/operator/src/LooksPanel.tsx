@@ -50,12 +50,7 @@ export function LooksPanel(props: LooksPanelProps) {
             {en.sameAsChurch}
           </button>
         )}
-        {themes.map(({ id, name, look }) => (
-          <button key={id} type="button" aria-pressed={chosen === id} onClick={() => onChoose(id)}>
-            <Thumbnail look={look} />
-            <span>{name}</span>
-          </button>
-        ))}
+        <ThemeButtons {...{ themes, chosen, onChoose }} />
         <small>{en.looksHint}</small>
         <button type="button" className="quiet" onClick={props.onImport}>
           {en.importTheme}
@@ -69,6 +64,26 @@ export function LooksPanel(props: LooksPanelProps) {
       </div>
     </div>
   );
+}
+
+interface ThemeButtonsProps {
+  themes: Theme[];
+  chosen: string | null;
+  onChoose: (id: string) => void;
+}
+
+export function ThemeButtons(props: ThemeButtonsProps) {
+  return props.themes.map(({ id, name, look }) => (
+    <button
+      key={id}
+      type="button"
+      aria-pressed={props.chosen === id}
+      onClick={() => props.onChoose(id)}
+    >
+      <Thumbnail look={look} />
+      <span>{name}</span>
+    </button>
+  ));
 }
 
 function Thumbnail({ look }: { look: Look }) {
