@@ -38,6 +38,16 @@ test("a song that starts with the typed words comes before the Bible", () => {
   ).toEqual(["The Lord Is My Shepherd", "Psalm 23:1", "Other"]);
 });
 
+test("a hymn is also found by the title that other churches know", () => {
+  expect(
+    merge(
+      "holy holy holy",
+      [{ ...song("Holy, Holy"), knownAs: "Holy, Holy, Holy" }],
+      [verse("Isaiah 6:3", "phrase")],
+    ),
+  ).toEqual(["Holy, Holy", "Isaiah 6:3"]);
+});
+
 test("the exact words of a verse come before songs with some of the words", () => {
   expect(
     merge(

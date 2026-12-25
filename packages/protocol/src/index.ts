@@ -321,6 +321,8 @@ export interface SongResult {
   title: string;
   author: string;
   numbers: SongNumber[];
+  /** The title in other books, when this one has another. */
+  knownAs?: string;
   /** The line that matches the search best. */
   line: string;
 }

@@ -118,6 +118,21 @@ test("last week's service is copied, and the old one stays", async ({ launch }) 
   await expect(saved.getByRole("listitem")).toHaveCount(2);
 });
 
+test("an empty service that nobody named does not fill the list", async ({ launch }) => {
+  const { operator } = await launch();
+  await start(operator, "Worship service");
+  await button(operator, "All services").click();
+  await start(operator, "Blank");
+  await button(operator, "All services").click();
+  const saved = operator.getByRole("list", { name: "Saved services" });
+  await expect(saved.getByRole("listitem")).toHaveCount(1);
+  await start(operator, "Blank");
+  await operator.getByLabel("Name of this service").fill("Easter");
+  await button(operator, "All services").click();
+  await expect(saved.getByRole("listitem")).toHaveCount(2);
+  await expect(saved).toContainText("Easter");
+});
+
 test("an Adventist church starts with its own order", async ({ launch }) => {
   const { operator } = await launch();
   await button(operator, "Settings").click();

@@ -1003,11 +1003,10 @@ function QuizPage(props: QuizPageProps) {
           <button key={`${game.at}-${phase}`} type="button" className="go" onClick={main.run}>
             {main.label}
           </button>
-          {isOpen && (
-            <button type="button" onClick={skip}>
-              {isLast ? en.showWinner : en.nextQuestion}
-            </button>
-          )}
+          {/* It keeps its room when it is not needed, or the others would move under the hand. */}
+          <button type="button" className="skip" data-shown={isOpen} onClick={skip}>
+            {isLast ? en.showWinner : en.nextQuestion}
+          </button>
         </div>
         {props.covers}
       </footer>

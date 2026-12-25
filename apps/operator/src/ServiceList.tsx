@@ -18,13 +18,17 @@ interface ServiceListProps {
 /** Where a service begins: from the church's usual order, or from an earlier week. */
 export function ServiceList(props: ServiceListProps) {
   const { bridge, templates, version, onStart, onProblem } = props;
-  const [saved, setSaved] = useState<ServiceSummary[]>([]);
+  const [all, setAll] = useState<ServiceSummary[]>([]);
+  // A look at a blank service leaves an empty one behind. It is kept, but nobody needs to see it.
+  const saved = all.filter(
+    ({ name, parts }) => parts > 0 || !["", en.newService].includes(name.trim()),
+  );
   const reportProblem = useRef(onProblem);
   useEffect(() => {
     reportProblem.current = onProblem;
   });
   useEffect(() => {
-    bridge.getServices().then(setSaved, () => reportProblem.current());
+    bridge.getServices().then(setAll, () => reportProblem.current());
     // eslint-disable-next-line react/exhaustive-effect-dependencies -- a new version means another list
   }, [bridge, version]);
 
