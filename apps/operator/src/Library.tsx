@@ -159,17 +159,19 @@ export function Library(props: SearchProps) {
               {en.onlyShort[kind]}
             </button>
           ))}
-          <select
-            aria-label={en.bibleVersion}
-            value={bible}
-            onChange={(event) => props.onBible(event.target.value)}
-          >
-            {props.bibles.map(({ id, name, short: letters }) => (
-              <option key={id} value={id}>
-                {en.version(letters, name)}
-              </option>
-            ))}
-          </select>
+          {(only === "all" || only === "bible") && (
+            <select
+              aria-label={en.bibleVersion}
+              value={bible}
+              onChange={(event) => props.onBible(event.target.value)}
+            >
+              {props.bibles.map(({ id, name, short: letters }) => (
+                <option key={id} value={id}>
+                  {en.version(letters, name)}
+                </option>
+              ))}
+            </select>
+          )}
         </div>
       )}
       {showResults && (
