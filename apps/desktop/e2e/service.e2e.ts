@@ -70,6 +70,18 @@ test("hiding the app does not uncover the desktop on the projector", async ({ la
   }, outputTitle);
   await hideApp(app.electron);
   await expect.poll(() => projectorIsVisible(app.electron)).toBe(true);
+
+  // A busy Mac can ignore the first requests to come back.
+  await app.electron.evaluate(({ app: main }) => {
+    const come = main.show.bind(main);
+    let ignored = 0;
+    main.show = () => {
+      ignored += 1;
+      if (ignored > 2) come();
+    };
+  });
+  await hideApp(app.electron);
+  await expect.poll(() => projectorIsVisible(app.electron)).toBe(true);
 });
 
 test("the projector is remembered after a normal quit", async ({ launch, folder }) => {
