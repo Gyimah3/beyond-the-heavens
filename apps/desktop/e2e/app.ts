@@ -4,7 +4,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { _electron, test as base } from "@playwright/test";
-import type { ElectronApplication, Page } from "@playwright/test";
+import type { ElectronApplication, Locator, Page } from "@playwright/test";
 
 const appFolder = join(import.meta.dirname, "..");
 
@@ -34,7 +34,7 @@ export const test = base.extend<Fixtures>({
       });
       running.push(electron.process());
       const operator = await electron.firstWindow();
-      await operator.getByLabel("Text to show").waitFor();
+      await operator.getByLabel("Search songs").waitFor();
       return { electron, operator };
     });
     await Promise.all(running.map((child) => kill(child)));
@@ -72,8 +72,14 @@ export async function openOutput({ electron, operator }: RunningApp): Promise<Pa
   return output;
 }
 
+export async function quickText(operator: Page): Promise<Locator> {
+  const box = operator.getByLabel("Text to show");
+  if (!(await box.isVisible())) await operator.getByRole("button", { name: "Quick text" }).click();
+  return box;
+}
+
 export async function show(operator: Page, text: string): Promise<void> {
-  await operator.getByLabel("Text to show").fill(text);
+  await (await quickText(operator)).fill(text);
   await operator.getByRole("button", { name: "Go Live" }).click();
 }
 

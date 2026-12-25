@@ -8,8 +8,8 @@ const deck: Deck = {
   kind: "text",
   title: "T",
   slides: [
-    { id: "1", text: "one", background: "#000000" },
-    { id: "2", text: "two", background: "#000000" },
+    { id: "1", text: "one", background: "#000000", color: "#ffffff", font: "clear" },
+    { id: "2", text: "two", background: "#000000", color: "#ffffff", font: "clear" },
   ],
 };
 const live = applyCommand(initialLiveState, { type: "goLive", deck, index: 0 });

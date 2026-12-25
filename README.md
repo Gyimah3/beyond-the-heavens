@@ -6,11 +6,11 @@ Free, open source worship software for churches. <https://beyondtheheavens.org>
 >
 > Exodus 24:10, KJV
 
-The first app is **Beyond Worship**: songs, Scripture, media and slides on a church screen, with no internet needed. Children's ministry, slide preparation and church management are planned after it. It is for every church. You will be able to pick **General**, or a denomination that sets up fitting hymnals and service orders, starting with Seventh-day Adventist.
+The first app is **Beyond Worship**: songs, Scripture, media and slides on a church screen, with no internet needed. Children's ministry, slide preparation and church management are planned after it. It is for every church. In Settings you pick any church, or a denomination whose hymnals come first, starting with Seventh-day Adventist.
 
-**Status:** early development. The app shows typed text on a projector, with black, clear and logo. Songs, Scripture and service order come next. Do not rely on it for a service yet.
+**Status:** early development. The app finds, edits and shows songs, or any text you type, on a projector. It comes with 953 public domain hymns. Scripture and service order come next. Do not rely on it for a service yet.
 
-![The operator screen: words on the left, a preview, and the live slide in a gold frame](docs/images/operator.png)
+![The operator screen: song search on the left, a preview, and the live slide in a gold frame](docs/images/operator.png)
 
 ## Try it
 
@@ -23,6 +23,8 @@ pnpm dev
 ```
 
 Then set **Projector** to a second screen, or to **Window on this screen**.
+
+To show a hymn with only the keyboard: press `/`, type a few words or a number, press Enter to see it, and Enter again to go live. The arrow keys move the slides.
 
 | Command                                            | Does                                         |
 | -------------------------------------------------- | -------------------------------------------- |
@@ -38,7 +40,7 @@ Installers are not signed yet, so Windows and macOS warn before opening them. On
 - [Design](docs/superpowers/specs/2026-12-25-church-projection-design.md) and [first milestone plan](docs/superpowers/plans/2026-12-25-m1-skeleton.md)
 - [Engineering principles](ENGINEERING.md) and [decisions](docs/decisions.md)
 - [How to contribute](CONTRIBUTING.md)
-- [Hymn, Bible and media policy](docs/content-policy.md)
+- [Hymn, Bible and media policy](docs/content-policy.md), and [where the hymns are from](docs/hymn-sources.md)
 
 ## License
 

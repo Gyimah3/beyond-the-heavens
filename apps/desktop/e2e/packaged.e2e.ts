@@ -26,7 +26,7 @@ test("the packaged app starts, saves and projects", async ({ folder }) => {
   try {
     const operator = await electron.firstWindow();
     const app = { electron, operator };
-    await operator.getByLabel("Text to show").waitFor();
+    await operator.getByLabel("Search songs").waitFor();
     expect(await electron.evaluate(({ app: main }) => main.isPackaged)).toBe(true);
     const output = await openOutput(app);
     await show(operator, "Amazing grace");

@@ -20,6 +20,36 @@ const appMigrations: Migration[] = [
       updated_at TEXT NOT NULL
     ) STRICT`,
   },
+  {
+    version: 2,
+    sql: `CREATE TABLE songs (
+      number INTEGER PRIMARY KEY,
+      id TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      author TEXT NOT NULL,
+      copyright TEXT NOT NULL,
+      ccli TEXT NOT NULL,
+      language TEXT NOT NULL,
+      sections TEXT NOT NULL,
+      play_order TEXT NOT NULL,
+      hymnal_numbers TEXT NOT NULL,
+      sort_title TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      last_used_at TEXT,
+      deleted_at TEXT
+    ) STRICT;
+    CREATE INDEX songs_by_title ON songs (sort_title) WHERE deleted_at IS NULL;
+    CREATE TABLE song_numbers (
+      song INTEGER NOT NULL REFERENCES songs (number),
+      hymnal TEXT NOT NULL,
+      number TEXT NOT NULL
+    ) STRICT;
+    CREATE INDEX song_numbers_by_number ON song_numbers (number);
+    CREATE INDEX song_numbers_by_song ON song_numbers (song);
+    CREATE VIRTUAL TABLE song_search USING fts5 (title, author, words, prefix = '1 2 3');
+    CREATE VIRTUAL TABLE song_words USING fts5vocab (song_search, 'row');
+    CREATE TABLE books_added (id TEXT PRIMARY KEY) STRICT`,
+  },
 ];
 
 export const latestVersion = Math.max(...appMigrations.map((migration) => migration.version));

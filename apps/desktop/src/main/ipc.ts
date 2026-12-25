@@ -1,10 +1,33 @@
 import { ipcMain } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import type { LiveCommand, LiveState } from "@bth/core";
-import { channels, liveCommandSchema, projectorChoiceSchema } from "@bth/protocol";
-import type { StorageProblem } from "@bth/protocol";
+import {
+  channels,
+  liveCommandSchema,
+  projectorChoiceSchema,
+  songSchema,
+  songSettingsSchema,
+} from "@bth/protocol";
+import type { OperatorBridge, StorageProblem } from "@bth/protocol";
 import { z } from "zod";
 import type { Output } from "./output";
+
+type Methods = Omit<OperatorBridge, "version">;
+type Answer<Method extends keyof Methods> = Awaited<ReturnType<Methods[Method]>>;
+
+/** The part of the operator's bridge that is about songs, without the messages. */
+export interface SongDesk {
+  search: (query: string) => Answer<"searchSongs">;
+  get: (id: string) => Answer<"getSong">;
+  save: (...song: Parameters<OperatorBridge["saveSong"]>) => Answer<"saveSong">;
+  remove: (id: string) => void;
+  restore: (id: string) => void;
+  importFiles: () => Promise<Answer<"importSongs">>;
+  exportFiles: () => Promise<Answer<"exportSongs">>;
+  profiles: () => Answer<"getProfiles">;
+  settings: () => Answer<"getSongSettings">;
+  saveSettings: (...settings: Parameters<OperatorBridge["saveSongSettings"]>) => void;
+}
 
 interface IpcOptions {
   operator: () => BrowserWindow | null;
@@ -14,13 +37,16 @@ interface IpcOptions {
   getDraft: () => string;
   saveDraft: (text: string) => void;
   getStorageProblem: () => StorageProblem | null;
+  songs: SongDesk;
 }
+
+const idSchema = z.string().max(100);
 
 const draftSchema = z.string().max(1_000_000);
 
 /** The only way into the main process from a page. Every handler checks who asks, and for what. */
 export function handleMessages(options: IpcOptions): void {
-  const { output } = options;
+  const { output, songs } = options;
   const isFrom = (event: IpcMainInvokeEvent, window: BrowserWindow | null) =>
     window !== null &&
     event.sender === window.webContents &&
@@ -51,5 +77,19 @@ export function handleMessages(options: IpcOptions): void {
   );
   handle(channels.getDraft, operatorOnly, options.getDraft);
   handle(channels.saveDraft, operatorOnly, (value) => options.saveDraft(draftSchema.parse(value)));
+  handle(channels.searchSongs, operatorOnly, (value) =>
+    songs.search(z.string().max(1000).parse(value)),
+  );
+  handle(channels.getSong, operatorOnly, (value) => songs.get(idSchema.parse(value)));
+  handle(channels.saveSong, operatorOnly, (value) => songs.save(songSchema.parse(value)));
+  handle(channels.deleteSong, operatorOnly, (value) => songs.remove(idSchema.parse(value)));
+  handle(channels.restoreSong, operatorOnly, (value) => songs.restore(idSchema.parse(value)));
+  handle(channels.importSongs, operatorOnly, songs.importFiles);
+  handle(channels.exportSongs, operatorOnly, songs.exportFiles);
+  handle(channels.getProfiles, operatorOnly, songs.profiles);
+  handle(channels.getSongSettings, operatorOnly, songs.settings);
+  handle(channels.saveSongSettings, operatorOnly, (value) =>
+    songs.saveSettings(songSettingsSchema.parse(value)),
+  );
   handle(channels.getStorageProblem, operatorOnly, options.getStorageProblem);
 }

@@ -1,16 +1,18 @@
 import { join } from "node:path";
-import { backUpDaily, createSettings, openDatabase } from "@bth/content";
-import type { Settings } from "@bth/content";
+import type { DatabaseSync } from "node:sqlite";
+import { backUpDaily, books, createSettings, createSongs, openDatabase } from "@bth/content";
+import type { Settings, Songs } from "@bth/content";
 import type { StorageProblem } from "@bth/protocol";
 
 export interface Storage {
   settings: Settings;
+  songs: Songs;
   problem: () => StorageProblem | null;
   /** Call once, when the app ends. */
   close: () => void;
 }
 
-/** Always returns working settings. When the file cannot be used, they last until the app closes. */
+/** Always returns working storage. When the file cannot be used, it lasts until the app closes. */
 export function openStorage(
   folder: string,
   today: string,
@@ -26,6 +28,7 @@ export function openStorage(
     }
     return {
       ...safeSettings(createSettings(result.db), onProblem),
+      songs: openSongs(result.db),
       close: () => result.db.close(),
     };
   } catch (error) {
@@ -67,16 +70,25 @@ function safeSettings(
   };
 }
 
+function openSongs(db: DatabaseSync): Songs {
+  const songs = createSongs(db);
+  try {
+    songs.addBooks(books);
+  } catch (error) {
+    // The disk may be full. The next start tries again.
+    console.error("Could not add the hymns that come with the app", error);
+  }
+  return songs;
+}
+
+/** Hymns still work from memory, so a church can sing even when its own file cannot be opened. */
 function temporaryStorage(problem: StorageProblem): Storage {
-  const values = new Map<string, unknown>();
+  const result = openDatabase(":memory:");
+  if (!result.ok) throw new Error("No memory for a database");
   return {
-    settings: {
-      get: (key) => values.get(key),
-      set: (key, value) => {
-        values.set(key, value);
-      },
-    },
+    settings: createSettings(result.db),
+    songs: openSongs(result.db),
     problem: () => problem,
-    close: () => undefined,
+    close: () => result.db.close(),
   };
 }

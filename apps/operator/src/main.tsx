@@ -6,10 +6,12 @@ import "./style.css";
 
 const bridge = (window as unknown as { bth: OperatorBridge }).bth;
 
-const [savedDraft, savedProjector, storageProblem] = await Promise.all([
+const [savedDraft, savedProjector, storageProblem, savedSettings, profiles] = await Promise.all([
   bridge.getDraft(),
   bridge.getProjector(),
   bridge.getStorageProblem(),
+  bridge.getSongSettings(),
+  bridge.getProfiles(),
 ]);
 
 createRoot(document.querySelector("#root")!).render(
@@ -18,6 +20,8 @@ createRoot(document.querySelector("#root")!).render(
       bridge={bridge}
       savedDraft={savedDraft}
       savedProjector={savedProjector}
+      savedSettings={savedSettings}
+      profiles={profiles}
       savedStorageProblem={storageProblem}
     />
   </StrictMode>,

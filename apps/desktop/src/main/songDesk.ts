@@ -1,0 +1,67 @@
+import { randomUUID } from "node:crypto";
+import { dialog } from "electron";
+import type { BrowserWindow, OpenDialogOptions } from "electron";
+import { profiles } from "@bth/content";
+import { defaultSongSettings, songSettingsSchema } from "@bth/protocol";
+import { en } from "@bth/ui/en";
+import type { SongDesk } from "./ipc";
+import { readSongFiles, writeSongFiles } from "./songFiles";
+import type { Storage } from "./storage";
+
+/** Everything the operator can do with songs. */
+export function createSongDesk(
+  { settings, songs }: Storage,
+  operator: () => BrowserWindow | null,
+  today: string,
+): SongDesk {
+  const readSettings = () => {
+    const saved = songSettingsSchema.safeParse(settings.get("songs"));
+    return saved.success ? saved.data : defaultSongSettings;
+  };
+  const ask = async (options: OpenDialogOptions): Promise<string[]> => {
+    const window = operator();
+    if (!window) return [];
+    return (await dialog.showOpenDialog(window, options)).filePaths;
+  };
+
+  return {
+    search: (query) => {
+      const church = profiles.find(({ id }) => id === readSettings().profile);
+      return songs.search(query, church?.hymnals ?? []);
+    },
+    get: songs.get,
+    save: (song) => {
+      const saved = song.id === "" ? { ...song, id: randomUUID() } : song;
+      songs.save(saved);
+      return saved;
+    },
+    remove: songs.remove,
+    restore: songs.restore,
+    importFiles: async () => {
+      const files = await ask({
+        title: en.importSongs,
+        buttonLabel: en.importButton,
+        filters: [{ name: "OpenLyrics", extensions: ["xml"] }],
+        properties: ["openFile", "multiSelections"],
+      });
+      if (files.length === 0) return null;
+      const { songs: found, failed } = readSongFiles(files);
+      const added = songs.add(found);
+      return { added, skipped: found.length - added, failed };
+    },
+    exportFiles: async () => {
+      const [folder] = await ask({
+        title: en.exportSongs,
+        buttonLabel: en.exportButton,
+        properties: ["openDirectory", "createDirectory"],
+      });
+      if (!folder) return null;
+      const all = songs.all();
+      writeSongFiles(all, folder, today);
+      return all.length;
+    },
+    profiles: () => profiles.map(({ id, name }) => ({ id, name })),
+    settings: readSettings,
+    saveSettings: (value) => settings.set("songs", value),
+  };
+}

@@ -7,6 +7,7 @@ import { en } from "@bth/ui/en";
 import { handleMessages } from "./ipc";
 import { Output } from "./output";
 import { operatorDisplay } from "./projector";
+import { createSongDesk } from "./songDesk";
 import { openStorage } from "./storage";
 import { x11Arguments } from "./x11";
 import { createOperatorWindow, lockDownPages } from "./windows";
@@ -78,6 +79,15 @@ function start(): void {
     },
   });
 
+  const markUsed = (id: string) => {
+    try {
+      storage.songs.markUsed(id);
+    } catch (error) {
+      // Only the order of the list depends on it. The service goes on.
+      console.error("Could not note that a song was used", error);
+    }
+  };
+
   handleMessages({
     operator: () => operator,
     output,
@@ -86,6 +96,9 @@ function start(): void {
       const next = applyCommand(live, command);
       if (next === live) return;
       live = next;
+      if (command.type === "goLive" && command.deck.kind === "song") {
+        markUsed(command.deck.itemId);
+      }
       for (const window of [output.window, operator]) {
         window?.webContents.send(channels.state, live);
       }
@@ -96,6 +109,7 @@ function start(): void {
     },
     saveDraft: (text) => settings.set("draft", text),
     getStorageProblem: storage.problem,
+    songs: createSongDesk(storage, () => operator, today),
   });
 
   const askToQuit = async () => {

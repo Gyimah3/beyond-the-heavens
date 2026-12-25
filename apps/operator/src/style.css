@@ -98,6 +98,7 @@ main {
 
 select,
 button,
+input,
 textarea {
   border: 1px solid var(--line);
   border-radius: 8px;
@@ -138,16 +139,241 @@ button:disabled {
   color: var(--quiet);
 }
 
-.editor {
+.library {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr) auto;
-  gap: 0.6rem;
+  gap: 0.7rem;
+  min-height: 0;
   padding: 1rem 1.25rem;
   background: var(--panel);
 }
 
-.editor label {
+label,
+legend {
   font-weight: 700;
+}
+
+.library input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 2.6rem;
+  padding: 0 0.8rem;
+}
+
+.library input[type="search"] {
+  min-height: 3rem;
+  font-size: 1.1rem;
+}
+
+::placeholder {
+  color: var(--quiet);
+  opacity: 1;
+}
+
+.quick-text {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.6rem;
+}
+
+.results {
+  min-height: 0;
+  margin: 0 -0.5rem;
+  overflow: auto;
+}
+
+.results output {
+  display: block;
+  margin: 0.6rem;
+  color: var(--quiet);
+}
+
+.results ul {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.results li {
+  display: grid;
+  padding: 0.45rem 0.6rem;
+  border-radius: 8px;
+  line-height: 1.35;
+  cursor: pointer;
+}
+
+.results li:hover,
+.results li[data-marked="true"] {
+  background: var(--control-hover);
+}
+
+.results li[aria-selected="true"] {
+  background: var(--selected);
+  color: #f8fafe;
+}
+
+.results :is(b, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.results :is(span, small) {
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+.results li[aria-selected="true"] :is(span, small) {
+  color: inherit;
+}
+
+/* The mark follows the arrow keys, so it only shows while typing. */
+.library:not(:has(input[type="search"]:focus))
+  .results
+  li[data-marked="true"]:not(:hover, [aria-selected="true"]) {
+  background: none;
+}
+
+.library:has(input[type="search"]:focus) .results li[data-marked="true"] {
+  outline: 2px solid var(--focus);
+  outline-offset: -2px;
+}
+
+nav {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  gap: 0.4rem;
+}
+
+nav button {
+  padding: 0 0.3rem;
+  white-space: nowrap;
+}
+
+nav .new {
+  grid-column: 1 / -1;
+}
+
+.settings,
+.fields {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem;
+  overflow: auto;
+}
+
+.library :is(p, fieldset) {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.settings legend {
+  margin-bottom: 0.35rem;
+}
+
+.settings fieldset button {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+.settings i {
+  width: 1.9rem;
+  height: 1.1rem;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+}
+
+.song-editor {
+  display: grid;
+  grid-row: 1 / -1;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: 0.7rem;
+  min-height: 0;
+}
+
+h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.fields {
+  grid-template-rows: auto minmax(12rem, 1fr) auto;
+  align-content: stretch;
+}
+
+.fields .words {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+details[open] {
+  display: grid;
+}
+
+.library details[open] > :not(summary) {
+  margin-top: 0.8rem;
+}
+
+summary {
+  padding: 0.3rem 0;
+  cursor: pointer;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+}
+
+.main:enabled,
+.main:hover:enabled {
+  border-color: var(--selected);
+  background: var(--selected);
+  color: #f8fafe;
+  font-weight: 700;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem 1.25rem;
+  background: var(--control);
+}
+
+.notice button:first-of-type {
+  margin-left: auto;
+}
+
+.deck-title {
+  display: flex;
+  grid-column: 1 / -1;
+  align-items: center;
+  gap: 0.8rem;
+  margin-bottom: -0.6rem;
+}
+
+.deck-title :is(h2, span) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.deck-title span {
+  color: var(--quiet);
+}
+
+.deck-title button {
+  flex: none;
+  margin-left: auto;
 }
 
 textarea {
@@ -167,7 +393,7 @@ small {
 
 .stage {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr);
+  grid-template-rows: auto auto minmax(0, 1fr);
   grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
   gap: 1rem 1.5rem;
   min-height: 0;
@@ -229,6 +455,7 @@ figcaption :is(span, output) {
 
 ol {
   display: grid;
+  grid-row: 3;
   grid-template-columns: repeat(auto-fill, minmax(11rem, 1fr));
   grid-column: 1 / -1;
   align-content: start;
@@ -259,6 +486,26 @@ ol button {
   height: 1px;
   overflow: hidden;
   clip-path: inset(50%);
+}
+
+ol button em {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.85rem;
+  font-style: normal;
+  font-weight: 700;
+}
+
+ol button:has(em) {
+  height: 5.6rem;
+}
+
+ol button:has(em) span {
+  -webkit-line-clamp: 3;
+}
+
+button[aria-pressed="true"] em {
+  color: #f8fafe;
 }
 
 ol button b {
@@ -337,6 +584,10 @@ kbd {
 }
 
 @media (width < 1000px), (height < 620px) {
+  nav button {
+    font-size: 0.9rem;
+  }
+
   main {
     grid-template-columns: 15rem minmax(0, 1fr);
   }

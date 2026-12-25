@@ -1,8 +1,12 @@
-export interface Slide {
+import type { Theme } from "./theme";
+
+export interface Slide extends Theme {
   id: string;
   text: string;
-  /** CSS hex colour, such as #000000. */
-  background: string;
+  /** The part of a song it belongs to, such as v1. */
+  section?: string;
+  /** A small line at the bottom, for the rights of a song. */
+  footer?: string;
 }
 
 export interface Deck {
