@@ -6,7 +6,7 @@ Free, open source worship software for churches. <https://beyondtheheavens.org>
 >
 > Exodus 24:10, KJV
 
-The first app is **Beyond Worship**: songs, Scripture, media and slides on a church screen, with no internet needed. Children's ministry, slide preparation and church management are planned after it. It is for every church. In Settings you pick any church, or a denomination whose hymnals come first, starting with Seventh-day Adventist.
+The first app is **Beyond Worship**: songs, Scripture, media and slides on a church screen, with no internet needed. Children's ministry, Bible study and prayer, and church management are [planned after it](docs/suite.md). It is for every church. In Settings you pick any church, or a denomination whose hymnals come first, starting with Seventh-day Adventist.
 
 **Status:** early development. The app finds, edits and shows songs, or any text you type, on a projector. It comes with 953 public domain hymns and moving backgrounds, and shows your own pictures and videos behind the words. Scripture and service order come next. Do not rely on it for a service yet.
 
@@ -41,6 +41,7 @@ Installers are not signed yet, so Windows and macOS warn before opening them. On
 
 ## Read more
 
+- [What the suite will contain](docs/suite.md)
 - [Design](docs/superpowers/specs/2026-12-25-church-projection-design.md) and [first milestone plan](docs/superpowers/plans/2026-12-25-m1-skeleton.md)
 - [Engineering principles](ENGINEERING.md) and [decisions](docs/decisions.md)
 - [How to contribute](CONTRIBUTING.md)

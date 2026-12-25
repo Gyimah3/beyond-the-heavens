@@ -89,6 +89,8 @@ packages/ui          Shared components
 
 ### How later work fits
 
+What the later parts contain, and their order, is in [the suite plan](../../suite.md).
+
 | Later | Uses | Needs then |
 |---|---|---|
 | Quizzes and games | New item kinds, phone connection for answers | Scores and teams tables, child-safe rules |

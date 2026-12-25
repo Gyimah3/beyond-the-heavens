@@ -10,8 +10,8 @@ import { RecentSongs } from "./RecentSongs";
 export type Task = "worship" | "text" | "song" | "looks";
 
 /** Each becomes a button once it works. Until then it must not look like one. */
-const laterParts = ["children", "slides", "management"] as const;
-const pictures = { children: "sunrise", slides: "heavens", management: "mountains" };
+const laterParts = ["children", "study", "management"] as const;
+const pictures = { children: "sunrise", study: "candlelight", management: "mountains" };
 
 interface HomeProps {
   bridge: OperatorBridge;
