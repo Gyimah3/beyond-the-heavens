@@ -2,17 +2,24 @@
   "id": "seventh-day-adventist",
   "name": "Seventh-day Adventist",
   "hymnals": ["SDA Hymnal", "Christ in Song"],
+  "worshipDay": 6,
   "templates": [
     {
       "id": "sabbath-school",
       "name": "Sabbath School",
       "parts": [
         "Welcome",
-        "Opening song",
+        {
+          "label": "Opening song",
+          "needs": "song"
+        },
         "Prayer",
         "Mission story",
         "Lesson study",
-        "Closing song",
+        {
+          "label": "Closing song",
+          "needs": "song"
+        },
         "Closing prayer"
       ]
     },
@@ -21,14 +28,23 @@
       "name": "Divine Service",
       "parts": [
         "Call to worship",
-        "Opening hymn",
+        {
+          "label": "Opening hymn",
+          "needs": "song"
+        },
         "Prayer",
         "Offering",
         "Children's story",
-        "Scripture reading",
+        {
+          "label": "Scripture reading",
+          "needs": "verse"
+        },
         "Special music",
         "Sermon",
-        "Closing hymn",
+        {
+          "label": "Closing hymn",
+          "needs": "song"
+        },
         "Blessing"
       ]
     }

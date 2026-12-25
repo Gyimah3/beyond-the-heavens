@@ -7,12 +7,17 @@ export type ServiceContent =
   | { kind: "slides"; slides: string; title: string }
   | { kind: "text"; text: string; title: string };
 
+/** What a part waits for. A part without this, such as a prayer, may stay empty. */
+export const partNeeds = ["song", "verse"] as const;
+export type PartNeeds = (typeof partNeeds)[number];
+
 export interface ServiceItem {
   id: string;
   /** What happens, such as Opening hymn. Empty when the content says enough. */
   label: string;
   /** Null for a part that needs nothing on the screen, or has nothing yet. */
   content: ServiceContent | null;
+  needs?: PartNeeds | undefined;
 }
 
 export interface Service {
@@ -25,13 +30,17 @@ export interface ServiceSummary {
   id: string;
   name: string;
   parts: number;
+  /** Parts that show something. */
+  filled: number;
+  /** The first song, or else the first thing it shows. */
+  first: string;
   changedAt: string;
 }
 
 export interface ServiceTemplate {
   id: string;
   name: string;
-  parts: string[];
+  parts: (string | { label: string; needs: PartNeeds })[];
 }
 
 export function newService(
@@ -41,8 +50,40 @@ export function newService(
   return {
     id: "",
     name,
-    items: parts.map((label) => ({ id: nextId(), label, content: null })),
+    items: parts.map((part) => ({
+      id: nextId(),
+      ...(typeof part === "string" ? { label: part } : part),
+      content: null,
+    })),
   };
+}
+
+const LONGEST_NAME = 200;
+
+/** The name with the date of the next worship day, in place of the date it may have. */
+export function nameForDay(name: string, weekday: number, today: Date): string {
+  const day = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  day.setDate(day.getDate() + ((weekday - day.getDay() + 7) % 7));
+  const write = (date: Date) => date.toLocaleDateString("en", { month: "short", day: "numeric" });
+  const months = Array.from({ length: 12 }, (_, month) => write(new Date(2026, month, 1)));
+  const isDate = (text: string) => months.some((first) => first === text.replace(/ \d+$/, " 1"));
+  const [end = "", ...start] = name.split(", ").toReversed();
+  const bare = start.length > 0 && isDate(end) ? start.toReversed().join(", ") : name;
+  const date = `, ${write(day)}`;
+  return `${bare.slice(0, LONGEST_NAME - date.length)}${date}`;
+}
+
+/** The same parts for another day. They are other parts, so what was live stays with the old ones. */
+export function serviceAgain(service: Service, name: string, nextId: () => string): Service {
+  return { id: "", name, items: service.items.map((item) => ({ ...item, id: nextId() })) };
+}
+
+/** The order alone. Parts without a name go, because nothing is left of them. */
+export function withoutContent(service: Service): Service {
+  const items = service.items
+    .filter(({ label }) => label.trim() !== "")
+    .map((item) => ({ ...item, content: null }));
+  return { ...service, items };
 }
 
 /** Fills the chosen part when it is empty. Otherwise it comes right after it, or last. */

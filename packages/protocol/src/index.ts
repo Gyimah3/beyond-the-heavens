@@ -1,4 +1,4 @@
-import { ages, layouts, pageLayouts } from "@bth/core";
+import { ages, layouts, pageLayouts, partNeeds } from "@bth/core";
 import type {
   Age,
   BibleChapter,
@@ -270,6 +270,7 @@ export const serviceSchema: z.ZodType<Service> = z.object({
         id: z.string().min(1).max(90),
         label: z.string().max(200),
         content: contentSchema.nullable(),
+        needs: z.enum(partNeeds).optional(),
       }),
     )
     .max(500),
@@ -340,6 +341,8 @@ export interface ChurchProfile {
   name: string;
   /** The hymnals it sings from, the usual one first. */
   hymnals: string[];
+  /** The day of the main service, from 0 for Sunday. */
+  worshipDay: number;
   templates: ServiceTemplate[];
   children: ChildrenWords;
   /** Slides to begin with, those that this church needs most first. */

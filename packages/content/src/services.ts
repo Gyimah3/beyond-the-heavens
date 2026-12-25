@@ -1,5 +1,5 @@
 import type { DatabaseSync } from "node:sqlite";
-import type { Service, ServiceSummary } from "@bth/core";
+import type { Service, ServiceItem, ServiceSummary } from "@bth/core";
 
 export interface Services {
   /** The one that was changed last comes first. */
@@ -13,7 +13,7 @@ export interface Services {
 
 export function createServices(db: DatabaseSync): Services {
   const all = db.prepare(
-    `SELECT id, name, json_array_length(items) AS parts, updated_at FROM services
+    `SELECT id, name, items, updated_at FROM services
      WHERE deleted_at IS NULL ORDER BY updated_at DESC, number DESC`,
   );
   const one = db.prepare(
@@ -28,12 +28,18 @@ export function createServices(db: DatabaseSync): Services {
 
   return {
     list: () =>
-      all.all().map((row) => ({
-        id: `${row["id"]}`,
-        name: `${row["name"]}`,
-        parts: Number(row["parts"]),
-        changedAt: `${row["updated_at"]}`,
-      })),
+      all.all().map((row) => {
+        const items: ServiceItem[] = JSON.parse(`${row["items"]}`);
+        const shown = items.flatMap(({ content }) => content ?? []);
+        return {
+          id: `${row["id"]}`,
+          name: `${row["name"]}`,
+          parts: items.length,
+          filled: shown.length,
+          first: (shown.find(({ kind }) => kind === "song") ?? shown[0])?.title ?? "",
+          changedAt: `${row["updated_at"]}`,
+        };
+      }),
     get: (id) => {
       const row = one.get(id);
       if (!row) return null;

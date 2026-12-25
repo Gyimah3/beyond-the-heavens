@@ -10,7 +10,7 @@ interface ServiceListProps {
   version: number;
   onStart: (template: Pick<ServiceTemplate, "name" | "parts">) => void;
   onOpen: (id: string) => void;
-  onCopy: (id: string) => void;
+  onAgain: (id: string, withContent: boolean) => void;
   onDelete: (service: ServiceSummary) => void;
   onProblem: () => void;
 }
@@ -55,14 +55,24 @@ export function ServiceList(props: ServiceListProps) {
                 <li key={service.id}>
                   <button type="button" className="open" onClick={() => props.onOpen(service.id)}>
                     <b>{name}</b>
-                    <small>{en.aboutService(service.parts, new Date(service.changedAt))}</small>
+                    <small>
+                      {en.aboutService(service.filled, service.parts, new Date(service.changedAt))}
+                    </small>
+                    {service.first && <small>{service.first}</small>}
                   </button>
                   <button
                     type="button"
-                    aria-label={en.copyService(name)}
-                    onClick={() => props.onCopy(service.id)}
+                    aria-label={en.serviceAgain(name)}
+                    onClick={() => props.onAgain(service.id, true)}
                   >
-                    {en.copy}
+                    {en.again}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={en.onlyOrderOf(name)}
+                    onClick={() => props.onAgain(service.id, false)}
+                  >
+                    {en.onlyOrder}
                   </button>
                   <button
                     type="button"

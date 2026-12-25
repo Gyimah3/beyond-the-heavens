@@ -2,19 +2,32 @@
   "id": "general",
   "name": "Any church",
   "hymnals": [],
+  "worshipDay": 0,
   "templates": [
     {
       "id": "worship",
       "name": "Worship service",
       "parts": [
         "Welcome",
-        "Opening song",
+        {
+          "label": "Opening song",
+          "needs": "song"
+        },
         "Prayer",
-        "Scripture reading",
-        "Songs of praise",
+        {
+          "label": "Scripture reading",
+          "needs": "verse"
+        },
+        {
+          "label": "Songs of praise",
+          "needs": "song"
+        },
         "Offering",
         "Sermon",
-        "Closing song",
+        {
+          "label": "Closing song",
+          "needs": "song"
+        },
         "Blessing"
       ]
     }

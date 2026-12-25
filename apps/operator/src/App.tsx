@@ -11,6 +11,9 @@ import {
   findTheme,
   isUnused,
   itemAfter,
+  nameForDay,
+  serviceAgain,
+  withoutContent,
   plainLook,
   presentationItemId,
   presentationSlides,
@@ -119,10 +122,16 @@ type Opened =
 
 /** A second quick press of Enter must not show something to the church by surprise. */
 const SETTLE_TIME = 700;
+/** After this, a double click must not show something to the church by surprise. */
+const LONGEST_WAIT = 2000;
 
 interface Notice {
   text: string;
   undo?: () => void;
+  /** Something else that can be done now. */
+  action?: { label: string; run: () => void };
+  /** A change of the open service. Its Undo leads back to the change before it. */
+  isServiceChange?: boolean;
 }
 
 export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps) {
@@ -166,6 +175,12 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const [songsVersion, setSongsVersion] = useState(0);
   const [settings, setSettings] = useState(saved.savedSettings);
   const latestSettings = useRef(settings);
+  /** The part that went live, because two parts can show the same hymn. */
+  const [sentFrom, setSentFrom] = useState<{ part: string; itemId: string } | null>(null);
+  /** A part that was double clicked goes live when it is open, unless that takes too long. */
+  const wantsLive = useRef<{ part: string; until: number } | null>(null);
+  /** Where someone was before editing a song. */
+  const editedIn = useRef<View>("songs");
   const [notice, setNotice] = useState<Notice | null>(null);
   const [query, setQuery] = useState("");
   const [themes, setThemes] = useState(saved.savedThemes);
@@ -256,6 +271,10 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const lastLive = useRef<string>(undefined);
   const goLive = (from = index) => {
     if (slides.length === 0) return;
+    wantsLive.current = null;
+    const isPart = currentItem !== undefined && isItemOpen(currentItem);
+    setSentFrom(isPart ? { part: currentItem.id, itemId: deck.itemId } : null);
+    setNotice((before) => (before?.action ? null : before));
     // On a slow computer the next slide can be live before this window has seen this one.
     lastLive.current = slides[from]?.id;
     send({ type: "goLive", index: from, deck });
@@ -419,6 +438,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   };
   const edit = (start: Song) => {
     editedFrom.current = start;
+    editedIn.current = view;
     setEdited(start);
     setSelected(0);
     setView("edit");
@@ -473,13 +493,41 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     if (next) setOpened({ kind: "song", song: next });
     else if (song) setOpened(null);
     setEdited(null);
-    setView("songs");
+    setView(next && editedIn.current === "service" ? "service" : "songs");
     setIsText(false);
     setProblem(null);
     setSongsVersion((version) => version + 1);
   };
+  /** The church keeps the old words until the operator says so. */
+  const offerLiveUpdate = (kept: Song) => {
+    if (live?.deck?.itemId !== kept.id) return;
+    const { look } = findTheme(themes, kept.theme, settings.theme);
+    const made = songSlides(kept, { look, lines: settings.lines });
+    const textOf = (all: Slide[]) => JSON.stringify(all.map(({ text }) => text));
+    if (textOf(made) === textOf(live.deck.slides)) return;
+    const newDeck: Deck = { itemId: kept.id, kind: "song", title: kept.title, slides: made };
+    const run = () => {
+      send({ type: "update", deck: newDeck });
+      setNotice(null);
+    };
+    setNotice({ text: en.liveHasOldWords, action: { label: en.updateLiveWords, run } });
+  };
   const saveSong = (changed: Song) => {
-    bridge.saveSong(changed).then(leaveEditor, fail(en.couldNotSaveSong));
+    bridge.saveSong(changed).then((kept) => {
+      leaveEditor(kept);
+      const { id, title } = kept;
+      const isIn = (content: ServiceContent | null) =>
+        content?.kind === "song" && content.song === id && content.title !== title;
+      if (service?.items.some(({ content }) => isIn(content))) {
+        order.change((before) => ({
+          ...before,
+          items: before.items.map((item) =>
+            isIn(item.content) ? { ...item, content: { kind: "song", song: id, title } } : item,
+          ),
+        }));
+      }
+      offerLiveUpdate(kept);
+    }, fail(en.couldNotSaveSong));
   };
   const deleteSong = (gone: Song) => {
     bridge.deleteSong(gone.id).then(() => {
@@ -523,6 +571,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const openItem = (item: ServiceItem, isChanged = false) => {
     // The second click of a double click must not empty the Preview again.
     if (!isChanged && isItemOpen(item)) return;
+    wantsLive.current = null;
     order.setCurrent(item.id);
     // At once, so that Enter cannot show what was open before.
     lastOpened.current = `part:${item.id}`;
@@ -541,6 +590,28 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       const isHere = bibles.some(({ id }) => id === content.bible);
       openChapter(isHere ? content.bible : settings.bible, book, number, verse, title);
     }
+  };
+  const goLiveWith = (item: ServiceItem) => {
+    if (isItemOpen(item) && slides.length > 0) goLive();
+    else wantsLive.current = { part: item.id, until: performance.now() + LONGEST_WAIT };
+  };
+  const goLiveWhenOpen = useEffectEvent(() => {
+    const wanted = wantsLive.current;
+    if (!wanted || !currentItem || currentItem.id !== wanted.part) return;
+    if (!isItemOpen(currentItem) || slides.length === 0) return;
+    if (performance.now() < wanted.until) goLive();
+    wantsLive.current = null;
+  });
+  // eslint-disable-next-line react/exhaustive-effect-dependencies -- when something is opened
+  useEffect(() => goLiveWhenOpen(), [deck]);
+  const noteServiceChange = (text: string, undoIt: () => void) => {
+    setNotice((before) => {
+      const undo = () => {
+        undoIt();
+        setNotice(before?.isServiceChange ? before : null);
+      };
+      return { text, undo, isServiceChange: true };
+    });
   };
   const openNextItem = () => {
     const next = service && itemAfter(service, current);
@@ -595,40 +666,43 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     };
     put({ ...item, content });
     if (!item.content) return;
-    const undo = () => {
-      put(item);
-      setNotice(null);
-    };
-    setNotice({ text: en.partChanged(partName(item)), undo });
+    noteServiceChange(en.partChanged(partName(item)), () => put(item));
   };
   const removePart = (item: ServiceItem) => {
     const position = service?.items.indexOf(item) ?? 0;
     order.change((before) => removeItem(before, item.id));
     order.setCurrent(null);
-    const undo = () => {
+    noteServiceChange(en.partRemoved(partName(item)), () => {
       order.change((before) => ({ ...before, items: before.items.toSpliced(position, 0, item) }));
-      setNotice(null);
-    };
-    setNotice({ text: en.partRemoved(partName(item)), undo });
+    });
   };
   const emptyPart = (item: ServiceItem) => {
     order.change((before) => changeItem(before, item.id, { content: null }));
     openItem({ ...item, content: null });
-    const undo = () => {
+    noteServiceChange(en.partEmptied(partName(item)), () => {
       order.change((before) => changeItem(before, item.id, { content: item.content }));
-      order.setCurrent(null);
-      setNotice(null);
-    };
-    setNotice({ text: en.partEmptied(partName(item)), undo });
+      openItem(item, true);
+    });
   };
+  /** What was ready belonged to the service from before, and so did its Undo. */
+  const clearPreview = () => {
+    lastOpened.current = "";
+    wantsLive.current = null;
+    setOpened(null);
+    setIsText(false);
+    setSelected(0);
+    setNotice(null);
+  };
+  const profile = profiles.find(({ id }) => id === settings.profile);
+  const nameForNext = (name: string) => nameForDay(name, profile?.worshipDay ?? 0, new Date());
   const withService = (id: string, use: (found: Service) => void) => {
     bridge
       .getService(id)
       .then((found) => {
         if (!found) throw new Error("No such service");
+        clearPreview();
         use(found);
         setListing(false);
-        setNotice(null);
       })
       .catch(fail(en.couldNotOpenService));
   };
@@ -637,6 +711,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     bridge.deleteService(id).then(() => {
       if (service?.id === id) {
         order.open(null);
+        clearPreview();
         setListing(true);
       }
       reload();
@@ -930,7 +1005,12 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     const itemId = live?.deck?.itemId;
     return itemId === `part:${id}` || (itemId !== undefined && showsContent(content, itemId));
   });
-  const liveItem = (liveItems?.find(({ id }) => id === current) ?? liveItems?.[0])?.id ?? null;
+  // The part that was sent keeps its mark when it shows something else now, or a part has the same.
+  const liveItem =
+    sentFrom && sentFrom.itemId === live?.deck?.itemId
+      ? sentFrom.part
+      : (liveItems?.[0]?.id ?? null);
+  const liveTitle = live?.deck ? live.deck.title || en.aMessage : null;
   const addButton = view !== "service" && (
     <button type="button" className="add" disabled={!contentNow()} onClick={() => addContent()}>
       {en.addToService}
@@ -956,6 +1036,11 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
           {notice.undo && (
             <button type="button" onClick={notice.undo}>
               {en.undo}
+            </button>
+          )}
+          {notice.action && (
+            <button type="button" onClick={notice.action.run}>
+              {notice.action.label}
             </button>
           )}
           <button type="button" className="quiet" onClick={() => setNotice(null)}>
@@ -1255,7 +1340,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
               {view === "service" &&
                 (service && !listing ? (
                   <ServicePanel
-                    {...{ bridge, service, current, liveItem }}
+                    {...{ bridge, service, current, liveItem, liveTitle }}
                     isSaved={order.isSaved}
                     onChange={order.change}
                     onAddPart={(label) =>
@@ -1270,7 +1355,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                     onOpen={openItem}
                     onFill={fillPart}
                     onProblem={fail(en.couldNotOpenSong)}
-                    onGoLive={() => goLive()}
+                    onGoLive={goLiveWith}
                     onEmpty={emptyPart}
                     onRemove={removePart}
                     onAll={() => setListing(true)}
@@ -1281,16 +1366,19 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                     templates={profiles.find(({ id }) => id === settings.profile)?.templates ?? []}
                     version={listVersion}
                     onStart={(template) => {
-                      order.start(template);
+                      clearPreview();
+                      const isBlank = template.parts.length === 0;
+                      const name = isBlank ? template.name : nameForNext(template.name);
+                      order.start({ ...template, name });
                       setListing(false);
-                      // Its Undo belongs to the service from before.
-                      setNotice(null);
                     }}
                     onOpen={(id) => withService(id, order.open)}
-                    onCopy={(id) =>
-                      withService(id, (found) =>
-                        order.start({ ...found, name: en.copyName(found.name).slice(0, 200) }),
-                      )
+                    onAgain={(id, withContent) =>
+                      withService(id, (found) => {
+                        const name = nameForNext(found.name.trim() || en.newService);
+                        const again = serviceAgain(found, name, order.newId);
+                        order.start(withContent ? again : withoutContent(again));
+                      })
                     }
                     onDelete={deleteService}
                     onProblem={fail(en.couldNotOpenService)}
@@ -1362,7 +1450,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                   onMissing={() => noteLost(previewed)}
                 />
               ) : (
-                <p>{en.previewEmpty}</p>
+                <p>{view === "service" && service ? en.previewEmptyService : en.previewEmpty}</p>
               )}
             </div>
           </figure>
@@ -1451,7 +1539,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
           {view === "service" && currentItem && !currentItem.content && slides.length === 0 && (
             <div className="empty-part">
               <h2>{partName(currentItem)}</h2>
-              <p>{en.nothingInPart}</p>
+              <p>{currentItem.needs ? en.partWaits : en.nothingInPart}</p>
             </div>
           )}
 

@@ -324,7 +324,7 @@ test("slides are part of a service, and have their own look", async ({ launch })
   await button(operator, "Add to service").click();
   const part = operator
     .getByRole("list", { name: "Order of service" })
-    .getByRole("button", { name: /Announcements/ });
+    .getByRole("button", { name: /^Announcements/ });
   await expect(part).toBeVisible();
   await search(operator).fill("blessed assurance");
   await search(operator).press("Enter");

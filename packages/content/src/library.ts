@@ -37,6 +37,8 @@ export interface Profile {
   name: string;
   /** Hymnals that come first in search. */
   hymnals: string[];
+  /** The day of the main service, from 0 for Sunday. New services get its date. */
+  worshipDay: number;
   /** The usual orders of service. */
   templates: ServiceTemplate[];
   children: {
