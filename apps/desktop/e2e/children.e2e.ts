@@ -143,14 +143,19 @@ test("a clicker that sends a press twice does not start the clock", async ({ lau
   await button(operator, "Start the quiz").click();
   await expect(button(operator, "First question")).toBeVisible();
   await operator.evaluate(() => {
-    const press = () =>
-      document.body.dispatchEvent(new KeyboardEvent("keydown", { key: "PageDown", bubbles: true }));
-    press();
-    setTimeout(press, 60);
+    const press = (time: number) => {
+      const event = new KeyboardEvent("keydown", { key: "PageDown", bubbles: true });
+      // A slow computer may handle the second press late, but it was still sent soon after.
+      Object.defineProperty(event, "timeStamp", { value: time });
+      document.body.dispatchEvent(event);
+    };
+    const now = performance.now();
+    press(now);
+    setTimeout(() => press(now + 60), 400);
   });
   await expect(button(operator, "Start the clock")).toBeVisible();
   // The second press must have had its chance.
-  await operator.waitForTimeout(300);
+  await operator.waitForTimeout(1000);
   await expect(button(operator, "Start the clock")).toBeVisible();
 });
 
