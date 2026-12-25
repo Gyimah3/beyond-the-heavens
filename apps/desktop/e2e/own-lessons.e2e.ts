@@ -323,8 +323,13 @@ test("a verse comes from the Bible, and its words disappear step by step", async
   await box(operator, "Find it in the Bible").fill("john 3 16-17");
   await button(operator, "Use John 3:16–17").click();
   await expect(box(operator, "Words of the verse")).toHaveValue(/For God so loved.*through him/s);
-  await box(operator, "Find it in the Bible").fill("john 11 35");
-  await operator.keyboard.press("Enter");
+  // Enter may come before the Bible has answered.
+  await box(operator, "Find it in the Bible").evaluate((input: HTMLInputElement) => {
+    const { set } = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!;
+    set!.call(input, "john 11 35");
+    input.dispatchEvent(new Event("input", { bubbles: true }));
+    input.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+  });
   await expect(box(operator, "Words of the verse")).toHaveValue("Jesus wept.");
   await button(operator, "First letters").click();
   await expect(words(operator.getByTestId("class-screen"))).toHaveText("J____ w___.");
@@ -577,6 +582,10 @@ test("a teacher builds every kind of question and plays them", async ({ launch }
   await box(operator, "How much they see").focus();
   await operator.keyboard.press("ArrowLeft");
   await expect.poll(transform).not.toBe(usual);
+  // On a small laptop the picture is partly scrolled away.
+  await resize(app.electron, 1000, 640);
+  await expect.poll(() => operator.evaluate(() => innerWidth)).toBe(1000);
+  await operator.locator(".spot-picture").scrollIntoViewIfNeeded();
   const picture = (await operator.locator(".spot-picture").boundingBox())!;
   const at = (x: number, y: number) =>
     [picture.x + picture.width * x, picture.y + picture.height * y] as const;
@@ -704,6 +713,10 @@ test("making a lesson can be used by everyone, also on a small laptop", async ({
   await expect(operator.getByText(/too long to read/)).toBeVisible();
   await resize(electron, 800, 500);
   await expect.poll(() => operator.evaluate(() => innerWidth)).toBe(800);
+  // Letters are a little taller on some computers.
+  await operator.getByText(/too long to read/).evaluate((warning) => {
+    warning.style.fontSize = "1.4rem";
+  });
   const strip = await operator.getByRole("list", { name: "Pages" }).boundingBox();
   const tell = await button(operator, "Tell the lesson").boundingBox();
   expect(strip!.y + strip!.height).toBeLessThanOrEqual(tell!.y);

@@ -44,6 +44,12 @@ export function BibleHelp({ bridge, bibles, bible, onVerse }: BibleHelpProps) {
     onVerse(text, `${title.includes(":") ? title : `${title}:${verse}`} · ${whole.short}`);
     setQuery("");
   };
+  /** Asks again, because Enter may come before the list does. */
+  const takeFirst = async (input: HTMLInputElement) => {
+    const asked = input.value;
+    const [first] = await bridge.searchBible(version, asked.trim()).catch(() => []);
+    if (first && input.value === asked) await take(first);
+  };
   const results = typed !== "" && found ? found.results : [];
 
   return (
@@ -58,8 +64,7 @@ export function BibleHelp({ bridge, bibles, bible, onVerse }: BibleHelpProps) {
           value={query}
           onChange={(event) => setQuery(event.target.value)}
           onKeyDown={(event) => {
-            const isReady = found?.query === typed && results[0];
-            if (event.key === "Enter" && isReady) void take(results[0]!);
+            if (event.key === "Enter" && typed !== "") void takeFirst(event.currentTarget);
           }}
         />
         <select
