@@ -10,8 +10,8 @@ import { RecentSongs } from "./RecentSongs";
 export type Task = "worship" | "service" | "bible" | "text" | "slides" | "song" | "looks";
 
 /** Each becomes a button once it works. Until then it must not look like one. */
-const laterParts = ["children", "study", "management"] as const;
-const pictures = { children: "sunrise", study: "candlelight", management: "mountains" };
+const laterParts = ["study", "management"] as const;
+const pictures = { study: "candlelight", management: "mountains" };
 
 interface HomeProps {
   bridge: OperatorBridge;
@@ -23,6 +23,7 @@ interface HomeProps {
   /** Whether the church really sees what is live. */
   reaching: boolean;
   onTask: (task: Task) => void;
+  onChildren: () => void;
   onOpenSong: (id: string) => void;
 }
 
@@ -76,18 +77,25 @@ export function Home(props: HomeProps) {
             </figure>
           )}
         </section>
-        <ul className="later" aria-label={en.comingLater}>
-          {laterParts.map((part) => (
-            <li key={part}>
-              <Backdrop look={findTheme(themes, pictures[part], "river").look} still />
-              <div>
-                <h2>{en.laterParts[part].name}</h2>
-                <p>{en.laterParts[part].about}</p>
-              </div>
-              <small>{en.comingLater}</small>
-            </li>
-          ))}
-        </ul>
+        <div className="beside">
+          <button type="button" className="children-part" onClick={props.onChildren}>
+            <img src={pictureUrl("lesson:water-6")} alt="" />
+            <b>{en.children}</b>
+            <span>{en.childrenAbout}</span>
+          </button>
+          <ul className="later" aria-label={en.comingLater}>
+            {laterParts.map((part) => (
+              <li key={part}>
+                <Backdrop look={findTheme(themes, pictures[part], "river").look} still />
+                <div>
+                  <h2>{en.laterParts[part].name}</h2>
+                  <p>{en.laterParts[part].about}</p>
+                </div>
+                <small>{en.comingLater}</small>
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
 
       <div className="home-more">

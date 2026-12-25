@@ -20,8 +20,9 @@ const ours: Record<string, string> = {
   sunrise,
 };
 
-/** Where a page finds a picture. The main process answers the ones that churches added. */
+/** Where a page finds a picture. The main process answers for lessons and for the ones that churches added. */
 export function pictureUrl(id: string): string {
+  if (id.startsWith("lesson:")) return `bth-picture://own/${id}`;
   const [kind, name] = id.split(":");
   // A moving scene has a still picture too.
   return name === undefined ? `bth-picture://own/${kind}` : (ours[name] ?? "");

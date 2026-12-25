@@ -1,4 +1,5 @@
 import type { Layout } from "./presentation";
+import type { QuizBoard } from "./quiz";
 import type { Look } from "./theme";
 
 export interface Slide {
@@ -13,11 +14,13 @@ export interface Slide {
   reference?: string;
   /** The number of the verse, or 22–23 when two are one. */
   verse?: string;
-  /** Only slides that a church made have these. */
-  layout?: Layout;
+  /** Only slides that a church made and lessons have these. */
+  layout?: Layout | "cover" | "story";
   heading?: string;
   /** A picture that belongs to the message, not to the background. */
   image?: string;
+  /** A quiz, which draws the whole screen itself. */
+  board?: QuizBoard;
 }
 
 export interface Deck {
@@ -40,6 +43,8 @@ export interface LiveState {
 
 export type LiveCommand =
   | { type: "goLive"; deck: Deck; index: number }
+  /** Changes what is live without uncovering the screen. Does nothing when something else is live. */
+  | { type: "update"; deck: Deck }
   | { type: "next" }
   | { type: "previous" }
   | { type: "black" }
@@ -71,6 +76,12 @@ export function applyCommand(state: LiveState, command: LiveCommand): LiveState 
       const last = deck.slides.length - 1;
       const index = Math.min(Math.max(Math.trunc(command.index) || 0, 0), last);
       return change({ deck, index, cover: "none", textHidden: false });
+    }
+    case "update": {
+      const { deck } = command;
+      if (state.deck?.itemId !== deck.itemId || deck.slides.length === 0) return state;
+      const index = Math.min(state.index, deck.slides.length - 1);
+      return change({ deck: structuredClone(deck), index });
     }
     case "next":
       return state.deck !== null && state.index < state.deck.slides.length - 1

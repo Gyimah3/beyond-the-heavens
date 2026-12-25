@@ -1,0 +1,334 @@
+{
+  "id": "water",
+  "title": "Jesus walks on water",
+  "picture": "lesson:water-6",
+  "passage": "Matthew 14:22–33",
+  "remember": "When you are afraid, call to Jesus. He is near.",
+  "opening": {
+    "young": "What makes you feel scared?",
+    "middle": "When were you last really scared? What did you do?",
+    "older": "What worries children of your age most, and who do you turn to?"
+  },
+  "pages": [
+    {
+      "picture": "lesson:water-1",
+      "words": {
+        "young": "Jesus went up a hill to pray. His friends went out in a boat.",
+        "middle": "Jesus told his friends to cross the lake by boat. Then he went up the mountain alone to pray.",
+        "older": "After a long day with a huge crowd, Jesus sent his disciples ahead by boat. He went up the mountain alone to pray."
+      },
+      "teacher": "Matthew 14:22–23. Ask: Where do you like to pray? Even Jesus made time to be alone with his Father."
+    },
+    {
+      "picture": "lesson:water-2",
+      "words": {
+        "young": "Whoosh! A strong wind came. The waves were very big!",
+        "middle": "In the night a strong wind blew. The waves hit the boat, and the friends rowed as hard as they could.",
+        "older": "Far from land, the wind blew against them. For hours they rowed in the dark, and the waves beat the boat."
+      },
+      "teacher": "Matthew 14:24. Let the children make the sound of the wind and row together."
+    },
+    {
+      "picture": "lesson:water-3",
+      "words": {
+        "young": "Then Jesus came to them. He was walking on the water!",
+        "middle": "Before the sun came up, Jesus came to them. He was walking on top of the water!",
+        "older": "Between three and six in the morning, Jesus came to them, walking on the sea."
+      },
+      "teacher": "Matthew 14:25. Jesus had seen them struggling (Mark 6:48). He sees us too."
+    },
+    {
+      "picture": "lesson:water-4",
+      "words": {
+        "young": "The friends were scared. Jesus said, “It is me! Don’t be afraid.”",
+        "middle": "The friends screamed, “It’s a ghost!” But Jesus called at once, “It is I! Don’t be afraid.”",
+        "older": "They cried out in fear, “It’s a ghost!” At once Jesus answered, “Cheer up! It is I! Don’t be afraid.”"
+      },
+      "teacher": "Matthew 14:26–27. Notice: Jesus did not laugh at their fear. He answered at once."
+    },
+    {
+      "picture": "lesson:water-5",
+      "words": {
+        "young": "Peter said, “Can I come to you?” Jesus said, “Come!”",
+        "middle": "Peter called, “Lord, if it is you, tell me to come to you on the water.” Jesus said, “Come!”",
+        "older": "Peter answered, “Lord, if it is you, command me to come to you on the waters.” Jesus said one word: “Come!”"
+      },
+      "teacher": "Matthew 14:28–29. Peter asked first, and moved only when Jesus said “Come”. Jesus called him; we do not try this ourselves."
+    },
+    {
+      "picture": "lesson:water-6",
+      "words": {
+        "young": "Peter walked on the water! But then he looked at the wind.",
+        "middle": "Peter stepped out and walked on the water! But then he looked at the strong wind and became afraid.",
+        "older": "Peter stepped out of the boat and walked towards Jesus. But when he looked at the strong wind, fear took over."
+      },
+      "teacher": "Matthew 14:29–30. Ask: What was Peter looking at first? What did he look at next?"
+    },
+    {
+      "picture": "lesson:water-7",
+      "words": {
+        "young": "Peter began to sink. “Lord, save me!” Jesus held his hand.",
+        "middle": "Peter began to sink. He shouted, “Lord, save me!” At once Jesus reached out and caught him.",
+        "older": "He began to sink and cried, “Lord, save me!” Immediately Jesus took hold of him. “You of little faith, why did you doubt?”"
+      },
+      "teacher": "Matthew 14:30–31. A very short prayer, and Jesus did not wait. He caught Peter first and talked about it after."
+    },
+    {
+      "picture": "lesson:water-8",
+      "words": {
+        "young": "They got into the boat, and the wind stopped. Jesus is God’s Son!",
+        "middle": "When they got into the boat, the wind stopped. Everyone said, “You are truly the Son of God!”",
+        "older": "The moment they climbed into the boat, the wind stopped. The others worshiped him: “You are truly the Son of God!”"
+      },
+      "teacher": "Matthew 14:32–33. Be quiet together for a moment, like the lake."
+    }
+  ],
+  "today": {
+    "picture": "lesson:water-7",
+    "young": "- Scared in the dark? Talk to Jesus.\n- Feeling sad? Tell someone who loves you.\n- Is a friend scared? Hold their hand.",
+    "middle": "- First day at a new school? Jesus goes with you.\n- Is someone mean to you? Pray, and tell an adult you trust.\n- Is a friend afraid? Be the one who helps.",
+    "older": "- Exams, bullies, messages on a phone: name your storm to Jesus.\n- Being brave can mean asking an adult for help.\n- Look at Jesus longer than at the problem."
+  },
+  "talk": [
+    "What did Peter do right? What went wrong?",
+    "Jesus did not stop the storm at once. How did he help first?",
+    "What is a “storm” in your life this week? Nobody has to answer aloud.",
+    "If a child tells you about being hurt or unsafe: stay calm, listen, do not promise to keep it secret, and tell the person your church has chosen for this."
+  ],
+  "verse": {
+    "text": "When I am afraid,\nI will put my trust in you.",
+    "reference": "Psalm 56:3"
+  },
+  "prayer": "Dear Jesus,\nthank you that you see me\nand that you are never far away.\nWhen I am afraid, help me to call to you.\nAmen.",
+  "week": {
+    "young": "- Say the verse with your family at bedtime.\n- Draw Jesus holding Peter’s hand.",
+    "middle": "- Say Psalm 56:3 each morning on the way to school.\n- Be kind to one child who is alone or afraid.",
+    "older": "- Write down one fear and pray about it every day.\n- Ask an adult about a time when God helped them."
+  },
+  "questions": [
+    {
+      "id": "where",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Where did Jesus walk?",
+      "why": "Jesus walked on the water to reach his friends.",
+      "verse": "Matthew 14:25",
+      "options": ["On the water", "On a roof", "In the forest"]
+    },
+    {
+      "id": "see-boat",
+      "kind": "picture",
+      "ages": ["young"],
+      "ask": "What is this?",
+      "why": "The friends of Jesus were in this boat, in the storm.",
+      "verse": "Matthew 14:24",
+      "options": ["A boat", "A house", "A camel"],
+      "picture": "lesson:water-3",
+      "spot": {
+        "x": 17,
+        "y": 52,
+        "zoom": 2.6
+      }
+    },
+    {
+      "id": "weather",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What was the weather like?",
+      "why": "A strong wind made big waves.",
+      "verse": "Matthew 14:24",
+      "options": ["Very windy", "Snowy", "Sunny and calm"]
+    },
+    {
+      "id": "who-walked",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Who got out of the boat to go to Jesus?",
+      "why": "Peter got out when Jesus said, “Come!”",
+      "verse": "Matthew 14:29",
+      "options": ["Peter", "Noah", "David"]
+    },
+    {
+      "id": "held",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Peter began to sink. What did Jesus do?",
+      "why": "Jesus caught him at once.",
+      "verse": "Matthew 14:31",
+      "options": ["He held Peter", "He walked away", "He laughed"]
+    },
+    {
+      "id": "left",
+      "kind": "truth",
+      "ages": ["young"],
+      "ask": "Jesus left Peter in the water.",
+      "why": "No! Jesus reached out his hand and caught him.",
+      "verse": "Matthew 14:31",
+      "isTrue": false
+    },
+    {
+      "id": "alone",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What was Jesus doing alone on the mountain?",
+      "why": "Jesus made time to pray, even after a busy day.",
+      "verse": "Matthew 14:23",
+      "options": ["Praying", "Sleeping", "Fishing", "Building a boat"]
+    },
+    {
+      "id": "ghost",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What did the disciples think they saw on the water?",
+      "why": "They were so afraid that they did not know it was Jesus.",
+      "verse": "Matthew 14:26",
+      "options": ["A ghost", "A whale", "An angel", "Another boat"]
+    },
+    {
+      "id": "sinking",
+      "kind": "picture",
+      "ages": ["middle"],
+      "ask": "Look closely. Who is this?",
+      "why": "It is Peter. He took his eyes off Jesus and began to sink.",
+      "verse": "Matthew 14:30",
+      "options": ["Peter", "Jonah", "Andrew", "Moses"],
+      "picture": "lesson:water-7",
+      "spot": {
+        "x": 19,
+        "y": 72,
+        "zoom": 3.2
+      }
+    },
+    {
+      "id": "one-word",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What one word did Jesus say to Peter?",
+      "why": "Peter moved only when Jesus said, “Come!”",
+      "verse": "Matthew 14:29",
+      "options": ["“Come!”", "“Stop!”", "“Swim!”", "“Wait!”"]
+    },
+    {
+      "id": "wind-stopped",
+      "kind": "truth",
+      "ages": ["middle"],
+      "ask": "The wind stopped while Peter was still in the water.",
+      "why": "It stopped when they got up into the boat.",
+      "verse": "Matthew 14:32",
+      "isTrue": false
+    },
+    {
+      "id": "who-am-i",
+      "kind": "clues",
+      "ages": ["middle", "older"],
+      "ask": "Who am I?",
+      "why": "I am Peter. Jesus caught me when I called to him.",
+      "verse": "Matthew 14:28–31",
+      "clues": [
+        "I was in the boat that night.",
+        "I asked Jesus for a command.",
+        "I prayed only three words."
+      ],
+      "options": ["Peter", "John", "Matthew", "Judas"]
+    },
+    {
+      "id": "order",
+      "kind": "order",
+      "ages": ["middle", "older"],
+      "ask": "Put these in the right order.",
+      "why": "Jesus prayed, came, saved, and brought peace.",
+      "verse": "Matthew 14:23–33",
+      "events": [
+        "Jesus prays on the mountain",
+        "Jesus walks on the sea",
+        "Peter begins to sink",
+        "The wind stops"
+      ]
+    },
+    {
+      "id": "what-time",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "When did Jesus come to the boat?",
+      "why": "“The fourth watch of the night” was from about 3 to 6 in the morning.",
+      "verse": "Matthew 14:25",
+      "options": ["Between 3 and 6 in the morning", "At noon", "At sunset", "At midnight"]
+    },
+    {
+      "id": "why-sink",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "Why did Peter begin to sink?",
+      "why": "He saw the strong wind, and fear took over.",
+      "verse": "Matthew 14:30",
+      "options": [
+        "He saw the wind and was afraid",
+        "A wave hit him",
+        "Jesus told him to go back",
+        "His friends called him"
+      ]
+    },
+    {
+      "id": "which-gospel",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "Three Gospels tell this story. Which one says that Peter walked too?",
+      "why": "Mark and John tell the story without Peter’s walk. Luke does not tell it.",
+      "verse": "Matthew 14:28–31",
+      "options": ["Matthew", "Mark", "Luke", "John"]
+    },
+    {
+      "id": "same-day",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What had Jesus done just before he sent the disciples away?",
+      "why": "He fed about 5,000 men, and also women and children.",
+      "verse": "Matthew 14:19–22",
+      "options": [
+        "Fed thousands of people",
+        "Turned water into wine",
+        "Raised Lazarus",
+        "Healed Bartimaeus"
+      ]
+    },
+    {
+      "id": "they-said",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What did the people in the boat say at the end?",
+      "why": "After what they saw, they worshiped him.",
+      "verse": "Matthew 14:33",
+      "options": [
+        "“You are truly the Son of God!”",
+        "“Who then is this?”",
+        "“Teacher, don’t you care?”",
+        "“Send the crowds away!”"
+      ]
+    },
+    {
+      "id": "dare",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "Friends push you to do something wrong. What does Peter’s story teach you to do first?",
+      "why": "Look to Jesus, not at the storm. Then tell an adult you trust.",
+      "verse": "Matthew 14:30–31",
+      "options": [
+        "Call to Jesus for help",
+        "Do it, so they like you",
+        "Keep it secret",
+        "Get angry"
+      ]
+    }
+  ],
+  "church": {
+    "seventh-day-adventist": {
+      "heading": "Grace, character, mission",
+      "words": {
+        "young": "- Grace: Jesus loves me and holds me.\n- Character: I can be brave and kind.\n- Mission: I tell a friend that Jesus is near.",
+        "middle": "- Grace: Jesus caught Peter before he said a word about his doubt.\n- Character: I learn to trust him, also when I am afraid.\n- Mission: This week I help one person who is afraid.",
+        "older": "- Grace: Jesus saves those who call, even when their faith is small.\n- Character: Trust grows when I look to him each day.\n- Mission: I share with one person how God helped me."
+      },
+      "teacher": "The three pillars of the Alive in Jesus Sabbath School curriculum. Ask: which of the three do you need most this week?"
+    }
+  }
+}

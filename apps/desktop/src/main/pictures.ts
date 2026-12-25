@@ -1,6 +1,6 @@
 import { createReadStream } from "node:fs";
 import { stat } from "node:fs/promises";
-import { extname } from "node:path";
+import { extname, join } from "node:path";
 import { Readable } from "node:stream";
 import { protocol } from "electron";
 import type { Looks } from "@bth/content";
@@ -23,9 +23,11 @@ export function allowPictureAddresses(): void {
 }
 
 /** Pages ask for bth-picture://own/<id>. Nothing else on the computer can be read this way. */
-export function servePictures(looks: Looks): void {
+export function servePictures(looks: Looks, lessonFolder: string): void {
   protocol.handle(SCHEME, async ({ url, headers }) => {
-    const file = looks.pictureFile(new URL(url).pathname.slice(1));
+    const id = new URL(url).pathname.slice(1);
+    const [, lesson] = /^lesson:([a-z0-9-]{1,60})$/.exec(id) ?? [];
+    const file = lesson ? join(lessonFolder, `${lesson}.webp`) : looks.pictureFile(id);
     if (!file) return new Response(null, { status: 404 });
     const { size } = await stat(file);
     const range = byteRange(headers.get("range"), size);

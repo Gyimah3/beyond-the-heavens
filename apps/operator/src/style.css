@@ -1164,12 +1164,64 @@ header strong {
   color: var(--quiet);
 }
 
-/* The part that works is the largest. A new part takes over one of the places beside it. */
+/* The part that is used most is the largest. */
 .parts {
   display: grid;
   grid-template-columns: minmax(0, 2.1fr) minmax(0, 1fr);
   gap: 1rem;
   min-height: 0;
+}
+
+.beside {
+  display: grid;
+  grid-template-rows: minmax(0, 1.2fr) minmax(0, 1.5fr);
+  gap: 1rem;
+  min-height: 0;
+}
+
+.children-part,
+.children-part:hover:enabled {
+  position: relative;
+  display: grid;
+  align-content: end;
+  min-height: 0;
+  padding: 1rem 1.25rem;
+  overflow: hidden;
+  border: 0;
+  border-radius: 14px;
+  background: #0a1632;
+  color: #f8fafe;
+  text-align: left;
+}
+
+.children-part img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  transition: transform 400ms ease-out;
+}
+
+.children-part:hover img {
+  transform: scale(1.03);
+}
+
+.children-part::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(transparent 10%, #071230f0 75%);
+  content: "";
+}
+
+.children-part > :is(b, span) {
+  position: relative;
+  z-index: 1;
+}
+
+.children-part b {
+  font-size: 1.6rem;
 }
 
 .later {
@@ -1388,7 +1440,359 @@ header strong {
   color: var(--quiet);
 }
 
+/* For children's teachers: few things at a time, and large. */
+.children-place {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+}
+
+.children {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.children-all {
+  display: grid;
+  align-content: start;
+  gap: 1.3rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 90rem;
+  margin: 0 auto;
+  padding: 0.5rem 2rem 2rem;
+  overflow: auto;
+}
+
+.ages {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 9rem));
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ages button small {
+  display: block;
+  color: inherit;
+  font-size: 0.9rem;
+}
+
+.ages button {
+  min-height: 3rem;
+  font-size: 1.1rem;
+  font-weight: 600;
+}
+
+.children-shelf {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 1.5rem;
+}
+
+.children-shelf > section {
+  display: grid;
+  gap: 0.8rem;
+}
+
+.lesson-card {
+  display: grid;
+  overflow: hidden;
+  border-radius: 14px;
+  background: var(--panel);
+}
+
+.lesson-card > img {
+  object-position: 50% 20%;
+  width: 100%;
+  height: clamp(9rem, 38vh, 24rem);
+  object-fit: cover;
+}
+
+.lesson-card > div {
+  display: grid;
+  gap: 0.4rem;
+  padding: 1.1rem 1.4rem 1.4rem;
+}
+
+.lesson-card h2 {
+  font-size: 1.7rem;
+}
+
+.lesson-card p {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.lesson-card > div > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.lesson-card button {
+  min-height: 3rem;
+  padding: 0 1.4rem;
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.children-songs ul {
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.children-songs button {
+  display: grid;
+  gap: 0.1rem;
+  width: 100%;
+  padding: 0.55rem 0.9rem;
+  text-align: left;
+}
+
+.children-songs :is(b, small) {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.class {
+  grid-template-columns: minmax(17rem, 24rem) minmax(0, 1fr);
+}
+
+.teacher {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  padding: 1rem 1.25rem;
+  overflow: auto;
+  background: var(--panel);
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+.teacher :is(p, h3) {
+  margin: 0;
+}
+
+.teacher h2 {
+  font-size: 1.35rem;
+  line-height: 1.25;
+}
+
+.teacher h3 {
+  color: var(--quiet);
+  font-size: 1rem;
+}
+
+.back {
+  justify-self: start;
+}
+
+.back::before {
+  margin-right: 0.4rem;
+  content: "‹" / "";
+}
+
+.class-stage {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  justify-items: center;
+  gap: 0.8rem;
+  min-height: 0;
+  padding: 1rem 1.5rem 0.6rem;
+}
+
+.class-stage > figure {
+  width: 100%;
+  max-width: calc((100vh - 21rem) * 16 / 9);
+}
+
+.class-stage > figure:only-child {
+  max-width: calc((100vh - 14rem) * 16 / 9);
+}
+
+.class-stage .frame {
+  max-width: none;
+}
+
+.strip {
+  position: relative;
+  display: flex;
+  gap: 0.6rem;
+  box-sizing: border-box;
+  width: 100%;
+  margin: 0;
+  padding: 0.3rem;
+  overflow-x: auto;
+  list-style: none;
+}
+
+.strip li {
+  position: relative;
+  flex: none;
+}
+
+.strip button {
+  width: 8.2rem;
+  padding: 0.3rem;
+}
+
+.strip .thumbnail {
+  display: block;
+}
+
+.teams {
+  display: grid;
+  align-content: start;
+  gap: 0.8rem;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 34rem;
+  margin: 0 auto;
+  padding: 0.5rem 1.25rem 1.5rem;
+  overflow: auto;
+}
+
+.teams :is(h2, p) {
+  margin: 0;
+}
+
+.teams h2 {
+  font-size: 1.7rem;
+}
+
+.team-name {
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-radius: 10px;
+}
+
+.team-name input {
+  flex: 1;
+  min-width: 0;
+  min-height: 2.8rem;
+  box-sizing: border-box;
+  padding: 0 0.9rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--control);
+  color: var(--text);
+  font: inherit;
+  font-size: 1.15rem;
+  font-weight: 600;
+}
+
+:is(.team-name, .desk-teams button)[data-team="0"] {
+  background: #b3261e;
+  color: #fff;
+}
+
+:is(.team-name, .desk-teams button)[data-team="1"] {
+  background: #f4bd3f;
+  color: #0d1c40;
+}
+
+:is(.team-name, .desk-teams button)[data-team="2"] {
+  background: #6a35c9;
+  color: #fff;
+}
+
+:is(.team-name, .desk-teams button)[data-team="3"] {
+  background: #17692f;
+  color: #fff;
+}
+
+.check input {
+  width: 1.2rem;
+  height: 1.2rem;
+  accent-color: var(--selected);
+}
+
+.desk-top {
+  display: flex;
+  justify-content: space-between;
+}
+
+.desk-teams,
+.desk-answers {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+
+:is(.desk-teams, .desk-answers) button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.3rem;
+  padding: 0.3rem 1rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  text-align: left;
+}
+
+:is(.desk-teams, .desk-answers) kbd {
+  margin: 0;
+  color: inherit;
+  font-weight: 700;
+}
+
+.desk-teams button[data-team]:disabled {
+  background: none;
+  color: var(--quiet);
+  text-decoration: line-through;
+}
+
+.secret {
+  padding: 0.7rem 0.9rem;
+  border: 1px dashed var(--line);
+  border-radius: 8px;
+}
+
+.quiz-footer kbd {
+  display: none;
+}
+
 @media (width < 1000px), (height < 620px) {
+  .class {
+    grid-template-columns: 17rem minmax(0, 1fr);
+  }
+
+  .teacher {
+    gap: 0.5rem;
+    padding: 0.6rem 0.9rem;
+    font-size: 1rem;
+  }
+
+  .teacher h2 {
+    font-size: 1.1rem;
+  }
+
+  :is(.desk-teams, .desk-answers) button {
+    min-height: 2.6rem;
+    font-size: 1rem;
+  }
+
+  .children-all {
+    padding: 0.3rem 1.25rem 1rem;
+  }
+
+  .children-part span {
+    display: none;
+  }
+
   .home {
     gap: 0.8rem;
     padding: 0.3rem 1.25rem 1rem;
@@ -1484,8 +1888,32 @@ header strong {
     min-width: 8rem;
   }
 
-  kbd {
+  kbd:not(.desk-teams kbd, .desk-answers kbd) {
     display: none;
+  }
+
+  .class-stage {
+    padding: 0.5rem 1rem 0.3rem;
+  }
+
+  .class-stage > figure {
+    max-width: calc((100vh - 18rem) * 16 / 9);
+  }
+
+  .strip button {
+    width: 6.5rem;
+  }
+
+  .teams {
+    gap: 0.4rem;
+  }
+
+  .team-name {
+    padding: 0.3rem;
+  }
+
+  .team-name input {
+    min-height: 2.3rem;
   }
 }
 

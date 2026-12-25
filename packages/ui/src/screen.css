@@ -215,6 +215,37 @@
   object-fit: cover;
 }
 
+/* A page of a picture book: the whole picture, and the words below it. */
+.message[data-layout="story"] .screen-image {
+  inset: 3% 0 auto;
+  width: 100%;
+  height: 74%;
+}
+
+.message[data-layout="story"] .message-words {
+  inset: auto 4% 2.5%;
+  height: 18.5%;
+}
+
+.message[data-layout="story"] .message-text {
+  align-content: center;
+}
+
+.message[data-layout="cover"] .screen-image {
+  object-fit: cover;
+}
+
+.message[data-layout="cover"] .message-words {
+  inset: auto 0 0;
+  height: 38%;
+  padding: 3% 5%;
+  background: linear-gradient(transparent, #071230e6 45%);
+}
+
+.message[data-layout="cover"] .message-heading {
+  align-content: end;
+}
+
 .screen-words[data-shadow="true"] {
   text-shadow:
     0 0.03em 0.06em color-mix(in srgb, var(--veil) 70%, transparent),

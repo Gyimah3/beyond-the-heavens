@@ -64,12 +64,12 @@ function start(): void {
   });
   const { settings } = storage;
   // SQLite cannot read inside the app's own archive, so the Bibles lie beside it.
-  const bibles = openBibles(
-    app.isPackaged ? join(process.resourcesPath, "bibles") : join(import.meta.dirname, "../bibles"),
-  );
+  const beside = (folder: string) =>
+    app.isPackaged ? join(process.resourcesPath, folder) : join(import.meta.dirname, "..", folder);
+  const bibles = openBibles(beside("bibles"));
   // Only a normal end takes this note away.
   const wasInterrupted = settings.get(LIVE_NOTE) === true;
-  servePictures(storage.looks);
+  servePictures(storage.looks, beside("lessons"));
   const savedChoice = projectorChoiceSchema.nullable().safeParse(settings.get("projector"));
 
   const getDisplays = (): DisplayInfo[] => {

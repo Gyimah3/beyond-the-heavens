@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { dialog } from "electron";
 import type { BrowserWindow, OpenDialogOptions } from "electron";
-import { profiles } from "@bth/content";
+import { childrenHymns, lessons, profiles } from "@bth/content";
 import { defaultSongSettings, songSettingsSchema } from "@bth/protocol";
 import { en } from "@bth/ui/en";
 import type { SongDesk } from "./ipc";
@@ -34,6 +34,17 @@ export function createSongDesk(
     },
     recent: () => songs.recent(RECENT_SONGS),
     get: songs.get,
+    forChildren: () => ({
+      lessons,
+      songs: childrenHymns.flatMap((number) => {
+        const id = `christ-in-song-1908:${String(number).padStart(3, "0")}`;
+        // A church may have deleted it.
+        const song = songs.get(id);
+        if (!song) return [];
+        const { title, author, numbers, sections } = song;
+        return [{ id, title, author, numbers, line: sections[0]?.text.split("\n")[0] ?? "" }];
+      }),
+    }),
     save: (song) => {
       const saved = song.id === "" ? { ...song, id: randomUUID() } : song;
       songs.save(saved);
@@ -64,7 +75,8 @@ export function createSongDesk(
       writeSongFiles(all, folder, today);
       return all.length;
     },
-    profiles: () => profiles.map(({ id, name, templates }) => ({ id, name, templates })),
+    profiles: () =>
+      profiles.map(({ id, name, templates, children }) => ({ id, name, templates, children })),
     settings: readSettings,
     saveSettings: (value) => settings.set("songs", value),
   };

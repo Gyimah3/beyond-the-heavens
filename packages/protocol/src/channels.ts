@@ -17,6 +17,7 @@ export const channels = {
   restoreSong: "songs:restore",
   importSongs: "songs:import",
   exportSongs: "songs:export",
+  getChildrenShelf: "children:shelf",
   getProfiles: "profiles:get",
   getSongSettings: "song-settings:get",
   saveSongSettings: "song-settings:save",

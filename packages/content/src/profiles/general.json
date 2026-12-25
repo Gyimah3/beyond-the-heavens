@@ -18,5 +18,9 @@
         "Blessing"
       ]
     }
-  ]
+  ],
+  "children": {
+    "group": "How old are the children?",
+    "ages": {}
+  }
 }
