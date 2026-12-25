@@ -1,6 +1,6 @@
 # The suite
 
-What Beyond the Heavens will contain, and where each thing goes. Only Worship exists today. Each other part gets its own design before it is built.
+What Beyond the Heavens will contain, and where each thing goes. Worship and the first version of Children exist today. Each other part gets its own design before it is built.
 
 One card on the home screen is one kind of person doing one job. An activity goes where the person who does it would look for it.
 
@@ -45,10 +45,41 @@ Other activities need no part of their own: a choir is a group, a communion serv
 | Bible & Prayer    | Show a study                  | Lead groups      | Main place                  |
 | Church management | Announcements, check-in       | Main place       | Own details, events, giving |
 
+## Phones
+
+A phone helps. It never runs the service, so losing one changes nothing on the projector.
+
+| Step           | What people get                                                                 | Android | iPhone        |
+| -------------- | ------------------------------------------------------------------------------- | ------- | ------------- |
+| 1. Remote      | Change slides, read notes, see what comes next, and send a file to the operator | Browser | Browser       |
+| 2. Member page | Announcements, order of service, prayer requests, lessons at home, later giving | Browser | Browser       |
+| 3. Store apps  | The same pages, with notifications and easier pairing                           | First   | After Android |
+
+The remote needs only the network of the church, not the internet. The member page needs logins, so it comes together with Church management. Store apps wait until churches use the first two every week.
+
+### Send to the operator
+
+Someone has a photo, a poster or a few words that the church should see now. It has three ways in:
+
+- **On the computer:** drop a file on the operator screen, or paste it. This needs no phone, so it is built first.
+- **From a phone that the operator approved:** take or choose a photo, add words, send.
+- **From the member page**, later, for leaders who are not in the room.
+
+What happens then:
+
+1. It lands in a tray called Arrived, with the name of the phone. **Nothing reaches the projector by itself.** A quiet mark tells the operator, without covering their work.
+2. The operator sees it as the church would see it, and can add a heading or words below, beside or on the picture, with a background behind them so they can be read. They can also turn or crop it, and draw an arrow, a circle or a highlight.
+3. They show it now, add it to the order of service, keep it, or delete it.
+
+Limits: pictures, short videos, PDF pages and plain text, each with a largest size. Files are checked and copied by the app, and are never opened as programs. The remote can send files and commands, but cannot look through the files of the computer. What was not kept is deleted after the service.
+
 ## Order
 
 1. Finish Worship: Bible, order of service, slides.
 2. Children in class: lessons, quizzes and songs. No accounts yet. Ten lessons are ready; lessons that a church writes itself come next.
-3. Church management without giving, together with logins, sync and the web version.
-4. Bible & Prayer, and the member page.
-5. Giving. Online payments need a payment company and differ in each country.
+3. A trial in a real church: a rehearsal, a meeting in the week, then a service.
+4. Send to the operator, first on the computer, then with the phone remote.
+5. Church management without giving, together with logins, sync and the web version.
+6. Bible & Prayer, and the member page.
+7. Store apps, Android first.
+8. Giving. Online payments need a payment company and differ in each country.
