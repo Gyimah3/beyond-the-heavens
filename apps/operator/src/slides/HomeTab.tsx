@@ -207,7 +207,7 @@ export function LetterTools({ editor, style }: Omit<TabProps, "actions">) {
                     <b style={{ fontFamily: fontFamily(one) }}>{en.fontNames[one]}</b>
                   </Item>
                 ))}
-                {fonts && fonts.length > 0 && <h3>{en.fontsHere}</h3>}
+                {fonts && fonts.length > 0 && <h2>{en.fontsHere}</h2>}
                 {fonts?.map((one) => (
                   <Item key={one} label="" on={font === one} onPress={choose(one)}>
                     <b style={{ fontFamily: fontFamily(one) }}>{one}</b>
@@ -465,7 +465,7 @@ export function ArrangeMenu({ editor, actions }: Pick<TabProps, "editor" | "acti
         };
         return (
           <>
-            <h3>{say.orderObjects}</h3>
+            <h2>{say.orderObjects}</h2>
             {(
               [
                 ["front", "Ctrl+Shift+]"],
@@ -483,7 +483,7 @@ export function ArrangeMenu({ editor, actions }: Pick<TabProps, "editor" | "acti
                 onPress={run(() => editor.order(how))}
               />
             ))}
-            <h3>{say.groupObjects}</h3>
+            <h2>{say.groupObjects}</h2>
             <Item
               icon="group"
               label={say.group}
@@ -497,7 +497,7 @@ export function ArrangeMenu({ editor, actions }: Pick<TabProps, "editor" | "acti
               disabled={!isGroup}
               onPress={run(editor.ungroup)}
             />
-            <h3>{say.positionObjects}</h3>
+            <h2>{say.positionObjects}</h2>
             <div className="menu-tools">
               {(["left", "center", "right", "top", "middle", "bottom"] as const).map((how) => (
                 <Tool

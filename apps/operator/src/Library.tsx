@@ -102,6 +102,16 @@ export function Library(props: SearchProps) {
     bible: query.trim() === "" ? en.bibleHint : en.noVerses,
   }[only];
 
+  // The same number is another hymn in another hymnal, so say which one this is.
+  const typedNumber = /^\d+[a-z]?$/i.test(query.trim());
+  const hymnals = new Set(
+    typedNumber
+      ? results?.flatMap((found) =>
+          found.kind === "song" ? found.numbers.map(({ hymnal }) => hymnal) : [],
+        )
+      : [],
+  );
+
   return (
     <>
       <input
@@ -178,6 +188,7 @@ export function Library(props: SearchProps) {
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- lets the keyboard scroll it
         <div className="results" tabIndex={0}>
           {results?.length === 0 && <output>{none}</output>}
+          {hymnals.size > 0 && <p>{en.numbersFrom([...hymnals].join(", "))}</p>}
           <ul id="results" ref={list} role="listbox" aria-label={en.onlyShort[only]}>
             {results?.map((found, position) => (
               <li

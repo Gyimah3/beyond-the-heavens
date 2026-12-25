@@ -461,6 +461,9 @@ function scaleObject(object: SlideObject, from: Size, to: Size): SlideObject {
   return object.frame ? { ...object, frame: rescale(object.frame, from, to) } : object;
 }
 
+/** Belongs to the design, so it cannot be chosen on a slide. */
+export const isDecor = ({ id }: Pick<DrawnObject, "id">): boolean => id.startsWith("decor ");
+
 export function decorOf(slide: PresentationSlide, design: Design, size: Size): SlideObject[] {
   const { decor = {} } = design;
   const objects = decor[slide.decor ?? slide.layout] ?? (slide.decor ? undefined : decor["all"]);

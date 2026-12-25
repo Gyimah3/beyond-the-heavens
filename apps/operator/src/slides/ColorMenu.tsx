@@ -95,7 +95,7 @@ export function ColorChoices({ colors, value, none, onChange }: ColorChoicesProp
           <span>{none}</span>
         </button>
       )}
-      <h3>{say.themeColors}</h3>
+      <h2>{say.themeColors}</h2>
       <div className="swatches">
         {shades.map((shade) =>
           themeColors.map((name) =>
@@ -103,7 +103,7 @@ export function ColorChoices({ colors, value, none, onChange }: ColorChoicesProp
           ),
         )}
       </div>
-      <h3>{say.otherColors}</h3>
+      <h2>{say.otherColors}</h2>
       <div className="swatches">
         {plain.map((hex) => swatch(hex, say.colorNames[hex as keyof typeof say.colorNames]))}
       </div>

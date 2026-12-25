@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { currentSlide, nextIndex } from "@bth/core";
 import type { LiveCommand, LiveState, Slide } from "@bth/core";
 import { en, PageScreen, Screen } from "@bth/ui";
+import { isWarning } from "../liveStatus";
 import { editorWords as say, Tool } from "./controls";
 
 interface PresenterViewProps {
@@ -58,7 +59,7 @@ export function PresenterView(props: PresenterViewProps) {
         <figure data-testid="live" className="live" data-reaching={reaching}>
           <figcaption>
             <strong>{en.live}</strong>
-            <output>{status}</output>
+            <output data-warning={isWarning(status)}>{status}</output>
           </figcaption>
           <div className="frame">
             {live && (now || live.cover !== "none") ? (

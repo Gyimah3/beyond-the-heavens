@@ -271,7 +271,7 @@ function OutlineTools({ editor, first }: { editor: Editor; first: SlideObject })
         <Menu named icon="line" label={say.lineStyle}>
           {(close) => (
             <>
-              <h3>{say.thickness}</h3>
+              <h2>{say.thickness}</h2>
               {widths.map((width) => (
                 <Item
                   key={width}
@@ -285,7 +285,7 @@ function OutlineTools({ editor, first }: { editor: Editor; first: SlideObject })
                   <i className="line-sample" style={{ height: width }} />
                 </Item>
               ))}
-              <h3>{say.dashes}</h3>
+              <h2>{say.dashes}</h2>
               {([undefined, "dash", "dot"] as const).map((dash) => (
                 <Item
                   key={`${dash}`}

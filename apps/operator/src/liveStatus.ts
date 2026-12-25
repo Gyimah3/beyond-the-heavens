@@ -7,6 +7,9 @@ export function isUnseen(live: LiveState | null, output: ProjectorStatus["output
   return output === "off" && live !== null && live.deck !== null;
 }
 
+/** Whether a line on what the church sees says that nobody does. */
+export const isWarning = (status: string): boolean => status === en.nobodySees;
+
 /** One short line on what the church sees. A missing projector matters more than anything else. */
 export function liveStatus(live: LiveState | null, { output, choice }: ProjectorStatus): string {
   if (output === "disconnected") return en.projectorIsMissing;

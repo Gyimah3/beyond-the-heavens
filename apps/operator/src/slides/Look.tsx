@@ -124,7 +124,7 @@ export function BackgroundMenu({ editor, actions, look }: BackgroundMenuProps) {
     <Menu large icon="background" label={say.background} className="background-menu">
       {(close) => (
         <>
-          <h3>{say.backgroundFor(state.slides.length)}</h3>
+          <h2>{say.backgroundFor(state.slides.length)}</h2>
           <Item
             icon="close"
             label={say.backgroundOfDesign}

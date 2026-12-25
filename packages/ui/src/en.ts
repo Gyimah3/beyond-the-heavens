@@ -202,7 +202,7 @@ export const en = {
   tellLesson: "Tell the lesson",
   changeLesson: "Change",
   lessonName: "Name of the lesson",
-  lessonNameHint: "Such as: Ruth stays with Naomi",
+  lessonNameHint: "Such as: Ruth and Naomi",
   backToEditing: "Back to editing",
   pages: "Pages",
   quizTab: (count: number) => (count > 0 ? `Quiz (${count})` : "Quiz"),
@@ -432,6 +432,8 @@ export const en = {
   onlyShort: { all: "All", songs: "Songs", bible: "Bible", slides: "Slides" },
   bibleVersion: "Bible version",
   version: (short: string, name: string) => (name.startsWith(short) ? name : `${short}, ${name}`),
+  numbersFrom: (hymnals: string) =>
+    `Numbers here are from ${hymnals}. Other hymnals count in their own way.`,
   nothingFound: "Nothing has those words. Try fewer words.",
   noVerses: "No verse has those words. Try fewer words, or another version.",
   bibleHint: "Type a place, such as john 3 16, or words that you remember.",

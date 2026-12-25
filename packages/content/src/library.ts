@@ -1,6 +1,7 @@
 import type { Age, ChurchPage, ServiceTemplate, SlideTemplate } from "@bth/core";
 import christInSong from "./books/christ-in-song.json";
 import general from "./books/general.json";
+import wellKnown from "./books/well-known.json";
 import adventist from "./profiles/seventh-day-adventist.json";
 import anyChurch from "./profiles/general.json";
 import churchSlides from "./slides/church.json";
@@ -46,7 +47,7 @@ export interface Profile {
   };
 }
 
-export const books: Book[] = [general, christInSong];
+export const books: Book[] = [general, wellKnown, christInSong];
 export const profiles = [anyChurch, adventist] as Profile[];
 
 /** All templates for slides that a church can choose from, those that it needs most first. */

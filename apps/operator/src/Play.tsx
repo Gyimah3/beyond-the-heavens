@@ -170,6 +170,10 @@ export function Play(props: PlayProps) {
   );
 }
 
+/** Below a long question, the reason and the way on would come outside a small window. */
+const bringIntoSight = (element: HTMLElement | null) =>
+  element?.scrollIntoView({ block: "nearest" });
+
 interface GameProps {
   age: Age;
   still: boolean;
@@ -317,7 +321,12 @@ function AskGame(props: GameProps & { questions: QuizQuestion[]; bubbles: boolea
         ) : null}
       </output>
       {game.isTold && (
-        <button type="button" className="play-main" onClick={() => play({ type: "next" })}>
+        <button
+          ref={bringIntoSight}
+          type="button"
+          className="play-main"
+          onClick={() => play({ type: "next" })}
+        >
           {game.at === game.rounds.length - 1 ? en.alone.seeStars : en.nextQuestion}
         </button>
       )}

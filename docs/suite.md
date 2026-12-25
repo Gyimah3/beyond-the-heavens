@@ -83,3 +83,12 @@ Limits: pictures, short videos, PDF pages and plain text, each with a largest si
 6. Bible & Prayer, and the member page.
 7. Store apps, Android first.
 8. Giving. Online payments need a payment company and differ in each country.
+
+## A hymn collection for everyone
+
+We are collecting the hymns ourselves, because we found no open source that is complete and says what may be shared. Later we want to offer the collection to other developers as an API.
+
+1. Every hymn names its author, translator, source and why it may be shared. A hymn without that is left out.
+2. Hymnals of a country or a language come in when their publisher agrees, or when they are old enough to be free.
+3. The numbers of a hymnal belong to that hymnal. We add them only with permission, or from a book that is free.
+4. The API comes after people have compared the hymns with printed books, so that mistakes do not spread. It gives only what may be shared. The app never needs it during a service.
