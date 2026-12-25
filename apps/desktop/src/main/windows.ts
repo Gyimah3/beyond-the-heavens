@@ -21,6 +21,8 @@ const webPreferences = (page: Page) => ({
   nodeIntegration: false,
   // The projector must keep drawing while other windows are in front of it.
   backgroundThrottling: false,
+  // The Paste button of the slide editor. Without it only the keys can paste.
+  enableDeprecatedPaste: page === "operator",
 });
 
 export function createOperatorWindow(area: Rectangle): BrowserWindow {

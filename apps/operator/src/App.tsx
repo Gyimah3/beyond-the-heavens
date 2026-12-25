@@ -6,8 +6,11 @@ import {
   chapterItemId,
   chapterSlides,
   currentSlide,
+  designOf,
+  findDesign,
   findTheme,
   itemAfter,
+  newSlide,
   plainLook,
   presentationItemId,
   presentationSlides,
@@ -23,7 +26,6 @@ import type {
   LiveCommand,
   Picture,
   Presentation,
-  PresentationSlide,
   Service,
   ServiceContent,
   ServiceItem,
@@ -60,7 +62,8 @@ import { partName, ServicePanel } from "./ServicePanel";
 import { Children, firstChildrenState } from "./Children";
 import { SettingsPanel } from "./SettingsPanel";
 import { commandForKey, createBounceFilter } from "./shortcuts";
-import { newSlide, SlidesEditor } from "./SlidesEditor";
+import { PresenterView } from "./slides/PresenterView";
+import { SlideEditor } from "./slides/SlideEditor";
 import { SongEditor } from "./SongEditor";
 import { songNumbers } from "./songNumbers";
 import { textToSlides } from "./textToSlides";
@@ -164,6 +167,10 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const searchBox = useRef<HTMLInputElement>(null);
   const lastOpened = useRef("");
   const slideList = useRef<HTMLOListElement>(null);
+  /** The presenter view covers everything else while someone speaks. */
+  const [presenting, setPresenting] = useState(false);
+  /** The slides as the church got them last. */
+  const [shown, setShown] = useState<Presentation | null>(null);
 
   const shownSong = view === "edit" ? edited : isText ? null : song;
   const shownSlides = view === "edit" || isText ? null : presentation;
@@ -178,7 +185,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     }
     if (shownSlides) {
       const { id, title } = shownSlides;
-      const made = presentationSlides(shownSlides, look);
+      const design = styled ? designOf(styled) : findDesign(shownSlides, themes, settings.theme);
+      const made = presentationSlides(shownSlides, design);
       return { itemId: presentationItemId(id), kind: "slides", title, slides: made };
     }
     if (shownChapter) {
@@ -229,7 +237,21 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     send(type === "logo" && settings.logo ? { type, picture: settings.logo } : { type });
   };
   const goLive = (from = index) => {
-    if (slides.length > 0) send({ type: "goLive", index: from, deck });
+    if (slides.length === 0) return;
+    send({ type: "goLive", index: from, deck });
+    setShown(presentation);
+  };
+  const deckOf = (of: Presentation): Deck => ({
+    itemId: presentationItemId(of.id),
+    kind: "slides",
+    title: of.title,
+    slides: presentationSlides(of, findDesign(of, themes, settings.theme)),
+  });
+  /** What the presenter sees is what is live, so both begin together. */
+  const present = (of: Presentation, from: number) => {
+    send({ type: "goLive", index: from, deck: deckOf(of) });
+    setShown(of);
+    setPresenting(true);
   };
   const fail = (text: string) => () => setProblem(text);
 
@@ -277,20 +299,11 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     }, fail(en.couldNotOpenSong));
   };
   const slidesSaving = useSaving(bridge.savePresentation, () => setStorageProblem("notSaving"));
-  // Adding a picture takes a moment. Anything typed meanwhile must not be lost.
-  const latestSlides = useRef<Presentation | null>(null);
-  useEffect(() => {
-    latestSlides.current = presentation;
-  });
-  const changeSlides = (how: (before: Presentation) => Presentation) => {
-    if (!latestSlides.current) return;
-    const next = how(latestSlides.current);
-    latestSlides.current = next;
+  const changeSlides = (next: Presentation) => {
     setOpened({ kind: "slides", presentation: next });
     slidesSaving.keep(next);
   };
   const showSlides = (next: Presentation) => {
-    latestSlides.current = next;
     setOpened({ kind: "slides", presentation: next });
     setIsText(false);
     setSelected(0);
@@ -307,25 +320,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const beginSlides = () => {
     const id = crypto.randomUUID();
     lastOpened.current = id;
-    showSlides({ id, title: "", slides: [newSlide("title")] });
+    showSlides({ id, title: "", slides: [newSlide("title", () => crypto.randomUUID())] });
     setView("slides");
-  };
-  const deleteSlide = (slide: PresentationSlide) => {
-    const position = presentation?.slides.indexOf(slide) ?? 0;
-    changeSlides((before) => ({
-      ...before,
-      slides: before.slides.filter(({ id }) => id !== slide.id),
-    }));
-    setSelected(Math.max(0, Math.min(position, slides.length - 2)));
-    const undo = () => {
-      changeSlides((before) => ({
-        ...before,
-        slides: before.slides.toSpliced(position, 0, slide),
-      }));
-      setSelected(position);
-      setNotice(null);
-    };
-    setNotice({ text: en.slideDeleted, undo });
   };
   const deleteAllSlides = () => {
     if (!presentation) return;
@@ -559,7 +555,9 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       return;
     }
     if (!song) {
-      changeSlides(({ theme: _old, ...plain }) => (id ? { ...plain, theme: id } : plain));
+      if (!presentation) return;
+      const { theme: _old, ...plain } = presentation;
+      changeSlides(id ? { ...plain, theme: id } : plain);
       return;
     }
     const { theme: _old, ...plain } = song;
@@ -652,37 +650,6 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     const picture = await addOtherPicture(file);
     if (picture) changeSettings({ logo: picture.id });
   };
-  /** Each becomes a slide, or one goes into a slide that is there. */
-  const addSlidePictures = async (files: File[], into?: string) => {
-    const wanted = latestSlides.current?.id;
-    let at = index;
-    // PowerPoint calls its pictures Slide1, Slide2 and Slide10.
-    const inOrder = files.toSorted((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
-    for (const file of inOrder) {
-      // One after the other, because a phone's pictures are large.
-      const picture = await addOtherPicture(file);
-      if (latestSlides.current?.id !== wanted) return;
-      if (!picture) continue;
-      if (into) {
-        changeSlides((before) => ({
-          ...before,
-          slides: before.slides.map((one) => {
-            return one.id === into ? { ...one, picture: picture.id } : one;
-          }),
-        }));
-        continue;
-      }
-      const here = latestSlides.current?.slides[at];
-      const isBlank = here !== undefined && slideName(here) === "" && !here.picture;
-      if (!isBlank) at += 1;
-      const added = { ...newSlide("picture"), picture: picture.id };
-      changeSlides((before) => ({
-        ...before,
-        slides: before.slides.toSpliced(at, isBlank ? 1 : 0, added),
-      }));
-      setSelected(at);
-    }
-  };
   const importSongs = () => {
     bridge.importSongs().then((report) => {
       if (!report) return;
@@ -702,9 +669,26 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     );
   };
 
+  const isEditingSlides = place === "worship" && view === "slides" && presentation !== null;
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (place === "welcome") return;
+      if (presenting) {
+        const button = event.target instanceof Element && event.target.closest("button, select");
+        const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+        if (event.key === "Escape") setPresenting(false);
+        if (button && [" ", "Enter"].includes(event.key)) return;
+        const type = commandForKey(event.key === "Enter" ? " " : event.key, {
+          isTextField: false,
+          hasModifier,
+        });
+        if (!type) return;
+        event.preventDefault();
+        if (!isBounce(event.key, event.timeStamp) && !event.repeat) press(type);
+        return;
+      }
+      // The editor has its own keys. There, B and C are letters and not commands.
+      if (isEditingSlides) return;
       if (place === "home" && event.key === "Enter") enterAtHome.current = event.timeStamp;
       const target = event.target instanceof Element ? event.target : null;
       const isTextField = target?.closest("textarea, input, select:open") != null;
@@ -717,7 +701,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
         // At once, because the search box must be there before it can be selected.
         flushSync(() => {
           setPlace("worship");
-          if (view === "settings" || view === "looks" || view === "slides") {
+          if (view === "settings" || view === "looks") {
             setStyled(null);
             setView("songs");
           }
@@ -770,11 +754,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       if (!file) return;
       event.preventDefault();
       if (adding || view === "edit" || place === "welcome") return;
+      if (isEditingSlides || presenting) return;
       setPlace("worship");
-      if (view === "slides") {
-        void addSlidePictures([...(event.dataTransfer?.files ?? [])]);
-        return;
-      }
       setView("looks");
       void addBackground(file);
     };
@@ -928,6 +909,57 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     </div>
   );
 
+  const editedSlides = isEditingSlides ? presentation : null;
+  if (editedSlides || presenting) {
+    const isOurs =
+      editedSlides !== null && live?.deck?.itemId === presentationItemId(editedSlides.id);
+    return (
+      <>
+        {editedSlides && (
+          <SlideEditor
+            key={editedSlides.id}
+            {...{ themes, pictures, adding, alerts }}
+            presentation={editedSlides}
+            start={slides[index]?.id}
+            churchTheme={settings.theme}
+            isSaved={slidesSaving.isSaved}
+            active={!presenting}
+            liveSlide={isOurs ? onScreen?.id : undefined}
+            isLiveOlder={isOurs && shown !== editedSlides}
+            projector={<ProjectorPicker status={projector} onChoose={choose} />}
+            onChange={changeSlides}
+            onAddPicture={addOtherPicture}
+            onPresent={present}
+            onUpdateLive={(of) => {
+              send({ type: "update", deck: deckOf(of) });
+              setShown(of);
+            }}
+            onMissing={() => setProblem(en.pictureMissing)}
+            onNew={beginSlides}
+            onOpenFile={() => {}}
+            onSaveFile={() => {}}
+            onDelete={deleteAllSlides}
+            onDone={() => {
+              setSongsVersion((version) => version + 1);
+              setView("songs");
+            }}
+          />
+        )}
+        {presenting && (
+          <PresenterView
+            {...{ live, reaching, still, alerts, covers, send }}
+            title={presentation ? nameOfSlides(presentation) : (live?.deck?.title ?? "")}
+            notesOf={(id) => presentation?.slides.find((one) => one.id === id)?.notes ?? ""}
+            status={liveStatus(live, projector)}
+            projector={<ProjectorPicker status={projector} onChoose={choose} />}
+            onEnd={() => setPresenting(false)}
+            onMissing={noteLost}
+          />
+        )}
+      </>
+    );
+  }
+
   if (place === "children") {
     return (
       <div className="app children-app">
@@ -998,20 +1030,6 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
               onAdd={(file) => void addBackground(file)}
               onExport={() => {
                 bridge.exportTheme(styled).catch(fail(en.couldNotSaveLook));
-              }}
-            />
-          ) : view === "slides" && presentation ? (
-            <SlidesEditor
-              {...{ presentation, index, adding }}
-              isSaved={slidesSaving.isSaved}
-              onChange={changeSlides}
-              onSelect={setSelected}
-              onAddPictures={(files, into) => void addSlidePictures(files, into)}
-              onDeleteSlide={deleteSlide}
-              onDeleteAll={deleteAllSlides}
-              onDone={() => {
-                setSongsVersion((version) => version + 1);
-                setView("songs");
               }}
             />
           ) : (
@@ -1176,6 +1194,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
               {live && (onScreen || live.cover !== "none") ? (
                 <Screen
                   slide={onScreen}
+                  step={live.step}
                   cover={live.cover}
                   textHidden={live.textHidden}
                   logo={live.logo}
@@ -1209,11 +1228,12 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             <div className="deck-title">
               <h2>{nameOfSlides(shownSlides)}</h2>
               <span>{en.slideCount(slides.length)}</span>
-              {view !== "slides" && (
-                <button type="button" className="quiet" onClick={() => setView("slides")}>
-                  {en.editSlides}
-                </button>
-              )}
+              <button type="button" className="quiet" onClick={() => setView("slides")}>
+                {en.editSlides}
+              </button>
+              <button type="button" className="quiet" onClick={() => present(shownSlides, index)}>
+                {en.slideEditor.present}
+              </button>
               {addButton}
             </div>
           )}
@@ -1287,7 +1307,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                         {slide.verse
                           ? en.verse(slide.verse, Number(slide.id.split(".")[1]), isLive)
                           : en.slide(position + 1, isLive)}
-                        {slide.layout && ` ${slideName({ heading: "", ...slide })}`}
+                        {slide.layout && ` ${slide.heading || slide.text.split("\n")[0]}`}
                       </i>
                       {slide.layout ? (
                         <span className="thumbnail" aria-hidden="true">

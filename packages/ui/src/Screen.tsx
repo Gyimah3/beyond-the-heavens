@@ -1,33 +1,29 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 import { isPoint, veil, withoutPoint } from "@bth/core";
-import type { LiveState, Look, Slide } from "@bth/core";
+import type { LiveState, Look, Slide, TransitionKind } from "@bth/core";
 import { Backdrop } from "./Backdrop";
 import { en } from "./en";
 import { largestFittingSize } from "./fitText";
+import { fontFamily } from "./fontFamily";
 import { Mark } from "./Mark";
+import { PageView } from "./PageView";
 import { pictureUrl } from "./pictureUrl";
 import { QuizScreen } from "./QuizScreen";
 import "./screen.css";
 
+/** Seconds that slides take to melt into each other, unless a slide says something else. */
+const FADE = 0.7;
 const SMALLEST_TEXT = 1;
 /** Largest text at the usual size, as a share of the screen's height. */
 const LARGEST_TEXT = 0.14;
 /** Lines stay whole when their letters can be at least this share of the size with breaks. */
 const KEEP_LINES_FROM = 0.7;
 
-/** Inter comes with the app. Windows and macOS have the others, and Linux uses its nearest one. */
-const fonts: Record<string, string> = {
-  clear: 'Inter, "Avenir Next", "Segoe UI", system-ui, sans-serif',
-  serif: 'Georgia, "Times New Roman", serif',
-  wide: 'Verdana, "DejaVu Sans", sans-serif',
-};
-
-/** Any other name is a font on this computer. Where it is missing, ours takes its place. */
-export const fontFamily = (font: string) => fonts[font] ?? `"${font}", ${fonts["clear"]}`;
-
 interface ScreenProps {
   slide: Slide | null;
+  /** How many steps of the slide are there. Without it, all of them. */
+  step?: number;
   cover?: LiveState["cover"];
   textHidden?: boolean;
   /** The church's own logo. */
@@ -41,7 +37,10 @@ interface ScreenProps {
 
 /** What the congregation sees. The operator's Preview and Live boxes use it too. */
 export function Screen(props: ScreenProps) {
-  const { slide, cover = "none", textHidden = false, logo = null, still = false } = props;
+  const { slide, step, cover = "none", textHidden = false, logo = null, still = false } = props;
+  const page = textHidden ? undefined : slide?.page;
+  const { kind: change = "fade", time = FADE } = slide?.page?.transition ?? {};
+  const melts = !still && !props.noFade;
   return (
     <div className="screen">
       {cover === "logo" && (
@@ -60,10 +59,18 @@ export function Screen(props: ScreenProps) {
         <div className="screen-slide" data-testid="slide">
           <Layers
             // The colours under a picture do not matter, so the picture alone decides.
-            name={slide.look.picture ?? slide.look.background + slide.look.glow}
-            fade={slide.look.fade && !still && !props.noFade}
+            name={
+              slide.page
+                ? JSON.stringify([slide.look, page])
+                : (slide.look.picture ?? slide.look.background + slide.look.glow)
+            }
+            slide={slide.page && slide.id}
+            change={change}
+            time={time}
+            fade={melts && (slide.page?.transition ? change !== "none" : slide.look.fade)}
           >
             <Backdrop look={slide.look} still={still} onMissing={props.onMissing} />
+            {page && <PageView {...{ page, still, step }} onMissing={props.onMissing} />}
           </Layers>
           <Layers
             name={JSON.stringify([
@@ -78,9 +85,10 @@ export function Screen(props: ScreenProps) {
               // The rest of a quiz changes in its place, without a fade.
               slide.board?.number,
             ])}
-            fade={slide.look.fade && !still && !props.noFade}
+            fade={slide.look.fade && melts}
           >
             {!textHidden &&
+              !slide.page &&
               (slide.board ? (
                 <QuizScreen board={slide.board} still={still} onMissing={props.onMissing} />
               ) : slide.layout ? (
@@ -98,15 +106,29 @@ export function Screen(props: ScreenProps) {
 interface Layer {
   id: number;
   name: string;
+  slide: string | undefined;
+  change: TransitionKind;
   content: ReactNode;
 }
 
-/** When the name changes, the old content melts into the new one. */
-function Layers({ name, fade, children }: { name: string; fade: boolean; children: ReactNode }) {
-  const [layers, setLayers] = useState<Layer[]>([{ id: 0, name, content: children }]);
+interface LayersProps {
+  name: string;
+  fade: boolean;
+  /** The same slide with a change in it always melts, whatever its transition. */
+  slide?: string | undefined;
+  change?: TransitionKind;
+  time?: number;
+  children: ReactNode;
+}
+
+/** When the name changes, the old content makes room for the new one. */
+function Layers({ name, fade, slide, change = "fade", time = FADE, children }: LayersProps) {
+  const first = { id: 0, name, slide, change: "fade" as const, content: children };
+  const [layers, setLayers] = useState<Layer[]>([first]);
   const top = layers.at(-1)!;
   if (top.name !== name) {
-    const next = { id: top.id + 1, name, content: children };
+    const how = top.slide === slide ? "fade" : change;
+    const next = { id: top.id + 1, name, slide, change: how, content: children };
     // Only one old layer stays, so quick changes do not pile up.
     setLayers(fade ? [top, next] : [next]);
   } else if (top.content !== children) {
@@ -119,6 +141,8 @@ function Layers({ name, fade, children }: { name: string; fade: boolean; childre
         key={id}
         className="layer"
         data-state={isTop ? (layers.length > 1 ? "coming" : "there") : "going"}
+        data-change={top.change}
+        style={{ "--time": `${time}s` } as CSSProperties}
         aria-hidden={!isTop}
         onAnimationEnd={(event) => {
           if (isTop && event.target === event.currentTarget) setLayers([top]);
