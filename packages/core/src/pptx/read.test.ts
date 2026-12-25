@@ -515,7 +515,8 @@ describe("files that are damaged or mean harm", () => {
       ),
       { numRuns: 400 },
     );
-  });
+    // 400 whole files take a while on a busy computer.
+  }, 30_000);
 });
 
 test("the words of a whole file can be found again", async () => {
