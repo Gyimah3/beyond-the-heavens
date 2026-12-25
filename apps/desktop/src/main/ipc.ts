@@ -1,12 +1,13 @@
 import { ipcMain } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
-import type { Bibles } from "@bth/content";
+import type { Bibles, Services } from "@bth/content";
 import type { LiveCommand, LiveState } from "@bth/core";
 import {
   channels,
   liveCommandSchema,
   newPictureSchema,
   projectorChoiceSchema,
+  serviceSchema,
   songSchema,
   songSettingsSchema,
   themeSchema,
@@ -57,6 +58,7 @@ interface IpcOptions {
   songs: SongDesk;
   looks: LookDesk;
   bibles: Bibles;
+  services: Services;
 }
 
 const idSchema = z.string().max(100);
@@ -73,7 +75,7 @@ const draftSchema = z.string().max(1_000_000);
 
 /** The only way into the main process from a page. Every handler checks who asks, and for what. */
 export function handleMessages(options: IpcOptions): void {
-  const { output, songs, looks, bibles } = options;
+  const { output, songs, looks, bibles, services } = options;
   const isFrom = (event: IpcMainInvokeEvent, window: BrowserWindow | null) =>
     window !== null &&
     event.sender === window.webContents &&
@@ -128,6 +130,11 @@ export function handleMessages(options: IpcOptions): void {
     const { bible, book, chapter } = chapterSchema.parse(value);
     return bibles.chapter(bible, book, chapter);
   });
+  handle(channels.getServices, operatorOnly, services.list);
+  handle(channels.getService, operatorOnly, (value) => services.get(idSchema.parse(value)));
+  handle(channels.saveService, operatorOnly, (value) => services.save(serviceSchema.parse(value)));
+  handle(channels.deleteService, operatorOnly, (value) => services.remove(idSchema.parse(value)));
+  handle(channels.restoreService, operatorOnly, (value) => services.restore(idSchema.parse(value)));
   handle(channels.getThemes, operatorOnly, looks.themes);
   handle(channels.saveTheme, operatorOnly, (value) => looks.save(themeSchema.parse(value)));
   handle(channels.removeTheme, operatorOnly, (value) => looks.remove(idSchema.parse(value)));

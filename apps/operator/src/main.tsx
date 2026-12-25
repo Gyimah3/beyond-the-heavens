@@ -28,6 +28,8 @@ const [
   bridge.getBibles(),
 ]);
 
+const savedService = savedSettings.service && (await bridge.getService(savedSettings.service));
+
 await loadFont();
 createRoot(document.querySelector("#root")!).render(
   <StrictMode>
@@ -38,6 +40,7 @@ createRoot(document.querySelector("#root")!).render(
       savedSettings={savedSettings}
       profiles={profiles}
       bibles={bibles}
+      savedService={savedService || null}
       savedThemes={themes}
       savedPictures={pictures}
       savedStorageProblem={storageProblem}

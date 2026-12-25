@@ -179,7 +179,7 @@ Seven Bibles are included: [their sources](../../bible-sources.md). References s
 Images (PNG, JPEG, WebP) and video (MP4 with H.264, WebM). Files are copied into the app's library so moving the original breaks nothing. Simple slides: title, text, image, background. Themes set font, size, colour, position and background.
 
 ### Service order
-Create, reorder, duplicate and save. Editable templates come from the church profile. Export to one file with its songs, slides and media, and open it on another computer.
+Create, reorder, copy and save. Every change is saved at once, and the open service is there again after a power cut. New services start from the templates of the church profile. A part may be empty, such as a prayer: then the screen stays as it is. Opening a part only fills the Preview. Export to one file with its songs, slides and media, and open it on another computer.
 
 ### Screens
 - Operator picks which display is the projector; choice is remembered. Stage view with current and next slide is optional on another display.

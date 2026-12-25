@@ -7,7 +7,7 @@ import { Backdrop, en, pictureUrl, Screen } from "@bth/ui";
 import { greeting } from "./greeting";
 import { RecentSongs } from "./RecentSongs";
 
-export type Task = "worship" | "bible" | "text" | "song" | "looks";
+export type Task = "worship" | "service" | "bible" | "text" | "song" | "looks";
 
 /** Each becomes a button once it works. Until then it must not look like one. */
 const laterParts = ["children", "study", "management"] as const;
@@ -95,7 +95,7 @@ export function Home(props: HomeProps) {
         <section>
           <h2>{en.quickStart}</h2>
           <ul>
-            {(["bible", "text", "song", "looks"] as const).map((task) => (
+            {(["service", "bible", "text", "song", "looks"] as const).map((task) => (
               <li key={task}>
                 <button type="button" onClick={() => onTask(task)}>
                   <b>{en.tasks[task]}</b>

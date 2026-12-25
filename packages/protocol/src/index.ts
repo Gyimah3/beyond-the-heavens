@@ -7,6 +7,9 @@ import type {
   LiveState,
   Look,
   Picture,
+  Service,
+  ServiceSummary,
+  ServiceTemplate,
   Song,
   SongNumber,
   Theme,
@@ -108,6 +111,34 @@ export const songSchema: z.ZodType<Song> = z.object({
   theme: z.string().max(100).exactOptional(),
 });
 
+const partText = z.string().max(500);
+const contentSchema = z.discriminatedUnion("kind", [
+  z.object({ kind: z.literal("song"), song: z.string().max(100), title: partText }),
+  z.object({
+    kind: z.literal("bible"),
+    bible: z.string().max(100),
+    book: z.string().max(3),
+    chapter: z.int().min(1).max(150),
+    verse: z.int().min(1).max(200),
+    title: partText,
+  }),
+  z.object({ kind: z.literal("text"), text: z.string().max(100_000), title: partText }),
+]);
+
+export const serviceSchema: z.ZodType<Service> = z.object({
+  id: z.string().min(1).max(100),
+  name: z.string().max(200),
+  items: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(90),
+        label: z.string().max(200),
+        content: contentSchema.nullable(),
+      }),
+    )
+    .max(500),
+});
+
 /** What this church chose. */
 export interface SongSettings {
   /** Empty when the church did not say. */
@@ -123,6 +154,8 @@ export interface SongSettings {
   bible: string;
   /** The picture behind the Logo button. Null shows ours. */
   logo: string | null;
+  /** The service that is open, so it is there again after a power cut. */
+  service: string | null;
 }
 
 export const defaultSongSettings: SongSettings = {
@@ -133,6 +166,7 @@ export const defaultSongSettings: SongSettings = {
   lines: 4,
   bible: "kjv",
   logo: null,
+  service: null,
 };
 
 export const songSettingsSchema: z.ZodType<SongSettings> = z.object({
@@ -143,6 +177,7 @@ export const songSettingsSchema: z.ZodType<SongSettings> = z.object({
   lines: z.int().min(1).max(12),
   bible: z.string().max(100).default("kjv"),
   logo: pictureIdSchema.nullable().default(null),
+  service: z.string().max(100).nullable().default(null),
 });
 
 export interface SongResult {
@@ -224,13 +259,19 @@ export interface OperatorBridge extends LiveBridge {
   importSongs: () => Promise<ImportReport | null>;
   /** Asks for a folder. Returns how many songs were written, or null when the user cancels. */
   exportSongs: () => Promise<number | null>;
-  getProfiles: () => Promise<{ id: string; name: string }[]>;
+  getProfiles: () => Promise<{ id: string; name: string; templates: ServiceTemplate[] }[]>;
   getSongSettings: () => Promise<SongSettings>;
   saveSongSettings: (settings: SongSettings) => Promise<void>;
   getBibles: () => Promise<BibleInfo[]>;
   searchBible: (bible: string, query: string) => Promise<BibleResult[]>;
   /** Null when this Bible does not have it. */
   getChapter: (bible: string, book: string, chapter: number) => Promise<BibleChapter | null>;
+  /** The service that was changed last comes first. */
+  getServices: () => Promise<ServiceSummary[]>;
+  getService: (id: string) => Promise<Service | null>;
+  saveService: (service: Service) => Promise<void>;
+  deleteService: (id: string) => Promise<void>;
+  restoreService: (id: string) => Promise<void>;
   getThemes: () => Promise<Theme[]>;
   /** A theme with an empty id is new. Returns the theme as it was saved. */
   saveTheme: (theme: Theme) => Promise<Theme>;

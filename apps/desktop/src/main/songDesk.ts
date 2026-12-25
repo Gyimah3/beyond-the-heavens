@@ -64,7 +64,7 @@ export function createSongDesk(
       writeSongFiles(all, folder, today);
       return all.length;
     },
-    profiles: () => profiles.map(({ id, name }) => ({ id, name })),
+    profiles: () => profiles.map(({ id, name, templates }) => ({ id, name, templates })),
     settings: readSettings,
     saveSettings: (value) => settings.set("songs", value),
   };
