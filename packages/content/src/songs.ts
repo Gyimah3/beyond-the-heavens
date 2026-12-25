@@ -1,6 +1,7 @@
 import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 import { distanceToPrefix, fold, playOrder, spellOut } from "@bth/core";
 import type { Song, SongNumber, SongSection } from "@bth/core";
+import { books as bundled } from "./library";
 import type { Book } from "./library";
 
 export interface SongResult {
@@ -8,6 +9,8 @@ export interface SongResult {
   title: string;
   author: string;
   numbers: SongNumber[];
+  /** The title in other books, when this one has another. */
+  knownAs?: string;
   /** The line that matches best, or the first one. */
   line: string;
 }
@@ -248,15 +251,43 @@ export function createSongs(db: DatabaseSync): Songs {
         return `${row["sort_title"]}`.startsWith(typed) || plain(firstLine).startsWith(typed);
       };
       const best = rows.filter((row) => isOwn(row) && startsWithTyped(row));
-      const ordered = [...findNumber(typed, hymnals), ...best, ...rows];
+      // The church has this hymn in its own book, so the copy for every church is one too many.
+      const ownStarts = new Set(own.length > 0 ? rows.filter(isOwn).map(startOf) : []);
+      const isSpare = (row: Row) =>
+        untouched.get(`${row["id"]}`) === row["sections"] && ownStarts.has(startOf(row));
+      const otherTitles = new Map(
+        rows.filter(isSpare).map((row) => [startOf(row), `${row["title"]}`]),
+      );
+      const ordered = [
+        ...findNumber(typed, hymnals),
+        ...best,
+        ...rows.filter((row) => !isSpare(row)),
+      ];
       const seen = new Set<SQLOutputValue>();
       return ordered
         .filter(({ id }) => !seen.has(id!) && seen.add(id!))
         .slice(0, MOST_RESULTS)
-        .map((row) => toResult(row, words));
+        .map((row) => {
+          const knownAs = isOwn(row) ? otherTitles.get(startOf(row)) : undefined;
+          return { ...toResult(row, words), ...(knownAs ? { knownAs } : {}) };
+        });
     },
   };
 }
+
+/** The hymns for every church, just as they came with the app. */
+const untouched = new Map(
+  bundled
+    .filter(({ hymnal }) => hymnal === null)
+    .flatMap(toSongs)
+    .map(({ id, sections }) => [id, JSON.stringify(sections)]),
+);
+
+/** Enough words to know a hymn by, also when two books differ a little. */
+const startOf = (row: Row) =>
+  plain(toSong(row).sections[0]?.text ?? "")
+    .replaceAll(" ", "")
+    .slice(0, 25);
 
 /** Folded words with single spaces, which is also safe inside a search. */
 function plain(text: string): string {

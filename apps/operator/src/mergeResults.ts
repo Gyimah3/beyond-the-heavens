@@ -41,7 +41,13 @@ export function mergeResults(
   const phrases = allVerses.filter(({ match }) => isExact && match === "phrase");
   // Up to the last title that starts with the typed words. The songs are in the best order already.
   const isStart = ({ title }: Found) => typed !== "" && plain(title).startsWith(typed);
-  const starting = allSongs.slice(0, allSongs.slice(0, FIRST).findLastIndex(isStart) + 1);
+  const startCount =
+    songs
+      .slice(0, FIRST)
+      .findLastIndex(({ title, knownAs }) =>
+        [title, knownAs ?? ""].some((name) => typed !== "" && plain(name).startsWith(typed)),
+      ) + 1;
+  const starting = allSongs.slice(0, startCount);
   const ordered = [
     // The church made these itself, so their name is what it looks for.
     ...allSlides.filter(isStart),

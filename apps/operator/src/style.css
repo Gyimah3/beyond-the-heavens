@@ -1867,6 +1867,19 @@ header strong {
   display: none;
 }
 
+/* As wide as their longest words, so nothing moves from step to step. */
+.quiz-footer .go {
+  width: 17.5rem;
+}
+
+.quiz-footer .skip {
+  width: 11rem;
+}
+
+.quiz-footer .skip[data-shown="false"] {
+  visibility: hidden;
+}
+
 @media (width < 1000px), (height < 620px) {
   .class {
     grid-template-columns: 17rem minmax(0, 1fr);

@@ -63,6 +63,40 @@ test("a story is told in simple words, with notes only for the teacher", async (
   await expect(button(operator, "Home")).toBeInViewport({ ratio: 1 });
 });
 
+for (const [width, height] of [
+  [1280, 800],
+  [800, 500],
+] as const) {
+  test(`the buttons under a quiz stay in place at ${width} by ${height}`, async ({ launch }) => {
+    const { electron, operator } = await launch("stay");
+    await electron.evaluate(
+      ({ BrowserWindow }, size) =>
+        BrowserWindow.getAllWindows()[0]?.setContentSize(size.width, size.height),
+      { width, height },
+    );
+    await expect.poll(() => operator.evaluate(() => innerWidth)).toBe(width);
+    await openChildren(operator);
+    await startQuiz(operator, "7 to 9");
+    const places = () =>
+      operator
+        .locator("footer button:is(.go, div:last-child > *)")
+        .evaluateAll((all) =>
+          all
+            .map((one) => one.getBoundingClientRect())
+            .map(({ x, y, width: wide }) => [x, y, wide].map(Math.round).join()),
+        );
+    const reading = await places();
+    expect(reading).toHaveLength(4);
+    await expect(button(operator, "Next question")).toBeHidden();
+    await button(operator, "Start the clock").click();
+    await expect(button(operator, "Next question")).toBeVisible();
+    expect(await places()).toEqual(reading);
+    await operator.keyboard.press("1");
+    await expect(button(operator, "Right! Give the points")).toBeVisible();
+    expect(await places()).toEqual(reading);
+  });
+}
+
 test("an Adventist church finds its own classes and way of teaching", async ({ launch }) => {
   const { operator } = await launch("stay");
   await button(operator, "Skip").click();

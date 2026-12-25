@@ -193,6 +193,23 @@ describe("bundled hymns", () => {
     );
   });
 
+  test("a church with its own hymnal does not see the same hymn twice", () => {
+    songs.addBooks(books);
+    const own = profiles.find(({ id }) => id === "seventh-day-adventist")!.hymnals;
+    for (const query of ["holy holy holy", "blessed assurance", "abide with me"]) {
+      expect(find(query, own).filter((id) => id.startsWith("general:"))).toEqual([]);
+    }
+    expect(songs.search("holy holy holy", own)[0]).toMatchObject({
+      id: "christ-in-song-1908:327",
+      knownAs: "Holy, Holy, Holy",
+    });
+    expect(find("joy to the world", own)).toContain("general:joy-to-the-world");
+    // What the church changed is its own, and stays in sight.
+    const holy = songs.get("general:holy-holy-holy")!;
+    songs.save({ ...holy, sections: holy.sections.slice(0, 2) });
+    expect(find("holy holy holy", own)).toContain("general:holy-holy-holy");
+  });
+
   test("are complete and clean", () => {
     songs.addBooks(books);
     for (const song of songs.all()) {
