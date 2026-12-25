@@ -453,7 +453,7 @@ export function SlideEditor(props: SlideEditorProps) {
         <button
           type="button"
           className="go"
-          title={`${say.fromHere} (${keysOf("Shift+F5")})`}
+          title={`${say.presentHint} (${keysOf("Shift+F5")})`}
           onClick={() => present("here")}
         >
           {say.present}

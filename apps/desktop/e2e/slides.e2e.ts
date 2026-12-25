@@ -241,7 +241,7 @@ test("another design changes every slide, also the words that are there", async 
   expect(colors[0]).not.toBe("rgb(255, 255, 255)");
   expect(colors[1]).toBe(colors[0]);
   await operator.keyboard.press("ControlOrMeta+z");
-  await expect(button(operator, "Look of the church")).toHaveAttribute("aria-pressed", "true");
+  await expect(button(operator, "Theme of the church")).toHaveAttribute("aria-pressed", "true");
 });
 
 test("a table grows with Tab, and its rows and columns can go", async ({ launch }) => {
@@ -285,7 +285,7 @@ test("everything is still there after a power cut", async ({ launch, folder }) =
   await expect(objects(operator).first()).toHaveText("Camp meeting");
   // Pictures of slides must not clutter the backgrounds.
   await button(operator, "Back").click();
-  await button(operator, "Look").click();
+  await button(operator, "Theme").click();
   await expect(button(operator, "one")).toHaveCount(0);
 });
 
@@ -315,7 +315,7 @@ test("slides are part of a service, and have their own look", async ({ launch })
   await button(operator, "Back").click();
   const preview = operator.getByTestId("preview");
   await expect(preview).toContainText("Welcome home");
-  await button(operator, "Look").click();
+  await button(operator, "Theme").click();
   await button(operator, "Only these slides").click();
   await button(operator, "Plain black").click();
   const background = preview.locator(".backdrop").last();
@@ -382,7 +382,7 @@ test("a slide can be made with the keyboard alone", async ({ launch }) => {
 
 test("what is chosen in the slide editor can be read in the light look too", async ({ launch }) => {
   const { operator } = await launch();
-  await button(operator, "Light screen").click();
+  await button(operator, "Light mode").click();
   await beginSlides(operator, "Light");
   for (const name of ["Home", "Design", "Transitions"]) {
     await tab(operator, name);
@@ -408,7 +408,7 @@ test("the slide editor is accessible and fits a small window", async ({ launch }
   }
   await setSize(app, 800, 500);
   await tab(operator, "Home");
-  for (const name of ["Back", "New slide", "Slide Show"]) {
+  for (const name of ["Back", "New slide", "Go Live with notes"]) {
     await expect(button(operator, name)).toBeInViewport({ ratio: 1 });
   }
   expect(await canvas(operator).evaluate((one) => one.clientHeight)).toBeGreaterThan(200);

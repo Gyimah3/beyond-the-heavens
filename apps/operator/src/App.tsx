@@ -1022,7 +1022,12 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
           <h1>{{ settings: en.settings, children: en.children, worship: en.appName }[place]}</h1>
         </>
       )}
-      <button type="button" className="quiet" onClick={() => setAppLook(otherLook)}>
+      <button
+        type="button"
+        className="quiet"
+        title={en.modeHint}
+        onClick={() => setAppLook(otherLook)}
+      >
         {otherLook === "daylight" ? en.daylightLook : en.serviceLook}
       </button>
       {place === "home" && (
@@ -1037,7 +1042,13 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const covers = (
     <div>
       {toggles.map(({ type, label, shortcut, on }) => (
-        <button key={type} type="button" aria-pressed={on} onClick={() => press(type)}>
+        <button
+          key={type}
+          type="button"
+          title={en.coverHints[type]}
+          aria-pressed={on}
+          onClick={() => press(type)}
+        >
           {label}
           <kbd aria-hidden="true">{shortcut}</kbd>
         </button>
@@ -1403,7 +1414,12 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
               <button type="button" className="quiet" onClick={() => setView("slides")}>
                 {en.editSlides}
               </button>
-              <button type="button" className="quiet" onClick={() => present(shownSlides, index)}>
+              <button
+                type="button"
+                className="quiet"
+                title={en.slideEditor.presentHint}
+                onClick={() => present(shownSlides, index)}
+              >
                 {en.slideEditor.present}
               </button>
               {addButton}
@@ -1509,6 +1525,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
           <button
             type="button"
             className="go"
+            title={en.goLiveHint}
             disabled={slides.length === 0}
             onClick={() => goLive()}
           >

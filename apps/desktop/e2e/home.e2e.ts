@@ -69,7 +69,7 @@ test("home leads to every task and Home leads back, with one key or click", asyn
   await operator.keyboard.press("Enter");
   await expect(operator.getByLabel("Search songs")).toBeVisible();
   for (const [task, shown] of [
-    ["Show a message", "Text to show"],
+    ["Show a quick text", "Text to show"],
     ["Add a song", "Title"],
   ] as const) {
     await button(operator, "Home").click();
@@ -77,7 +77,7 @@ test("home leads to every task and Home leads back, with one key or click", asyn
     await expect(operator.getByLabel(shown, { exact: true })).toBeVisible();
   }
   await button(operator, "Home").click();
-  await button(operator, "Choose a look").click();
+  await button(operator, "Choose a theme").click();
   await expect(button(operator, "River")).toBeVisible();
   await button(operator, "Home").click();
   await operator.keyboard.press("/");
@@ -89,7 +89,7 @@ test("going home never throws away a song that is not saved", async ({ launch })
   await button(operator, "New song").click();
   await operator.getByLabel("Title", { exact: true }).fill("River of Light");
   await button(operator, "Home").click();
-  await button(operator, "Choose a look").click();
+  await button(operator, "Choose a theme").click();
   await expect(operator.getByLabel("Title", { exact: true })).toHaveValue("River of Light");
   await expect(operator.getByText("Save or cancel this first")).toBeVisible();
 });
@@ -187,7 +187,7 @@ test("welcome, home and settings are accessible and fit a small window", async (
   await check("Finish");
   await button(operator, "Finish").click();
   await check("Start");
-  await button(operator, "Light screen").click();
+  await button(operator, "Light mode").click();
   await check("Start");
   await button(operator, "Settings").click();
   await check("Home");

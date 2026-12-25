@@ -15,7 +15,7 @@ export const slideEditor = {
   groups: {
     clipboard: "Clipboard",
     slides: "Slides",
-    slideLook: "Look",
+    slideLook: "Theme",
     font: "Font",
     paragraph: "Paragraph",
     drawing: "Drawing",
@@ -41,10 +41,11 @@ export const slideEditor = {
     shape: "Shape",
     picture: "Picture",
     crop: "Crop",
-    look: "Look",
+    look: "Theme",
     rows: "Rows and columns",
   },
-  present: "Slide Show",
+  present: "Go Live with notes",
+  presentHint: "The church sees the slides. You see your notes.",
   backHint: "Back to the main window. Your work is saved.",
   addHint: "Go back, with these slides in the order of service",
   showInService: "Show in service",
@@ -279,7 +280,7 @@ export const slideEditor = {
   sizeNames: { x: "Left", y: "Top", width: "Width", height: "Height" },
   rotation: "Rotation",
 
-  churchLook: "Look of the church",
+  churchLook: "Theme of the church",
   fileDesign: "From the file",
   background: "Background",
   backgroundFor: (slides: number) =>
@@ -335,7 +336,7 @@ export const slideEditor = {
   gallery: {
     about: "Choose what the slides are for. Everything in them can be changed.",
     blank: "Blank",
-    blankAbout: "Empty slides in the look of your church.",
+    blankAbout: "Empty slides in the theme of your church.",
     preview: "Preview",
     designs: "Designs",
     hint: "The words are examples. A place that stays empty never shows on the projector.",

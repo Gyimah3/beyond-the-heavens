@@ -167,7 +167,7 @@ test("a look and the lines on a slide change the next song, not the live one", a
   const slide = output.locator(".backdrop").last();
   await expect(slide).toHaveCSS("background-color", "rgb(10, 22, 50)");
 
-  await operator.getByRole("button", { name: "Look", exact: true }).click();
+  await operator.getByRole("button", { name: "Theme", exact: true }).click();
   await button(operator, "Plain black").click();
   await button(operator, "Settings").click();
   await operator.getByLabel("Most lines on a slide").selectOption("2");

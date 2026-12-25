@@ -62,7 +62,7 @@ test("a PowerPoint file opens as slides, says what is missing, and stays", async
   await expect(objects(operator).filter({ hasText: "Grace for today" })).toBeVisible();
 
   const output = await openOutput(app);
-  await button(operator, "Slide Show").click();
+  await button(operator, "Go Live with notes").click();
   await expect(pageOf(output)).toContainText("Grace for today");
   await expect(pageOf(output)).not.toContainText("Speak slowly");
   const shown = pageOf(output).locator("img");

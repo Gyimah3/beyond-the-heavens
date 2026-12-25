@@ -57,7 +57,7 @@ export function ServicePanel(props: ServicePanelProps) {
             onChange((before) => ({ ...before, name }));
           }}
         />
-        <button type="button" onClick={props.onAll}>
+        <button type="button" title={en.allServicesHint} onClick={props.onAll}>
           {en.allServices}
         </button>
       </div>
@@ -150,11 +150,19 @@ export function ServicePanel(props: ServicePanelProps) {
                     {en.moveDown}
                   </button>
                   {item.content && item.label.trim() !== "" && (
-                    <button type="button" onClick={() => props.onEmpty(item)}>
+                    <button
+                      type="button"
+                      title={en.emptyPartHint}
+                      onClick={() => props.onEmpty(item)}
+                    >
                       {en.emptyPart}
                     </button>
                   )}
-                  <button type="button" onClick={() => props.onRemove(item)}>
+                  <button
+                    type="button"
+                    title={en.removePartHint}
+                    onClick={() => props.onRemove(item)}
+                  >
                     {en.removePart}
                   </button>
                 </div>
@@ -180,7 +188,12 @@ export function ServicePanel(props: ServicePanelProps) {
         </form>
       </div>
       <div className="service-end">
-        <button type="button" disabled={!next} onClick={() => next && onOpen(next)}>
+        <button
+          type="button"
+          title={en.nextPartHint}
+          disabled={!next}
+          onClick={() => next && onOpen(next)}
+        >
           {en.nextPart}
           <kbd aria-hidden="true">N</kbd>
         </button>
