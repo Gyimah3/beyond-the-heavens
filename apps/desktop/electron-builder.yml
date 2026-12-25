@@ -1,0 +1,48 @@
+appId: org.beyondtheheavens.worship
+productName: Beyond Worship
+copyright: Copyright 2026 Beyond the Heavens contributors
+directories:
+  output: dist
+files:
+  - out/**
+  - package.json
+# The build already contains everything, so no node_modules are shipped.
+npmRebuild: false
+publish: null
+extraResources:
+  - from: ../../LICENSE
+    to: LICENSE.txt
+
+electronFuses:
+  runAsNode: false
+  enableNodeOptionsEnvironmentVariable: false
+  enableNodeCliInspectArguments: false
+  enableEmbeddedAsarIntegrityValidation: true
+  onlyLoadAppFromAsar: true
+  resetAdHocDarwinSignature: true
+
+# Unsigned until the project has signing accounts. Drop "-unsigned" from the names only then.
+mac:
+  category: public.app-category.productivity
+  # "-" signs without an identity. Apple silicon refuses to start an app with no signature at all.
+  identity: "-"
+  hardenedRuntime: false
+  target:
+    - target: dmg
+      arch: [arm64, x64]
+    - target: zip
+      arch: [arm64, x64]
+  artifactName: Beyond-Worship-${version}-mac-${arch}-unsigned.${ext}
+win:
+  target:
+    - target: nsis
+      arch: [x64]
+  artifactName: Beyond-Worship-${version}-windows-${arch}-unsigned.${ext}
+nsis:
+  oneClick: true
+  perMachine: false
+linux:
+  category: AudioVideo
+  maintainer: Beyond the Heavens contributors
+  target: [AppImage, deb]
+  artifactName: Beyond-Worship-${version}-linux-${arch}-unsigned.${ext}

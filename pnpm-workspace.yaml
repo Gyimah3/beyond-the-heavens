@@ -4,3 +4,7 @@ packages:
 
 # Wait 7 days before accepting a new release, so bad or hijacked versions are caught first.
 minimumReleaseAge: 10080
+
+# Packages may run install scripts only when listed as true here.
+allowBuilds:
+  electron-winstaller: false # Only for an installer type we do not make.

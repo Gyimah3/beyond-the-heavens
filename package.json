@@ -21,7 +21,11 @@
     "test:coverage": "vitest run --coverage",
     "dev": "pnpm --filter @bth/desktop dev",
     "build": "pnpm --filter @bth/desktop build",
-    "e2e": "pnpm build && pnpm --filter @bth/desktop e2e"
+    "e2e": "pnpm build && pnpm --filter @bth/desktop e2e",
+    "package:mac": "pnpm build && pnpm --filter @bth/desktop package --mac",
+    "package:win": "pnpm build && pnpm --filter @bth/desktop package --win",
+    "package:linux": "pnpm build && pnpm --filter @bth/desktop package --linux",
+    "package:test": "pnpm build && pnpm --filter @bth/desktop package:test && pnpm --filter @bth/desktop e2e:packaged"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

@@ -3,6 +3,7 @@ DCO
 pnpm-lock.yaml
 out
 dist
+dist-dev
 coverage
 docs/superpowers
 .superpowers
