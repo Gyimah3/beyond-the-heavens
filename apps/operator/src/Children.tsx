@@ -13,9 +13,11 @@ import {
   picturesOf,
   mostTeams,
   playQuiz,
+  quizTime,
   readyQuestions,
   quizBoard,
   resumeQuiz,
+  shuffle,
   songSlides,
   startQuiz,
 } from "@bth/core";
@@ -45,6 +47,9 @@ import { PlayControls } from "./PlayControls";
 import { playSound } from "./sounds";
 import type { Sound } from "./sounds";
 import { Strip } from "./Strip";
+import { ActivityIcon } from "./ActivityIcon";
+import { Play } from "./Play";
+import type { PlaySide, PlaySource } from "./Play";
 import { useKeys } from "./useKeys";
 import type { OurLessons } from "./useOwnLessons";
 
@@ -57,10 +62,19 @@ type Page =
   | { kind: "edit"; id: string; place: EditorPlace }
   | { kind: "steps"; steps: Steps; at: number; back: Page }
   | { kind: "teams"; lesson: QuizSource; back: Page }
+  /** A child plays alone, and the rest of the app is out of reach. */
+  | { kind: "play"; side: PlaySide }
   /** The last game is now. The ones before it are for Undo. */
   | { kind: "quiz"; lesson: QuizSource; games: QuizGame[]; back: Page };
 
 const firstPlace: EditorPlace = { tab: "pages", page: 0, question: 0 };
+
+/** A mixed quiz takes about as long as the quiz of one story. */
+const MIXED_QUESTIONS = 10;
+const LEAST_SECONDS = 5;
+const MOST_SECONDS = 300;
+
+const secondsOf = ({ seconds, age }: ChildrenState) => seconds[age] ?? quizTime[age] / 1000;
 
 const nextId = () => crypto.randomUUID();
 
@@ -68,7 +82,11 @@ const nextId = () => crypto.randomUUID();
 export interface ChildrenState {
   page: Page;
   age: Age;
+  /** Which of the things to do is open on the first page. */
+  shelf: "stories" | "teams" | "songs";
   teams: string[];
+  /** Seconds for each question, once the teacher chose another time. */
+  seconds: Partial<Record<Age, number>>;
   speed: boolean;
   sound: boolean;
 }
@@ -76,6 +94,8 @@ export interface ChildrenState {
 export const firstChildrenState: ChildrenState = {
   page: { kind: "all" },
   age: "middle",
+  shelf: "stories",
+  seconds: {},
   teams: [...en.teamNames.slice(0, 2)],
   speed: true,
   sound: true,
@@ -144,6 +164,29 @@ export function Children(props: ChildrenProps) {
     }, onProblem);
   };
 
+  // Every quiz of the app and of this church, for one team quiz or one child.
+  const sources: PlaySource[] = [
+    ...ours.lessons.map((lesson) => ({
+      id: lesson.id,
+      title: lesson.title.trim() || en.unnamedLesson,
+      questions: readyQuestions(lesson.questions),
+      ...(picturesOf(lesson)[0] && { picture: picturesOf(lesson)[0] }),
+    })),
+    ...(shelf?.lessons ?? []),
+  ].filter(({ questions }) => questions.some((question) => question.ages.includes(age)));
+
+  if (page.kind === "play" && shelf) {
+    return (
+      <Play
+        side={page.side}
+        {...{ age, sources }}
+        stories={shelf.lessons}
+        sound={state.sound}
+        still={props.still}
+        onLeave={() => goTo(all)}
+      />
+    );
+  }
   if (page.kind === "templates") {
     return (
       <LessonTemplates
@@ -223,7 +266,9 @@ export function Children(props: ChildrenProps) {
           const teams = state.teams.map((name, team) => name.trim() || en.teamNames[team]!);
           const { title, questions } = lesson;
           const { speed } = state;
-          const game = startQuiz({ title, questions, teams, age, speed, random: Math.random });
+          const time = secondsOf(state) * 1000;
+          const { random } = Math;
+          const game = startQuiz({ title, questions, teams, age, speed, time, random });
           props.send({ type: "goLive", deck: quizDeck(lesson, game), index: 0 });
           if (state.sound) playSound("start");
           goTo({ ...page, kind: "quiz", games: [game] });
@@ -254,6 +299,15 @@ export function Children(props: ChildrenProps) {
     }, onProblem);
   };
 
+  const playMixed = () => {
+    const fitting = sources
+      .flatMap((source) => source.questions)
+      .filter((question) => question.ages.includes(age));
+    const questions = shuffle(fitting, Math.random).slice(0, MIXED_QUESTIONS);
+    const lesson = { id: "mixed", title: en.allStories, questions };
+    goTo({ kind: "teams", lesson, back: all });
+  };
+
   return (
     <main className="children">
       <div className="children-all">
@@ -266,7 +320,27 @@ export function Children(props: ChildrenProps) {
             </button>
           ))}
         </fieldset>
-        <div className="children-shelf">
+        <section aria-label={en.whatToDo} className="activities">
+          {(["stories", "teams", "alone", "games", "songs"] as const).map((name) => (
+            <button
+              key={name}
+              type="button"
+              data-activity={name}
+              {...(name !== "alone" &&
+                name !== "games" && { "aria-pressed": state.shelf === name })}
+              onClick={() => {
+                if (name === "alone" || name === "games") {
+                  goTo({ kind: "play", side: name });
+                } else onState((before) => ({ ...before, shelf: name }));
+              }}
+            >
+              <ActivityIcon name={name} />
+              <b>{en.activities[name].name}</b>
+              <span>{en.activities[name].about}</span>
+            </button>
+          ))}
+        </section>
+        {state.shelf === "stories" && (
           <div className="lesson-shelves">
             <section className="lesson-cards">
               <header>
@@ -327,6 +401,34 @@ export function Children(props: ChildrenProps) {
               <small>{en.pictureCredit}</small>
             </section>
           </div>
+        )}
+        {state.shelf === "teams" && (
+          <section className="quiz-shelf">
+            <h2>{en.whichQuiz}</h2>
+            <div>
+              <button type="button" className="mixed-quiz" onClick={playMixed}>
+                <ActivityIcon name="teams" />
+                <b>{en.allStories}</b>
+                <small>{en.mixedQuiz}</small>
+              </button>
+              {sources.map((lesson) => (
+                <button
+                  key={lesson.id}
+                  type="button"
+                  onClick={() => goTo({ kind: "teams", lesson, back: all })}
+                >
+                  {lesson.picture ? (
+                    <img src={pictureUrl(lesson.picture)} alt="" loading="lazy" />
+                  ) : (
+                    <ActivityIcon name="teams" />
+                  )}
+                  <b>{lesson.title}</b>
+                </button>
+              ))}
+            </div>
+          </section>
+        )}
+        {state.shelf === "songs" && (
           <section className="children-songs">
             <h2>{en.childrenSongs}</h2>
             <ul>
@@ -340,7 +442,7 @@ export function Children(props: ChildrenProps) {
               ))}
             </ul>
           </section>
-        </div>
+        )}
       </div>
     </main>
   );
@@ -534,6 +636,15 @@ interface TeamsPageProps extends Pick<ChildrenProps, "state" | "onState"> {
 function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPageProps) {
   const { teams, speed, sound, age } = state;
   const count = lesson.questions.filter((question) => question.ages.includes(age)).length;
+  const seconds = secondsOf(state);
+  /** What stands in the box while it is being typed, such as nothing at all. */
+  const [typed, setTyped] = useState<string | null>(null);
+  const keepSeconds = (next: number) =>
+    onState((before) => ({ ...before, seconds: { ...before.seconds, [age]: Math.round(next) } }));
+  const setSeconds = (next: number) => {
+    setTyped(null);
+    keepSeconds(Math.min(Math.max(next, LEAST_SECONDS), MOST_SECONDS));
+  };
   const setTeams = (next: string[]) => onState((before) => ({ ...before, teams: next }));
   return (
     <main className="children">
@@ -580,6 +691,32 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
             {en.addTeam}
           </button>
         )}
+        <div className="seconds">
+          <label htmlFor="seconds">{en.secondsEach}</label>
+          <button
+            type="button"
+            aria-label={en.fewerSeconds}
+            onClick={() => setSeconds(seconds - 5)}
+          >
+            −
+          </button>
+          <input
+            id="seconds"
+            type="number"
+            min={LEAST_SECONDS}
+            max={MOST_SECONDS}
+            value={typed ?? seconds}
+            onChange={(event) => {
+              setTyped(event.target.value);
+              const wanted = event.target.valueAsNumber;
+              if (wanted >= LEAST_SECONDS && wanted <= MOST_SECONDS) keepSeconds(wanted);
+            }}
+            onBlur={() => setTyped(null)}
+          />
+          <button type="button" aria-label={en.moreSeconds} onClick={() => setSeconds(seconds + 5)}>
+            +
+          </button>
+        </div>
         <label className="check">
           <input
             type="checkbox"
@@ -659,8 +796,15 @@ function QuizPage(props: QuizPageProps) {
     if (next === game) return;
     onGames([...games, next]);
     show(next, action.type !== "timeUp");
-    const sound = soundFor(game, next);
+    const sound = action.type === "tell" ? null : soundFor(game, next);
     if (sound && state.sound) playSound(sound);
+  };
+  /** Goes on at once, without points, when the class does not need this question any more. */
+  const skip = () => {
+    const next = playQuiz(playQuiz(game, { type: "tell" }), { type: "next" });
+    onGames([...games, next]);
+    show(next, true);
+    if (next.phase === "over" && state.sound) playSound("winner");
   };
   const undo = () => {
     if (games.length < 2) return;
@@ -691,6 +835,12 @@ function QuizPage(props: QuizPageProps) {
   const isLast = game.at === game.rounds.length - 1;
   const isJudged = question?.kind === "order";
   const answer = (option: number) => play({ type: "answer", option, now: Date.now() });
+  const giveRight = () =>
+    play(
+      isJudged
+        ? { type: "judge", isRight: true, now: Date.now() }
+        : { type: "answer", option: round!.answer, now: Date.now() },
+    );
   const main =
     phase === "start"
       ? { label: en.firstQuestion, run: () => play({ type: "next" }) }
@@ -700,11 +850,16 @@ function QuizPage(props: QuizPageProps) {
           ? { label: isLast ? en.showWinner : en.nextQuestion, run: () => play({ type: "next" }) }
           : phase === "over"
             ? { label: en.endQuiz, run: props.onLeave }
-            : null;
+            : phase === "asking"
+              ? { label: en.showAnswer, run: () => play({ type: "tell" }) }
+              : { label: en.theyAreRight, run: giveRight };
+  /** A clicker or a second press of Enter must not end a question that is still open. */
+  const isOpen = phase === "asking" || phase === "answering";
   useKeys((key) => {
     const letter = "abcd".indexOf(key.toLowerCase());
-    if (key === "Enter" || key === " " || key === "ArrowRight" || key === "PageDown") main?.run();
-    else if (/^[1-4]$/.test(key)) play({ type: "team", team: Number(key) - 1, now: Date.now() });
+    if (key === "Enter" || key === " " || key === "ArrowRight" || key === "PageDown") {
+      if (!isOpen) main.run();
+    } else if (/^[1-4]$/.test(key)) play({ type: "team", team: Number(key) - 1, now: Date.now() });
     // Also outside its moment, or a late B for an answer would make the screen black.
     else if (letter >= 0) {
       if (letter < board.options.length) answer(letter);
@@ -734,7 +889,7 @@ function QuizPage(props: QuizPageProps) {
               )}
             </>
           )}
-          {phase === "asking" && (
+          {(phase === "reading" || phase === "asking") && (
             <fieldset aria-label={en.whichTeam} className="desk-teams">
               {teams.map(({ name }, team) => (
                 <button
@@ -748,10 +903,20 @@ function QuizPage(props: QuizPageProps) {
                   {name}
                 </button>
               ))}
-              <button type="button" onClick={() => play({ type: "timeUp" })}>
-                {en.nobodyKnows}
-              </button>
             </fieldset>
+          )}
+          {phase === "asking" && (
+            <div className="desk-clock">
+              <button
+                type="button"
+                onClick={() => play({ type: endsAt === null ? "clock" : "pause", now: Date.now() })}
+              >
+                {endsAt === null ? en.goOnClock : en.pauseClock}
+              </button>
+              <button type="button" onClick={() => play({ type: "more", time: 10_000 })}>
+                {en.addTime}
+              </button>
+            </div>
           )}
           {question?.kind === "clues" && (phase === "reading" || phase === "asking") && (
             <button
@@ -831,9 +996,15 @@ function QuizPage(props: QuizPageProps) {
       </main>
       <footer className="quiz-footer">
         <div>
-          <button type="button" className="go" disabled={!main} onClick={main?.run}>
-            {main?.label ?? en.waiting}
+          {/* Another button each time, so a second click cannot press what comes after it. */}
+          <button key={`${game.at}-${phase}`} type="button" className="go" onClick={main.run}>
+            {main.label}
           </button>
+          {isOpen && (
+            <button type="button" onClick={skip}>
+              {isLast ? en.showWinner : en.nextQuestion}
+            </button>
+          )}
         </div>
         {props.covers}
       </footer>

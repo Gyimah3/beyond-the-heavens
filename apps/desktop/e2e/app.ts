@@ -143,7 +143,13 @@ export function words(on: Page | Locator): Locator {
 export async function accessibilityProblems(page: Page) {
   // Buttons fade between looks. Halfway through, their contrast is not what people get.
   await page.evaluate(() =>
-    Promise.all(document.getAnimations().map(({ finished }) => finished.catch(() => {}))),
+    Promise.all(
+      document
+        .getAnimations()
+        // Bubbles float for ever.
+        .filter(({ effect }) => effect?.getComputedTiming().endTime !== Infinity)
+        .map(({ finished }) => finished.catch(() => {})),
+    ),
   );
   // Legacy mode, because Electron cannot open the extra page Axe normally uses.
   const { violations } = await new AxeBuilder({ page }).setLegacyMode().analyze();

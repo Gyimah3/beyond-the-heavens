@@ -125,6 +125,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     // Answers cannot be kept while the data file is not usable, so do not ask each time.
     return saved.savedSettings.welcomed || saved.savedStorageProblem ? "home" : "welcome";
   });
+  /** A child plays now, and must not reach the church screen or anything else. */
+  const isChildAlone = place === "children" && children.page.kind === "play";
   const enterAtHome = useRef(-Infinity);
   const [projector, setProjector] = useState(saved.savedProjector);
   const [storageProblem, setStorageProblem] = useState(saved.savedStorageProblem);
@@ -722,7 +724,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (place === "welcome") return;
+      if (place === "welcome" || isChildAlone) return;
       if (place === "home" && event.key === "Enter") enterAtHome.current = event.timeStamp;
       const target = event.target instanceof Element ? event.target : null;
       const isTextField = target?.closest("textarea, input, select:open") != null;
@@ -787,7 +789,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       const file = event.dataTransfer?.files[0];
       if (!file) return;
       event.preventDefault();
-      if (adding || view === "edit" || place === "welcome") return;
+      if (adding || view === "edit" || place === "welcome" || isChildAlone) return;
       setPlace("worship");
       if (view === "slides") {
         void addSlidePictures([...(event.dataTransfer?.files ?? [])]);
@@ -958,8 +960,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
 
   if (place === "children") {
     return (
-      <div className="app children-app">
-        {header}
+      <div className="app children-app" data-alone={isChildAlone}>
+        {!isChildAlone && header}
         <div className="below">
           {alerts}
           <div className="children-place">

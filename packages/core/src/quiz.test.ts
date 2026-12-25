@@ -85,11 +85,45 @@ test("mixes the options and still knows the right one", () => {
 test("the clock starts when the question has been read", () => {
   const reading = play(start(), { type: "next" });
   expect(reading).toMatchObject({ phase: "reading", endsAt: null });
-  expect(play(reading, { type: "team", team: 0, now: 0 })).toBe(reading);
   expect(play(reading, { type: "clock", now: 1000 })).toMatchObject({
     phase: "asking",
     endsAt: 21_000,
   });
+});
+
+test("a team that knows it before the clock starts may answer at once", () => {
+  const early = play(start(), { type: "next" }, { type: "team", team: 1, now: 500 });
+  expect(early).toMatchObject({ phase: "answering", answering: 1, endsAt: null, left: 20_000 });
+  expect(play(early, right(early)).won).toMatchObject({ team: 1, points: 150 });
+});
+
+test("the teacher sets the time, gives more of it, and stops the clock", () => {
+  const game = play(start({ time: 45_000 }), ...asked);
+  expect(game).toMatchObject({ time: 45_000, endsAt: 46_000 });
+  const more = play(game, { type: "more", time: 10_000 });
+  expect(more.endsAt).toBe(56_000);
+  expect(quizBoard(more).time).toBe(55_000);
+  const stopped = play(more, { type: "pause", now: 6000 });
+  expect(stopped).toMatchObject({ phase: "asking", endsAt: null, left: 50_000 });
+  expect(play(stopped, { type: "clock", now: 90_000 }).endsAt).toBe(140_000);
+  // More time never earns more than answering at once.
+  const quick = play(stopped, { type: "team", team: 0, now: 99_000 });
+  expect(quick.left).toBe(50_000);
+  expect(play(quick, right(quick)).won?.points).toBe(150);
+  // The next question has the usual time again.
+  const next = play(quick, right(quick), { type: "next" });
+  expect(quizBoard(next)).toMatchObject({ time: 45_000, left: 45_000 });
+});
+
+test("the teacher can go on at any moment", () => {
+  const reading = play(start(), { type: "next" });
+  const asking = play(reading, { type: "clock", now: 0 });
+  const answering = play(asking, { type: "team", team: 0, now: 0 });
+  for (const game of [reading, asking, answering]) {
+    const told = play(game, { type: "tell" });
+    expect(told).toMatchObject({ phase: "told", won: null, endsAt: null, answering: null });
+    expect(play(told, { type: "next" })).toMatchObject({ phase: "reading", at: 1 });
+  }
 });
 
 test("a quick right answer earns more", () => {
