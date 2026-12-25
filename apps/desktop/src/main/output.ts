@@ -136,7 +136,11 @@ export class Output {
 
   #bounds() {
     const id = Number(this.#placed);
-    return screen.getAllDisplays().find((display) => display.id === id)?.bounds ?? null;
+    const bounds = screen.getAllDisplays().find((display) => display.id === id)?.bounds;
+    if (!bounds) return null;
+    // On Linux, Chromium makes a window of exactly the screen's size one pixel smaller, which
+    // leaves a line of desktop showing. One extra row avoids that and falls off the screen.
+    return process.platform === "linux" ? { ...bounds, height: bounds.height + 1 } : bounds;
   }
 
   #keepAwake(on: boolean): void {

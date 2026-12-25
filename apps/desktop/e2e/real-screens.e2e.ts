@@ -27,7 +27,8 @@ test("the slide leaves with the projector and returns with it", async ({ launch 
   await expect(second).toHaveCount(1);
   await picker.selectOption((await second.getAttribute("value"))!);
   await show(operator, "Amazing grace");
-  const onProjector = { x: 1920, y: 0, width: 1280, height: 720 };
+  // One row taller than the screen, so that no line of desktop shows. See Output.
+  const onProjector = { x: 1920, y: 0, width: 1280, height: 721 };
   await expect.poll(bounds).toEqual(onProjector);
 
   for (let i = 0; i < 3; i += 1) {
