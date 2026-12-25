@@ -18,7 +18,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "dev": "pnpm --filter @bth/desktop dev",
+    "build": "pnpm --filter @bth/desktop build",
+    "e2e": "pnpm build && pnpm --filter @bth/desktop e2e"
   },
   "devDependencies": {
     "@types/node": "^24.19.5",

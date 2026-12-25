@@ -52,31 +52,28 @@ export interface ProjectorStatus {
   output: "on" | "off" | "disconnected";
 }
 
+export type StorageProblem = "damaged" | "newer" | "unavailable";
+
 /** Raise `version` and keep old methods when this changes, so mixed versions can still talk. */
-export interface OutputBridge {
+export interface LiveBridge {
   version: 1;
   getState: () => Promise<LiveState>;
   onState: (listener: (state: LiveState) => void) => () => void;
 }
 
-export interface OperatorBridge extends OutputBridge {
+export interface OutputBridge extends LiveBridge {
+  /** Tells the main process the first picture is drawn, so the window can be shown. */
+  ready: () => Promise<void>;
+}
+
+export interface OperatorBridge extends LiveBridge {
   send: (command: LiveCommand) => Promise<void>;
   getProjector: () => Promise<ProjectorStatus>;
   onProjector: (listener: (status: ProjectorStatus) => void) => () => void;
   chooseProjector: (choice: ProjectorChoice | null) => Promise<void>;
   getDraft: () => Promise<string>;
   saveDraft: (text: string) => Promise<void>;
-  getStorageProblem: () => Promise<"damaged" | "newer" | null>;
+  getStorageProblem: () => Promise<StorageProblem | null>;
 }
 
-export const channels = {
-  command: "live:command",
-  getState: "live:get",
-  state: "live:state",
-  getProjector: "projector:get",
-  projector: "projector:state",
-  chooseProjector: "projector:choose",
-  getDraft: "draft:get",
-  saveDraft: "draft:save",
-  storageProblem: "storage:problem",
-} as const;
+export { channels } from "./channels";

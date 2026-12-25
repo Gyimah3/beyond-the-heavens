@@ -1,0 +1,159 @@
+:root {
+  color-scheme: dark;
+  --back: #15181d;
+  --panel: #20252c;
+  --line: #59626f;
+  --text: #f2f4f7;
+  --quiet: #b6bec9;
+  --live: #e5484d;
+  --accent: #8ab4ff;
+  font-family: system-ui, sans-serif;
+  background: var(--back);
+  color: var(--text);
+}
+
+body {
+  margin: 0;
+}
+
+main {
+  display: grid;
+  grid-template-columns: minmax(16rem, 1fr) minmax(0, 2fr);
+  align-content: start;
+  gap: 1rem;
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 1rem;
+}
+
+header,
+[role="alert"] {
+  grid-column: 1 / -1;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+h1 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+[role="alert"] {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-left: 4px solid #f5b83d;
+  background: #3a2e12;
+}
+
+.picker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+select,
+button,
+textarea {
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--text);
+  font: inherit;
+}
+
+select,
+button {
+  min-height: 2.5rem;
+  padding: 0 0.9rem;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+button:disabled {
+  opacity: 0.5;
+}
+
+button[aria-pressed="true"] {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+.editor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+textarea {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 12rem;
+  padding: 0.75rem;
+  resize: vertical;
+}
+
+small,
+figcaption {
+  color: var(--quiet);
+}
+
+ol {
+  display: grid;
+  gap: 0.4rem;
+  max-height: 40vh;
+  margin: 0;
+  padding: 0.3rem;
+  overflow: auto;
+  list-style: none;
+}
+
+ol button {
+  width: 100%;
+  overflow: hidden;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screens {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 1rem;
+}
+
+figure {
+  min-width: 0;
+  margin: 0;
+}
+
+.box {
+  margin-top: 0.4rem;
+  aspect-ratio: 16 / 9;
+  border: 2px solid var(--line);
+}
+
+.live .box {
+  border-color: var(--live);
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  grid-column: 1 / -1;
+  gap: 0.5rem;
+}
+
+.go {
+  border-color: var(--live);
+  background: #b4262b;
+  font-weight: 700;
+}
