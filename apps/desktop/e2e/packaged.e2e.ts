@@ -41,6 +41,13 @@ test("the packaged app starts, saves and projects", async ({ folder }) => {
       output.locator("img").evaluate((image) => (image as HTMLImageElement).naturalWidth);
     expect(await drawn()).toBeGreaterThan(0);
     expect(existsSync(join(folder, "library.db"))).toBe(true);
+    // Lesson pictures lie beside the program, so only a packaged app can show that they are there.
+    await operator.getByRole("button", { name: "Home", exact: true }).click();
+    await operator.getByRole("button", { name: /^Children/ }).click();
+    const picture = operator.locator(".lesson-card img");
+    await expect
+      .poll(() => picture.evaluate((image) => (image as HTMLImageElement).naturalWidth))
+      .toBeGreaterThan(1000);
   } finally {
     await stop(electron);
   }

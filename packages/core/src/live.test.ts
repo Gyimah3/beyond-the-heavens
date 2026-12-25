@@ -115,3 +115,13 @@ test("any order of commands keeps a valid slide position", () => {
     }),
   );
 });
+
+test("an update changes only what is live, and never uncovers the screen", () => {
+  const changed = { ...deck, slides: [{ id: "1", text: "new", look: plainLook }] };
+  const black = applyCommand(live, { type: "black" });
+  const next = applyCommand(black, { type: "update", deck: changed });
+  expect(next).toMatchObject({ cover: "black", index: 0 });
+  expect(currentSlide(next)?.text).toBe("new");
+  expect(applyCommand(live, { type: "update", deck: { ...changed, itemId: "b" } })).toBe(live);
+  expect(applyCommand(initialLiveState, { type: "update", deck: changed })).toBe(initialLiveState);
+});

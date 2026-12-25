@@ -21,6 +21,7 @@ const bridge: OperatorBridge = {
   restoreSong: (id) => ipcRenderer.invoke(channels.restoreSong, id),
   importSongs: () => ipcRenderer.invoke(channels.importSongs),
   exportSongs: () => ipcRenderer.invoke(channels.exportSongs),
+  getChildrenShelf: () => ipcRenderer.invoke(channels.getChildrenShelf),
   getProfiles: () => ipcRenderer.invoke(channels.getProfiles),
   getSongSettings: () => ipcRenderer.invoke(channels.getSongSettings),
   saveSongSettings: (settings) => ipcRenderer.invoke(channels.saveSongSettings, settings),

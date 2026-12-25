@@ -109,8 +109,8 @@ test("two quick presses of Enter on home do not go live", async ({ launch }) => 
 test("later parts of the suite are named, but are not buttons", async ({ launch }) => {
   const { operator } = await launch("stay");
   await button(operator, "Skip").click();
-  await expect(operator.getByText("Coming later", { exact: true })).toHaveCount(3);
-  for (const name of ["Children", "Bible & Prayer", "Church management"]) {
+  await expect(operator.getByText("Coming later", { exact: true })).toHaveCount(2);
+  for (const name of ["Bible & Prayer", "Church management"]) {
     await expect(operator.getByText(name, { exact: true })).toBeVisible();
     await expect(button(operator, name)).toHaveCount(0);
   }

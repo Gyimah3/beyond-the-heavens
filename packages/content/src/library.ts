@@ -1,4 +1,4 @@
-import type { ServiceTemplate } from "@bth/core";
+import type { Age, ServiceTemplate } from "@bth/core";
 import christInSong from "./books/christ-in-song.json";
 import general from "./books/general.json";
 import adventist from "./profiles/seventh-day-adventist.json";
@@ -28,6 +28,12 @@ export interface Profile {
   hymnals: string[];
   /** The usual orders of service. */
   templates: ServiceTemplate[];
+  children: {
+    /** Asks for the class. */
+    group: string;
+    /** Names of the classes, where the church has them. */
+    ages: Partial<Record<Age, string>>;
+  };
 }
 
 export const books: Book[] = [general, christInSong];

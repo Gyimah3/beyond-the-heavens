@@ -1,0 +1,298 @@
+import type { Age } from "./lesson";
+
+interface Question {
+  id: string;
+  ages: Age[];
+  ask: string;
+  /** Said when the answer is known, so that a mistake teaches something. */
+  why: string;
+  /** Where the Bible says it. */
+  verse: string;
+}
+
+interface WithOptions {
+  /** The first one is right. They are mixed when a game starts. */
+  options: string[];
+}
+
+export type QuizQuestion = Question &
+  (
+    | ({ kind: "choice" } & WithOptions)
+    | { kind: "truth"; isTrue: boolean }
+    /** Who am I? Each clue makes it easier. */
+    | ({ kind: "clues"; clues: string[] } & WithOptions)
+    /** A small part of a picture. The place is in percent. */
+    | ({ kind: "picture"; picture: string; spot: Spot } & WithOptions)
+    /** Things that happened, in the right order. */
+    | { kind: "order"; events: string[] }
+  );
+
+export interface Spot {
+  x: number;
+  y: number;
+  /** How many times larger than the whole picture. */
+  zoom: number;
+}
+
+export interface Team {
+  name: string;
+  score: number;
+  /** Right answers one after the other. */
+  streak: number;
+}
+
+/** A question as it is played: mixed, and with the place of the right answer. */
+export interface Round {
+  question: QuizQuestion;
+  options: string[];
+  answer: number;
+}
+
+export type Phase = "start" | "reading" | "asking" | "answering" | "told" | "over";
+
+export interface QuizGame {
+  title: string;
+  rounds: Round[];
+  teams: Team[];
+  /** Time for each question, in milliseconds. */
+  time: number;
+  /** Whether a quick answer earns more. */
+  speed: boolean;
+  phase: Phase;
+  at: number;
+  /** When the clock ends, or null while it stands still. */
+  endsAt: number | null;
+  /** What was on the clock when it last started or stopped. */
+  left: number;
+  answering: number | null;
+  /** Teams that were wrong, and options that were tried. */
+  out: number[];
+  tried: number[];
+  clues: number;
+  won: { team: number; points: number; streak: number } | null;
+}
+
+export type QuizAction =
+  | { type: "next" }
+  | { type: "clock"; now: number }
+  | { type: "team"; team: number; now: number }
+  | { type: "notThisTeam"; now: number }
+  | { type: "answer"; option: number; now: number }
+  /** For an order, the teacher says whether it was right. */
+  | { type: "judge"; isRight: boolean; now: number }
+  | { type: "clue" }
+  | { type: "timeUp" };
+
+export const mostTeams = 4;
+
+const POINTS = 100;
+const SPEED_POINTS = 50;
+const STREAK_POINTS = 20;
+const MOST_STREAK_POINTS = 60;
+const CLUE_COST = 20;
+/** The other teams always get a fair moment to think. */
+const LEAST_TIME = 5000;
+
+/** Younger children get more time. */
+export const quizTime: Record<Age, number> = { young: 30_000, middle: 20_000, older: 15_000 };
+
+export interface QuizOptions {
+  title: string;
+  questions: QuizQuestion[];
+  teams: string[];
+  age: Age;
+  speed: boolean;
+  /** From 0 up to 1, like Math.random. */
+  random: () => number;
+}
+
+export function startQuiz({ title, questions, teams, age, speed, random }: QuizOptions): QuizGame {
+  return {
+    title,
+    rounds: questions
+      .filter((question) => question.ages.includes(age))
+      .map((question) => mix(question, random)),
+    teams: teams.map((name) => ({ name, score: 0, streak: 0 })),
+    time: quizTime[age],
+    speed,
+    phase: "start",
+    at: -1,
+    ...freshRound(quizTime[age]),
+  };
+}
+
+const freshRound = (time: number) => ({
+  endsAt: null,
+  left: time,
+  answering: null,
+  out: [],
+  tried: [],
+  clues: 1,
+  won: null,
+});
+
+function mix(question: QuizQuestion, random: () => number): Round {
+  if (question.kind === "truth") {
+    return { question, options: [], answer: question.isTrue ? 0 : 1 };
+  }
+  const inOrder = question.kind === "order" ? question.events : question.options;
+  const mixed = shuffle(inOrder, random);
+  // Events that are already in order would give the answer away.
+  const isSolved = question.kind === "order" && mixed.every((one, index) => one === inOrder[index]);
+  const options = isSolved ? mixed.toReversed() : mixed;
+  return { question, options, answer: options.indexOf(inOrder[0]!) };
+}
+
+function shuffle<Item>(items: Item[], random: () => number): Item[] {
+  const mixed = [...items];
+  for (let last = mixed.length - 1; last > 0; last -= 1) {
+    const other = Math.floor(random() * (last + 1));
+    [mixed[last], mixed[other]] = [mixed[other]!, mixed[last]!];
+  }
+  return mixed;
+}
+
+/** Returns the same game when the action does not fit the moment, such as a second tap. */
+export function playQuiz(game: QuizGame, action: QuizAction): QuizGame {
+  const { phase, teams, out } = game;
+  const round = game.rounds[game.at];
+
+  if (action.type === "next") {
+    if (phase !== "start" && phase !== "told") return game;
+    const at = game.at + 1;
+    const isOver = at >= game.rounds.length;
+    return { ...game, ...freshRound(game.time), at, phase: isOver ? "over" : "reading" };
+  }
+  if (!round) return game;
+
+  switch (action.type) {
+    case "clock":
+      return phase === "reading"
+        ? { ...game, phase: "asking", endsAt: action.now + game.left }
+        : game;
+    case "team": {
+      if (phase !== "asking" || !teams[action.team] || out.includes(action.team)) return game;
+      const left = Math.max(0, (game.endsAt ?? action.now) - action.now);
+      return { ...game, phase: "answering", answering: action.team, endsAt: null, left };
+    }
+    case "notThisTeam":
+      return phase === "answering" ? goOn(game, action.now) : game;
+    case "clue": {
+      const most = round.question.kind === "clues" ? round.question.clues.length : 0;
+      if ((phase !== "reading" && phase !== "asking") || game.clues >= most) return game;
+      return { ...game, clues: game.clues + 1 };
+    }
+    case "timeUp":
+      return phase === "asking" ? tell(game) : game;
+    case "judge":
+      if (phase !== "answering" || round.question.kind !== "order") return game;
+      return action.isRight ? right(game) : wrong(game, null, action.now);
+    case "answer":
+      if (phase !== "answering" || round.question.kind === "order") return game;
+      if (game.tried.includes(action.option)) return game;
+      return action.option === round.answer ? right(game) : wrong(game, action.option, action.now);
+  }
+}
+
+/** The clock never starts with less than a fair moment. */
+function goOn(game: QuizGame, now: number): QuizGame {
+  const left = Math.max(game.left, Math.min(LEAST_TIME, game.time));
+  return { ...game, phase: "asking", answering: null, left, endsAt: now + left };
+}
+
+const tell = (game: QuizGame): QuizGame => ({
+  ...game,
+  phase: "told",
+  endsAt: null,
+  answering: null,
+});
+
+function right(game: QuizGame): QuizGame {
+  const team = game.answering!;
+  const before = game.teams[team]!;
+  const isFirstTry = game.out.length === 0;
+  const quick = game.speed && isFirstTry ? Math.round((SPEED_POINTS * game.left) / game.time) : 0;
+  const streak = before.streak + 1;
+  const row = Math.min(STREAK_POINTS * (streak - 1), MOST_STREAK_POINTS);
+  const points = POINTS + quick + row - CLUE_COST * (game.clues - 1);
+  const teams = game.teams.with(team, { ...before, score: before.score + points, streak });
+  return { ...tell(game), teams, won: { team, points, streak } };
+}
+
+function wrong(game: QuizGame, option: number | null, now: number): QuizGame {
+  const team = game.answering!;
+  const next: QuizGame = {
+    ...game,
+    teams: game.teams.with(team, { ...game.teams[team]!, streak: 0 }),
+    out: [...game.out, team],
+    tried: option === null ? game.tried : [...game.tried, option],
+  };
+  const { question, options } = game.rounds[game.at]!;
+  // With one option left there is nothing to think about.
+  const isOpen = question.kind === "order" || options.length - next.tried.length > 1;
+  return isOpen && next.out.length < game.teams.length ? goOn(next, now) : tell(next);
+}
+
+/** Goes back to an earlier moment. The clock gets back what it had then. */
+export const resumeQuiz = (game: QuizGame, now: number): QuizGame =>
+  game.phase === "asking" ? { ...game, endsAt: now + game.left } : game;
+
+/** Places in the result. Teams with the same score share one. */
+export const placeOf = (teams: Pick<Team, "score">[], score: number) =>
+  1 + teams.filter((team) => team.score > score).length;
+
+/** What the children see. It holds the answer only once that is told. */
+export interface QuizBoard {
+  phase: Phase;
+  title: string;
+  number: number;
+  count: number;
+  kind: QuizQuestion["kind"] | null;
+  ask: string;
+  options: { text: string; state: "open" | "wrong" | "right" }[];
+  clues: string[];
+  picture?: string;
+  /** Missing once the whole picture is shown. */
+  spot?: Spot;
+  why: string;
+  verse: string;
+  teams: Team[];
+  answering: number | null;
+  out: number[];
+  won: QuizGame["won"];
+  time: number;
+  left: number;
+  endsAt: number | null;
+}
+
+export function quizBoard(game: QuizGame): QuizBoard {
+  const { phase, title, teams, answering, out, won, time, left, endsAt, tried } = game;
+  const round = phase === "over" ? undefined : game.rounds[game.at];
+  const question = round?.question;
+  const isTold = phase === "told";
+  const inOrder = question?.kind === "order" && isTold ? question.events : round?.options;
+  return {
+    phase,
+    title,
+    number: game.at + 1,
+    count: game.rounds.length,
+    kind: question?.kind ?? null,
+    ask: question?.ask ?? "",
+    options: (question?.kind === "truth" ? ["", ""] : (inOrder ?? [])).map((text, index) => {
+      const isRight = isTold && (question?.kind === "order" || index === round?.answer);
+      return { text, state: isRight ? "right" : tried.includes(index) ? "wrong" : "open" };
+    }),
+    clues: question?.kind === "clues" ? question.clues.slice(0, game.clues) : [],
+    ...(question?.kind === "picture" && { picture: question.picture }),
+    ...(question?.kind === "picture" && !isTold && { spot: question.spot }),
+    why: isTold && question ? question.why : "",
+    verse: isTold && question ? question.verse : "",
+    teams,
+    answering,
+    out,
+    won,
+    time,
+    left,
+    endsAt,
+  };
+}

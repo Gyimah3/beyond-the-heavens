@@ -28,12 +28,12 @@ import type {
   ServiceContent,
   ServiceItem,
   ServiceSummary,
-  ServiceTemplate,
   Slide,
   Song,
   Theme,
 } from "@bth/core";
 import type {
+  ChurchProfile,
   OperatorBridge,
   ProjectorChoice,
   ProjectorStatus,
@@ -57,6 +57,7 @@ import { readPicture } from "./readPicture";
 import { RecentSongs } from "./RecentSongs";
 import { ServiceList } from "./ServiceList";
 import { partName, ServicePanel } from "./ServicePanel";
+import { Children, firstChildrenState } from "./Children";
 import { SettingsPanel } from "./SettingsPanel";
 import { commandForKey, createBounceFilter } from "./shortcuts";
 import { newSlide, SlidesEditor } from "./SlidesEditor";
@@ -83,7 +84,7 @@ interface AppProps {
   savedDraft: string;
   savedProjector: ProjectorStatus;
   savedSettings: SongSettings;
-  profiles: { id: string; name: string; templates: ServiceTemplate[] }[];
+  profiles: ChurchProfile[];
   bibles: BibleInfo[];
   savedService: Service | null;
   savedThemes: Theme[];
@@ -93,7 +94,7 @@ interface AppProps {
   opensInService: boolean;
 }
 
-type Place = "welcome" | "home" | "settings" | "worship";
+type Place = "welcome" | "home" | "settings" | "worship" | "children";
 
 type View = "service" | "songs" | "text" | "edit" | "slides" | "looks" | "settings";
 
@@ -115,6 +116,7 @@ interface Notice {
 
 export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps) {
   const live = useLiveState(bridge);
+  const [children, setChildren] = useState(firstChildrenState);
   const [place, setPlace] = useState<Place>(() => {
     if (saved.opensInService) return "worship";
     // Answers cannot be kept while the data file is not usable, so do not ask each time.
@@ -223,7 +225,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       () => setProblem(en.couldNotShow),
     );
   };
-  const press = (type: Exclude<LiveCommand["type"], "goLive">) => {
+  const press = (type: Exclude<LiveCommand["type"], "goLive" | "update">) => {
     send(type === "logo" && settings.logo ? { type, picture: settings.logo } : { type });
   };
   const goLive = (from = index) => {
@@ -900,7 +902,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             <Mark small />
             {en.home}
           </button>
-          <h1>{place === "settings" ? en.settings : en.appName}</h1>
+          <h1>{{ settings: en.settings, children: en.children, worship: en.appName }[place]}</h1>
         </>
       )}
       <button type="button" className="quiet" onClick={() => setAppLook(otherLook)}>
@@ -915,6 +917,38 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     </header>
   );
 
+  const covers = (
+    <div>
+      {toggles.map(({ type, label, shortcut, on }) => (
+        <button key={type} type="button" aria-pressed={on} onClick={() => press(type)}>
+          {label}
+          <kbd aria-hidden="true">{shortcut}</kbd>
+        </button>
+      ))}
+    </div>
+  );
+
+  if (place === "children") {
+    return (
+      <div className="app children-app">
+        {header}
+        <div className="below">
+          {alerts}
+          <div className="children-place">
+            <Children
+              {...{ bridge, live, reaching, still, send, covers }}
+              status={liveStatus(live, projector)}
+              profile={profiles.find(({ id }) => id === settings.profile) ?? profiles[0]!}
+              state={children}
+              onState={setChildren}
+              onProblem={fail(en.couldNotOpenChildren)}
+            />
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   if (place !== "worship") {
     return (
       <div className="app">
@@ -925,6 +959,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             <Home
               {...{ bridge, settings, themes, still, live, onScreen, reaching }}
               onTask={startTask}
+              onChildren={() => setPlace("children")}
               onOpenSong={(id) => startFromHome(() => openRecent(id))}
             />
           ) : (
@@ -1292,14 +1327,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             <kbd aria-hidden="true">→</kbd>
           </button>
         </div>
-        <div>
-          {toggles.map(({ type, label, shortcut, on }) => (
-            <button key={type} type="button" aria-pressed={on} onClick={() => press(type)}>
-              {label}
-              <kbd aria-hidden="true">{shortcut}</kbd>
-            </button>
-          ))}
-        </div>
+        {covers}
       </footer>
     </div>
   );

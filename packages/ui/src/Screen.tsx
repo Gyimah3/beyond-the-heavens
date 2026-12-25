@@ -7,6 +7,7 @@ import { en } from "./en";
 import { largestFittingSize } from "./fitText";
 import { Mark } from "./Mark";
 import { pictureUrl } from "./pictureUrl";
+import { QuizScreen } from "./QuizScreen";
 import "./screen.css";
 
 const SMALLEST_TEXT = 1;
@@ -74,11 +75,15 @@ export function Screen(props: ScreenProps) {
               slide.layout,
               slide.heading,
               slide.image,
+              // The rest of a quiz changes in its place, without a fade.
+              slide.board?.number,
             ])}
             fade={slide.look.fade && !still && !props.noFade}
           >
             {!textHidden &&
-              (slide.layout ? (
+              (slide.board ? (
+                <QuizScreen board={slide.board} still={still} onMissing={props.onMissing} />
+              ) : slide.layout ? (
                 <Message slide={slide} still={still} onMissing={props.onMissing} />
               ) : (
                 <Words slide={slide} />
@@ -147,6 +152,8 @@ const messageSizes = {
   points: [0.105, 0.08],
   picture: [0, 0.06],
   side: [0.095, 0.07],
+  cover: [0.15, 0.06],
+  story: [0, 0.075],
 } as const;
 
 interface MessageProps {

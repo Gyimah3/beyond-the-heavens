@@ -1,5 +1,6 @@
-// Makes out/bibles, which the app reads, from the texts in packages/content/bibles.
+// Makes out/bibles and out/lessons, which the app reads, from packages/content.
 import {
+  cpSync,
   existsSync,
   mkdirSync,
   readdirSync,
@@ -31,3 +32,7 @@ for (const name of names) {
   writeBible(`${file}.partial`, readFileSync(text, "utf8"));
   renameSync(`${file}.partial`, file);
 }
+
+const lessons = resolve(import.meta.dirname, "out/lessons");
+rmSync(lessons, { recursive: true, force: true });
+cpSync(join(content, "lessons"), lessons, { recursive: true });

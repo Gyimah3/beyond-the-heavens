@@ -1,14 +1,17 @@
 import { alignments, layouts, places } from "@bth/core";
 import type {
+  Age,
   BibleChapter,
   BibleInfo,
   BibleResult,
   LiveCommand,
   LiveState,
+  Lesson,
   Look,
   Picture,
   Presentation,
   PresentationResult,
+  QuizBoard,
   Service,
   ServiceSummary,
   ServiceTemplate,
@@ -21,7 +24,9 @@ import { z } from "zod";
 const colorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
 const pictureIdSchema = z
   .string()
-  .regex(/^((scene|starter):[a-z]{1,30}|[0-9a-f]{64}\.(webp|gif|mp4|webm))$/);
+  .regex(
+    /^((scene|starter):[a-z]{1,30}|lesson:[a-z0-9-]{1,60}|[0-9a-f]{64}\.(webp|gif|mp4|webm))$/,
+  );
 
 export const lookSchema = z.object({
   background: colorSchema,
@@ -68,6 +73,40 @@ export const newPictureSchema: z.ZodType<NewPicture> = z.union([
   pictureSchema.extend({ path: z.string().min(1).max(5000) }),
 ]);
 
+const teamNumber = z.int().min(0).max(3);
+const boardSchema: z.ZodType<QuizBoard> = z.object({
+  phase: z.enum(["start", "reading", "asking", "answering", "told", "over"]),
+  title: z.string().max(500),
+  number: z.int(),
+  count: z.int(),
+  kind: z.enum(["choice", "truth", "clues", "picture", "order"]).nullable(),
+  ask: z.string().max(500),
+  options: z
+    .array(z.object({ text: z.string().max(300), state: z.enum(["open", "wrong", "right"]) }))
+    .max(4),
+  clues: z.array(z.string().max(300)).max(10),
+  picture: pictureIdSchema.exactOptional(),
+  spot: z
+    .object({
+      x: z.number().min(0).max(100),
+      y: z.number().min(0).max(100),
+      zoom: z.number().min(1).max(20),
+    })
+    .exactOptional(),
+  why: z.string().max(500),
+  verse: z.string().max(300),
+  teams: z
+    .array(z.object({ name: z.string().max(100), score: z.int(), streak: z.int() }))
+    .min(1)
+    .max(4),
+  answering: teamNumber.nullable(),
+  out: z.array(teamNumber).max(4),
+  won: z.object({ team: teamNumber, points: z.int(), streak: z.int() }).nullable(),
+  time: z.number().positive(),
+  left: z.number().min(0),
+  endsAt: z.number().nullable(),
+});
+
 const slideSchema = z.object({
   id: z.string().max(100),
   text: z.string().max(20_000),
@@ -76,9 +115,10 @@ const slideSchema = z.object({
   footer: z.string().max(3000).exactOptional(),
   reference: z.string().max(300).exactOptional(),
   verse: z.string().max(20).exactOptional(),
-  layout: z.enum(layouts).exactOptional(),
+  layout: z.enum([...layouts, "cover", "story"]).exactOptional(),
   heading: z.string().max(2000).exactOptional(),
   image: pictureIdSchema.exactOptional(),
+  board: boardSchema.exactOptional(),
 });
 
 const deckSchema = z.object({
@@ -90,6 +130,7 @@ const deckSchema = z.object({
 
 export const liveCommandSchema: z.ZodType<LiveCommand> = z.discriminatedUnion("type", [
   z.object({ type: z.literal("goLive"), deck: deckSchema, index: z.int() }),
+  z.object({ type: z.literal("update"), deck: deckSchema }),
   z.object({ type: z.literal("next") }),
   z.object({ type: z.literal("previous") }),
   z.object({ type: z.literal("black") }),
@@ -212,6 +253,25 @@ export interface SongResult {
   line: string;
 }
 
+/** How a church speaks about its children's classes. */
+export interface ChildrenWords {
+  group: string;
+  ages: Partial<Record<Age, string>>;
+}
+
+export interface ChurchProfile {
+  id: string;
+  name: string;
+  templates: ServiceTemplate[];
+  children: ChildrenWords;
+}
+
+/** What there is for a children's class. */
+export interface ChildrenShelf {
+  lessons: Lesson[];
+  songs: SongResult[];
+}
+
 export interface ImportReport {
   added: number;
   /** Songs that were here already. */
@@ -282,7 +342,8 @@ export interface OperatorBridge extends LiveBridge {
   importSongs: () => Promise<ImportReport | null>;
   /** Asks for a folder. Returns how many songs were written, or null when the user cancels. */
   exportSongs: () => Promise<number | null>;
-  getProfiles: () => Promise<{ id: string; name: string; templates: ServiceTemplate[] }[]>;
+  getChildrenShelf: () => Promise<ChildrenShelf>;
+  getProfiles: () => Promise<ChurchProfile[]>;
   getSongSettings: () => Promise<SongSettings>;
   saveSongSettings: (settings: SongSettings) => Promise<void>;
   getBibles: () => Promise<BibleInfo[]>;

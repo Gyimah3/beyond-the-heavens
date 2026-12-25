@@ -1,0 +1,190 @@
+import { useEffect, useState } from "react";
+import type { CSSProperties } from "react";
+import { placeOf } from "@bth/core";
+import type { QuizBoard } from "@bth/core";
+import { en } from "./en";
+import { pictureUrl } from "./pictureUrl";
+import "./quiz.css";
+
+/** Four letters for options, so nobody needs to see colours. */
+export const optionLetter = (index: number) => "ABCD"[index]!;
+
+const PAPERS = 36;
+
+interface QuizScreenProps {
+  board: QuizBoard;
+  still: boolean;
+  onMissing?: (() => void) | undefined;
+}
+
+/** What children see of a quiz: large, bright, and the same places for the same things. */
+export function QuizScreen({ board, still, onMissing }: QuizScreenProps) {
+  const { phase, kind, options, clues, picture, spot, won, teams } = board;
+  if (phase === "start") {
+    return (
+      <div className="quiz" data-phase={phase}>
+        <div className="quiz-title">
+          <p>{en.quiz}</p>
+          <strong>{board.title}</strong>
+        </div>
+        <Teams board={board} />
+      </div>
+    );
+  }
+  if (phase === "over") return <Winners {...{ board, still }} />;
+  const isTold = phase === "told";
+  return (
+    <div className="quiz" data-phase={phase} data-kind={kind}>
+      <div className="quiz-top">
+        <span>{en.questionOf(board.number, board.count)}</span>
+        {!isTold && <Clock key={board.number} board={board} />}
+      </div>
+      <p className="quiz-ask" data-testid="quiz-ask">
+        {board.ask}
+      </p>
+      <div className="quiz-middle">
+        {picture && (
+          <div className="quiz-picture">
+            <img
+              src={pictureUrl(picture)}
+              alt=""
+              draggable={false}
+              onError={onMissing}
+              style={spot ? zoomed(spot) : undefined}
+            />
+          </div>
+        )}
+        {clues.length > 0 && (
+          <ol className="quiz-clues">
+            {clues.map((clue) => (
+              <li key={clue}>{clue}</li>
+            ))}
+          </ol>
+        )}
+        <ul className="quiz-options" data-solved={isTold}>
+          {options.map(({ text, state }, index) => (
+            <li key={text || index} data-state={state}>
+              <b>{kind === "order" && isTold ? index + 1 : optionLetter(index)}</b>
+              <span>{kind === "truth" ? en.trueOrFalse[index] : text}</span>
+              {state !== "open" && (
+                <i aria-label={en.answerState[state]}>{state === "right" ? "✓" : "✕"}</i>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+      {isTold ? (
+        <p className="quiz-why">
+          {won && (
+            <strong>
+              {en.teamGets(teams[won.team]!.name, won.points)}
+              {won.streak > 1 && ` · ${en.inARow(won.streak)}`}
+            </strong>
+          )}
+          <span>{board.why}</span>
+          <cite>{board.verse}</cite>
+        </p>
+      ) : null}
+      <Teams board={board} />
+      {isTold && won && !still && <Papers />}
+    </div>
+  );
+}
+
+/** Keeps the wanted place in the middle, as far as the picture reaches. */
+const zoomed = ({ x, y, zoom }: { x: number; y: number; zoom: number }): CSSProperties => ({
+  transformOrigin: `${x}% ${y}%`,
+  transform: `scale(${zoom})`,
+});
+
+function Teams({ board: { teams, answering, out, won, phase } }: { board: QuizBoard }) {
+  return (
+    <ul className="quiz-teams">
+      {teams.map(({ name, score }, team) => (
+        <li
+          key={team}
+          data-testid="team"
+          data-team={team}
+          data-answering={answering === team}
+          data-won={phase === "told" && won?.team === team}
+          data-out={out.includes(team)}
+        >
+          <span>{name}</span>
+          <b>{score}</b>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function Clock({ board: { endsAt, left, time } }: { board: QuizBoard }) {
+  const [now, setNow] = useState(Date.now);
+  useEffect(() => {
+    if (endsAt === null) return undefined;
+    const tick = () => setNow(Date.now());
+    tick();
+    const timer = setInterval(tick, 100);
+    return () => clearInterval(timer);
+  }, [endsAt]);
+  const rest = Math.min(Math.max(endsAt === null ? left : endsAt - now, 0), time);
+  const style = { "--part": rest / time } as CSSProperties;
+  return (
+    <div
+      className="quiz-clock"
+      role="timer"
+      aria-label={en.timeLeft}
+      style={style}
+      data-short={endsAt !== null && rest <= 5000}
+    >
+      <b>{Math.ceil(rest / 1000)}</b>
+    </div>
+  );
+}
+
+function Winners({ board: { teams }, still }: { board: QuizBoard; still: boolean }) {
+  const winners = teams.filter(({ score }) => placeOf(teams, score) === 1);
+  const best = Math.max(...teams.map(({ score }) => score), 1);
+  return (
+    <div className="quiz" data-phase="over">
+      <div className="quiz-title" data-testid="winner">
+        <p>{winners.length > 1 ? en.itIsATie : en.theWinner}</p>
+        <strong>{winners.map(({ name }) => name).join(" & ")}</strong>
+      </div>
+      <ol className="quiz-stand">
+        {teams.map(({ name, score }, team) => (
+          <li
+            key={team}
+            data-team={team}
+            style={{ "--part": Math.max(score, 0) / best } as CSSProperties}
+          >
+            <span>{name}</span>
+            <b>{score}</b>
+          </li>
+        ))}
+      </ol>
+      <p className="quiz-thanks">{en.wellPlayed}</p>
+      {!still && <Papers />}
+    </div>
+  );
+}
+
+/** Coloured paper that falls once. Each piece has its own place, which never changes. */
+function Papers() {
+  return (
+    <div className="quiz-papers" aria-hidden="true">
+      {Array.from({ length: PAPERS }, (_, piece) => (
+        <i
+          key={piece}
+          data-team={piece % 4}
+          style={
+            {
+              left: `${(piece * 61) % 100}%`,
+              "--late": `${(piece * 37) % 90}0ms`,
+              "--turn": `${360 + ((piece * 97) % 540)}deg`,
+            } as CSSProperties
+          }
+        />
+      ))}
+    </div>
+  );
+}

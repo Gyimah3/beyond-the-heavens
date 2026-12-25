@@ -32,5 +32,13 @@
         "Blessing"
       ]
     }
-  ]
+  ],
+  "children": {
+    "group": "Sabbath School class",
+    "ages": {
+      "young": "Kindergarten",
+      "middle": "Primary",
+      "older": "Junior"
+    }
+  }
 }

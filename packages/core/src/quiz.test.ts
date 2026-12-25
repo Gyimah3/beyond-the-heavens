@@ -1,0 +1,198 @@
+import { expect, test } from "vitest";
+import { placeOf, playQuiz, quizBoard, resumeQuiz, startQuiz } from "./quiz";
+import type { QuizAction, QuizGame, QuizOptions, QuizQuestion } from "./quiz";
+
+const about = { why: "Because", verse: "Matthew 14:29" };
+const choice: QuizQuestion = {
+  ...about,
+  id: "who",
+  kind: "choice",
+  ages: ["middle"],
+  ask: "Who walked?",
+  options: ["Peter", "Noah", "David", "Adam"],
+};
+const truth: QuizQuestion = {
+  ...about,
+  id: "truth",
+  kind: "truth",
+  ages: ["middle"],
+  ask: "It was day.",
+  isTrue: false,
+};
+const clues: QuizQuestion = {
+  ...choice,
+  id: "clues",
+  kind: "clues",
+  clues: ["One", "Two", "Three"],
+};
+const order: QuizQuestion = {
+  ...about,
+  id: "order",
+  kind: "order",
+  ages: ["middle"],
+  ask: "What came first?",
+  events: ["a", "b", "c"],
+};
+
+const start = (part: Partial<QuizOptions> = {}) =>
+  startQuiz({
+    title: "Quiz",
+    questions: [choice, truth],
+    teams: ["Lions", "Eagles"],
+    age: "middle",
+    speed: true,
+    random: () => 0.4,
+    ...part,
+  });
+const play = (game: QuizGame, ...actions: QuizAction[]) => actions.reduce(playQuiz, game);
+const asked: QuizAction[] = [{ type: "next" }, { type: "clock", now: 1000 }];
+const right = (game: QuizGame, now = 0): QuizAction => ({
+  type: "answer",
+  option: game.rounds[game.at]!.answer,
+  now,
+});
+const wrongOption = (game: QuizGame) => game.rounds[game.at]!.options.indexOf("Noah");
+
+test("asks only the questions for this age", () => {
+  const young: QuizQuestion = { ...choice, id: "young", ages: ["young"] };
+  expect(start({ questions: [young, choice] }).rounds.map(({ question }) => question.id)).toEqual([
+    "who",
+  ]);
+  expect(start({ questions: [young], age: "young" }).time).toBe(30_000);
+});
+
+test("mixes the options and still knows the right one", () => {
+  const places = [0, 0.3, 0.6, 0.99].map((value) => {
+    const { options, answer } = start({ random: () => value }).rounds[0]!;
+    expect(options.toSorted()).toEqual(["Adam", "David", "Noah", "Peter"]);
+    expect(options[answer]).toBe("Peter");
+    return answer;
+  });
+  expect(new Set(places).size).toBeGreaterThan(1);
+});
+
+test("the clock starts when the question has been read", () => {
+  const reading = play(start(), { type: "next" });
+  expect(reading).toMatchObject({ phase: "reading", endsAt: null });
+  expect(play(reading, { type: "team", team: 0, now: 0 })).toBe(reading);
+  expect(play(reading, { type: "clock", now: 1000 })).toMatchObject({
+    phase: "asking",
+    endsAt: 21_000,
+  });
+});
+
+test("a quick right answer earns more", () => {
+  const game = play(start(), ...asked, { type: "team", team: 1, now: 6000 });
+  expect(game).toMatchObject({ phase: "answering", answering: 1, endsAt: null, left: 15_000 });
+  const told = play(game, right(game));
+  expect(told).toMatchObject({ phase: "told", won: { team: 1, points: 138, streak: 1 } });
+  expect(told.teams.map(({ score }) => score)).toEqual([0, 138]);
+  const calm = play(start({ speed: false }), ...asked, { type: "team", team: 1, now: 6000 });
+  expect(play(calm, right(calm)).won?.points).toBe(100);
+});
+
+test("a wrong answer gives the others a fair moment to steal", () => {
+  const game = play(start(), ...asked, { type: "team", team: 0, now: 20_000 });
+  const open = play(game, { type: "answer", option: wrongOption(game), now: 30_000 });
+  expect(open).toMatchObject({ phase: "asking", endsAt: 35_000, out: [0], answering: null });
+  expect(play(open, { type: "team", team: 0, now: 31_000 })).toBe(open);
+  const second = play(open, { type: "team", team: 1, now: 31_000 });
+  expect(play(second, { type: "answer", option: wrongOption(game), now: 0 })).toBe(second);
+  // No extra points for speed, because there was more time to think.
+  expect(play(second, right(second)).won).toEqual({ team: 1, points: 100, streak: 1 });
+});
+
+test("the answer is told when every team was wrong, or one option is left", () => {
+  const one = play(start({ teams: ["Lions"] }), ...asked, { type: "team", team: 0, now: 2000 });
+  const told = play(one, { type: "answer", option: wrongOption(one), now: 3000 });
+  expect(told).toMatchObject({ phase: "told", won: null });
+
+  const yesNo = play(start({ questions: [truth] }), ...asked, { type: "team", team: 0, now: 2000 });
+  expect(play(yesNo, { type: "answer", option: 0, now: 3000 }).phase).toBe("told");
+});
+
+test("right answers in a row earn more, up to a limit", () => {
+  let game = start({ questions: Array(6).fill(choice), speed: false });
+  const points: number[] = [];
+  for (let round = 0; round < 6; round += 1) {
+    game = play(game, ...asked, { type: "team", team: 0, now: 2000 });
+    game = play(game, right(game));
+    points.push(game.won!.points);
+  }
+  expect(points).toEqual([100, 120, 140, 160, 160, 160]);
+  expect(play(game, { type: "next" }).phase).toBe("over");
+});
+
+test("a mistaken tap costs nothing", () => {
+  const game = play(start(), ...asked, { type: "team", team: 0, now: 6000 });
+  expect(play(game, { type: "notThisTeam", now: 9000 })).toMatchObject({
+    phase: "asking",
+    endsAt: 24_000,
+    out: [],
+  });
+});
+
+test("no team knows it", () => {
+  const told = play(start(), ...asked, { type: "timeUp" });
+  expect(told).toMatchObject({ phase: "told", won: null, endsAt: null });
+  expect(play(told, { type: "timeUp" })).toBe(told);
+});
+
+test("each clue makes the answer worth less", () => {
+  const game = play(
+    start({ questions: [clues], speed: false }),
+    ...asked,
+    { type: "clue" },
+    { type: "clue" },
+    { type: "clue" },
+    { type: "team", team: 0, now: 2000 },
+  );
+  expect(quizBoard(game).clues).toEqual(["One", "Two", "Three"]);
+  expect(play(game, right(game)).won?.points).toBe(60);
+});
+
+test("the teacher judges an order, and it is never shown solved", () => {
+  for (const value of [0, 0.5, 0.99]) {
+    const game = play(start({ questions: [order], random: () => value }), ...asked);
+    expect(quizBoard(game).options.map(({ text }) => text)).not.toEqual(["a", "b", "c"]);
+  }
+  const game = play(start({ questions: [order] }), ...asked, { type: "team", team: 0, now: 2000 });
+  const again = play(game, { type: "judge", isRight: false, now: 3000 });
+  expect(again).toMatchObject({ phase: "asking", out: [0] });
+  const told = play(
+    again,
+    { type: "team", team: 1, now: 4000 },
+    { type: "judge", isRight: true, now: 5000 },
+  );
+  expect(told.won?.team).toBe(1);
+  expect(quizBoard(told).options.map(({ text }) => text)).toEqual(["a", "b", "c"]);
+});
+
+test("the board never gives the answer away", () => {
+  const picture: QuizQuestion = {
+    ...choice,
+    kind: "picture",
+    picture: "lesson:water-1",
+    spot: { x: 1, y: 2, zoom: 3 },
+  };
+  const game = play(start({ questions: [picture] }), ...asked, { type: "team", team: 0, now: 0 });
+  const hidden = quizBoard(game);
+  expect(hidden.options.every(({ state }) => state === "open")).toBe(true);
+  expect(hidden).toMatchObject({ why: "", verse: "", spot: { zoom: 3 } });
+  const told = quizBoard(play(game, right(game)));
+  expect(told.options.filter(({ state }) => state === "right")).toEqual([
+    { text: "Peter", state: "right" },
+  ]);
+  expect(told).toMatchObject({ why: "Because", verse: "Matthew 14:29" });
+  expect(told.spot).toBeUndefined();
+});
+
+test("going back gives the clock its time again", () => {
+  const game = play(start(), ...asked);
+  expect(resumeQuiz(game, 90_000).endsAt).toBe(110_000);
+});
+
+test("equal scores share a place", () => {
+  const teams = [{ score: 5 }, { score: 9 }, { score: 9 }];
+  expect(teams.map(({ score }) => placeOf(teams, score))).toEqual([3, 1, 1]);
+});

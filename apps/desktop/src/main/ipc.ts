@@ -30,6 +30,7 @@ export interface SongDesk {
   restore: (id: string) => void;
   importFiles: () => Promise<Answer<"importSongs">>;
   exportFiles: () => Promise<Answer<"exportSongs">>;
+  forChildren: () => Answer<"getChildrenShelf">;
   profiles: () => Answer<"getProfiles">;
   settings: () => Answer<"getSongSettings">;
   saveSettings: (...settings: Parameters<OperatorBridge["saveSongSettings"]>) => void;
@@ -118,6 +119,7 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.restoreSong, operatorOnly, (value) => songs.restore(idSchema.parse(value)));
   handle(channels.importSongs, operatorOnly, songs.importFiles);
   handle(channels.exportSongs, operatorOnly, songs.exportFiles);
+  handle(channels.getChildrenShelf, operatorOnly, songs.forChildren);
   handle(channels.getProfiles, operatorOnly, songs.profiles);
   handle(channels.getSongSettings, operatorOnly, songs.settings);
   handle(channels.saveSongSettings, operatorOnly, (value) =>

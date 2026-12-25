@@ -2,6 +2,7 @@ export { openBibles } from "./bibles";
 export type { Bibles } from "./bibles";
 export { backUpDaily, latestVersion, openDatabase } from "./database";
 export type { Migration, OpenResult } from "./database";
+export { childrenHymns, lessons } from "./lessons";
 export { createLooks } from "./looks";
 export type { Looks } from "./looks";
 export { createPresentations } from "./presentations";
