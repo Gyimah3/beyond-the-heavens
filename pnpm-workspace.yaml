@@ -8,3 +8,11 @@ minimumReleaseAge: 10080
 # Packages may run install scripts only when listed as true here.
 allowBuilds:
   electron-winstaller: false # Only for an installer type we do not make.
+
+# Safer versions for the tools that build the installers. They are not part of the app.
+# Remove a line when electron-builder asks for that version itself.
+overrides:
+  "minimatch@9": ^11.0.8
+  "minimatch@10": ^11.0.8
+  "semver@7": ^7.8.6
+  "tar@7": ^8.0.2
