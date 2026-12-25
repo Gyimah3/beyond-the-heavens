@@ -36,7 +36,7 @@ Eight hymns in the wording most churches know, in `packages/content/src/books/ge
 
 ## Hymns that many churches share
 
-75 hymns that Adventist, Methodist, Baptist, Anglican, Presbyterian and other churches sing, in `packages/content/src/books/well-known.json`. They have no numbers, because each hymnal counts in its own way.
+239 hymns that Adventist, Methodist, Baptist, Anglican, Presbyterian and other churches sing, in `packages/content/src/books/well-known.json`. They have no numbers, because each hymnal counts in its own way. The first 75 are listed here, the other 164 in the next section.
 
 - **Text from:** two hymnals, named beside each hymn below. _The Church Hymnal_ (Review and Herald, 1941) is from [Advent Hymnals](https://github.com/GospelSounders/adventhymnals), Apache-2.0, commit `9ceabd7`, folder `content/03.church-hymnal`. _The Army and Navy Hymnal_ (1920) is from [Wikisource](https://en.wikisource.org/wiki/The_Army_and_Navy_Hymnal).
 - **Why we may share it:** we chose only hymns whose words are older than 1931 and whose known authors and translators died before 1955. We used the 1941 book only for the wording of these old hymns, and did not take its numbers or its choice of hymns. The list of the South Pacific Division, which marks the words of each hymn as protected or not, was a first check.
@@ -121,6 +121,184 @@ Eight hymns in the wording most churches know, in `packages/content/src/books/ge
 | While Shepherds Watched Their Flocks    | Nahum Tate                                       | Church Hymnal 101                           |
 | Ye Servants of God                      | Charles Wesley                                   | Church Hymnal 342                           |
 | Ye Watchers and Ye Holy Ones            | Athelstan Riley                                  | Church Hymnal 77                            |
+
+## The other free hymns that Adventists sing
+
+164 more hymns in the same file. With them, the app has the words of 515 of the 530 hymns whose words are free in the _Seventh-day Adventist Hymnal_ of 1985. That hymnal has 695 hymns. The words of the other 165 are protected, and are not in the app.
+
+- **Text from:** [sdah-hymnal](https://github.com/rejnac-foundation/sdah-hymnal), MIT, commit `a455d61`. The table names the entry in its file. That file has no lines, so the ends of the lines are from [sdahymns.net](https://sdahymns.net/) and from old hymnals on the Internet Archive.
+- **Why we may share it:** the list of the South Pacific Division marks the words of each of these hymns as public domain. As far as we know, all are older than 1931 and their known authors and translators died before 1955. A license on a file cannot free the words of a hymn, so the MIT license was not the reason.
+- **Where it may not hold:** countries that protect works for longer than 70 years after death. Some hymns have words that a later hymnal changed, such as _you_ for _thee_. The list calls these free too. If someone shows a right to them, we take them out.
+- **Checked against:** a computer compared the hymns with about 30 hymnals printed before 1931. Not all were in them. We added the names of the authors ourselves. **Nobody has yet compared these hymns with a printed page.**
+- **Our changes:** we corrected clear typing errors, divided long lines and left out the closing _Amen_. _I Vow to Thee, My Country_ has its first wording.
+- **Left out:** 15 hymns that the list calls free. Three are from 1931, one is from 1952, and for the others we could not show the age of the words or saw signs of a newer wording: 95, 133, 168, 259, 275, 380, 496, 510, 532, 553, 564, 580, 646, 668 and 693. A separate _Amen_ and second wordings of a hymn that is already there are left out too.
+
+| Hymn                                         | Words by                                              | Entry |
+| -------------------------------------------- | ----------------------------------------------------- | ----- |
+| A Song of Heaven and Homeland                | Eben E. Rexford                                       | 472   |
+| Abide With Me, 'Tis Eventide                 | Lowrie M. Hofford                                     | 46    |
+| All Creatures of Our God and King            | Francis of Assisi, tr. William H. Draper              | 2     |
+| All My Hope on God is Founded                | Joachim Neander, tr. Robert Bridges                   | 5     |
+| All Praise to Thee, My God, This Night       | Thomas Ken                                            | 53    |
+| Alleluia! Sing to Jesus                      | William C. Dix                                        | 167   |
+| And Can It Be?                               | Charles Wesley                                        | 198   |
+| As Jacob With Travel Was Weary               | Unknown                                               | 628   |
+| As Pants the Hart for Cooling Streams        | Nahum Tate and Nicholas Brady                         | 113   |
+| As the Bridegroom to His Chosen              | John Tauler, tr. Emma F. Bevan                        | 459   |
+| At the Name of Jesus                         | Caroline M. Noel                                      | 232   |
+| Awake, Awake to Love and Work                | Geoffrey A. Studdert Kennedy                          | 576   |
+| Be Still, My Soul                            | Katharina von Schlegel, tr. Jane L. Borthwick         | 461   |
+| Be Thou My Vision                            | Irish, tr. Mary E. Byrne and Eleanor H. Hull          | 547   |
+| Beautiful Zion                               | George Gill                                           | 450   |
+| Bless Thou the Gifts Our Hands Have Brought  | Samuel Longfellow                                     | 686   |
+| Can You Count the Stars?                     | Johann W. Hey, tr. Henry W. Dulcken                   | 98    |
+| Cause Me to Hear Thy Loving Kindness         | Psalm 143:8                                           | 685   |
+| Christ, Whose Glory Fills the Skies          | Charles Wesley                                        | 233   |
+| Come, Christians, Join to Sing               | Christian H. Bateman                                  | 10    |
+| Come Down, O Love Divine                     | Bianco da Siena, tr. Richard F. Littledale            | 257   |
+| Come, Labor On                               | Jane L. Borthwick                                     | 357   |
+| Come, My Way, My Truth, My Life              | George Herbert                                        | 247   |
+| Come, O Sabbath Day                          | Gustav Gottheil                                       | 387   |
+| Come, You Faithful, Raise the Strain         | John of Damascus, tr. John M. Neale                   | 170   |
+| Creator of the Stars of Night                | Latin, tr. John M. Neale                              | 72    |
+| Day by Day, Dear Lord                        | After Richard of Chichester                           | 689   |
+| Day of Judgment, Day of Wonders!             | John Newton                                           | 418   |
+| Don't You See My Jesus Coming                | Unknown                                               | 454   |
+| Eternal God, Whose Power Upholds             | Henry H. Tweedy                                       | 90    |
+| Father, Who on Us Do Shower                  | Percy Dearmer                                         | 643   |
+| Fight the Good Fight With All Thy Might      | John S. B. Monsell                                    | 613   |
+| For Thee, O Dear, Dear Country               | Bernard of Cluny, tr. John M. Neale                   | 424   |
+| From the Eastern Mountains                   | Godfrey Thring                                        | 360   |
+| Gentle Jesus, Meek and Mild                  | Charles Wesley                                        | 540   |
+| Give Me Jesus                                | Spiritual                                             | 305   |
+| Give to Our God Immortal Praise              | Isaac Watts                                           | 106   |
+| Give to the Winds Your Fears                 | Paul Gerhardt, tr. John Wesley                        | 519   |
+| God Be in My Head                            | Sarum Primer, 1514                                    | 678   |
+| God, Be Merciful to Me                       | The Psalter, 1912                                     | 297   |
+| God Is My Strong Salvation                   | James Montgomery                                      | 339   |
+| God Is Working His Purpose Out               | Arthur C. Ainger                                      | 225   |
+| God, Who Made the Earth and Heaven           | Reginald Heber, Richard Whately, and others           | 47    |
+| Good Christians, Now Rejoice                 | Latin, tr. John M. Neale                              | 136   |
+| Hark, the Vesper Hymn Is Stealing            | Thomas Moore                                          | 58    |
+| He Hideth My Soul                            | Fanny J. Crosby                                       | 520   |
+| Hear Our Prayer, O Lord                      | George Whelpton                                       | 684   |
+| Heavenly Father, Bless Us Now                | Alexander Clark                                       | 293   |
+| Holy God, We Praise Your Name                | Ignaz Franz, tr. Clarence A. Walworth                 | 30    |
+| Holy, Holy, Is What the Angels Sing          | Johnson Oatman, Jr.                                   | 425   |
+| Holy Spirit, Gracious Guest                  | Christopher Wordsworth                                | 589   |
+| Holy Spirit, Hear Us                         | William H. Parker                                     | 680   |
+| How Lovely Is Thy Dwelling Place             | Scottish Psalter                                      | 62    |
+| I Cannot Tell Why                            | William Y. Fullerton                                  | 255   |
+| I Must Tell Jesus                            | Elisha A. Hoffman                                     | 485   |
+| I Need the Prayers                           | James D. Vaughan                                      | 505   |
+| I Shall See the King                         | William C. Poole                                      | 426   |
+| I Vow to Thee, My Country                    | Cecil Spring Rice                                     | 648   |
+| I Want Jesus to Walk With Me                 | Spiritual                                             | 624   |
+| I Will Sing of My Redeemer                   | Philip P. Bliss                                       | 343   |
+| I Would Be Like Jesus                        | James Rowe                                            | 311   |
+| I'm Going Home                               | William Hunter                                        | 437   |
+| Immortal, Invisible, God Only Wise           | Walter Chalmers Smith                                 | 21    |
+| Immortal Love, Forever Full                  | John G. Whittier                                      | 455   |
+| In a Little While We're Going Home           | Eliza E. Hewitt                                       | 626   |
+| In Our Work and in Our Play                  | Whitfield G. Wills                                    | 591   |
+| In the Bleak Midwinter                       | Christina G. Rossetti                                 | 126   |
+| In the Garden                                | C. Austin Miles                                       | 487   |
+| Infant Holy, Infant Lowly                    | Polish carol, tr. Edith M. G. Reed                    | 127   |
+| Jesus, I Come                                | William T. Sleeper                                    | 292   |
+| Jesus Invites His Saints                     | Isaac Watts                                           | 409   |
+| Jesus Is All the World to Me                 | Will L. Thompson                                      | 185   |
+| Jesus, Priceless Treasure                    | Johann Franck, tr. Catherine Winkworth                | 239   |
+| Jesus, Stand Among Us                        | William Pennefather                                   | 683   |
+| Jesus Walked This Lonesome Valley            | Spiritual                                             | 151   |
+| Jesus! What a Friend for Sinners             | J. Wilbur Chapman                                     | 187   |
+| Jesus, Your Blood and Righteousness          | Nikolaus L. von Zinzendorf, tr. John Wesley           | 177   |
+| Joyful, Joyful, We Adore Thee                | Henry van Dyke                                        | 12    |
+| Just as I Am, Thine Own to Be                | Marianne Hearn                                        | 324   |
+| King of Glory, King of Peace                 | George Herbert                                        | 243   |
+| Lead Me, Lord                                | Psalms 5:8 and 4:8                                    | 691   |
+| Let All Mortal Flesh Keep Silence            | Liturgy of St. James, tr. Gerard Moultrie             | 662   |
+| Let All the Earth Their Voices Raise         | Isaac Watts                                           | 89    |
+| Let All the World in Every Corner Sing       | George Herbert                                        | 9     |
+| Let Us With a Gladsome Mind                  | John Milton                                           | 112   |
+| Light of Light, Enlighten Me                 | Benjamin Schmolck, tr. Catherine Winkworth            | 389   |
+| Like a River Glorious                        | Frances R. Havergal                                   | 74    |
+| Lo, How a Rose E'er Blooming                 | German carol, tr. Theodore Baker                      | 131   |
+| Lo, What a Glorious Sight Appears            | Isaac Watts                                           | 446   |
+| Lord, Enthroned in Heavenly Splendor         | George H. Bourne                                      | 408   |
+| Lord, I Have Made Thy Word My Choice         | Isaac Watts                                           | 273   |
+| Lord, I Want to Be a Christian               | Spiritual                                             | 319   |
+| Lord Jesus, Think on Me                      | Synesius of Cyrene, tr. Allen W. Chatfield            | 504   |
+| Lord of the Sabbath and Its Light            | Unknown                                               | 393   |
+| Love Consecrates the Humblest Act            | Silas B. McManus                                      | 406   |
+| Loving Shepherd of Thy Sheep                 | Jane E. Leeson                                        | 549   |
+| Marvelous Grace of Our Loving Lord           | Julia H. Johnston                                     | 109   |
+| May the Grace of Christ Our Savior           | John Newton                                           | 659   |
+| Mine Eyes Have Seen the Glory                | Julia Ward Howe                                       | 647   |
+| My Faith Has Found a Resting Place           | Eliza E. Hewitt                                       | 523   |
+| My Shepherd Will Supply My Need              | Isaac Watts                                           | 104   |
+| My Song Is Love Unknown                      | Samuel Crossman                                       | 188   |
+| Nature With Open Volume Stands               | Isaac Watts                                           | 94    |
+| Near to the Heart of God                     | Cleland B. McAfee                                     | 495   |
+| Nothing Between                              | Charles A. Tindley                                    | 322   |
+| Now All the Woods Are Sleeping               | Paul Gerhardt, tr. Catherine Winkworth                | 57    |
+| Now That the Daylight Fills the Sky          | Latin, tr. John M. Neale                              | 42    |
+| O Come, Let Us Sing to the Lord              | Scottish Psalter                                      | 63    |
+| O Gladsome Light                             | Greek, tr. Robert Bridges                             | 54    |
+| O God, Unseen, Yet Ever Near                 | Edward Osler                                          | 405   |
+| O God, Whose Will Is Life and Good           | Hardwicke D. Rawnsley                                 | 644   |
+| O Gracious Father of Mankind                 | Henry H. Tweedy                                       | 497   |
+| O How I Love Jesus                           | Frederick Whitfield                                   | 248   |
+| O Listen to Our Wondrous Story               | James M. Gray                                         | 180   |
+| O Love of God Most Full                      | Oscar Clute                                           | 77    |
+| O Praise Ye the Lord                         | Henry W. Baker                                        | 20    |
+| O Sing a New Song to the Lord                | Scottish Psalter                                      | 19    |
+| O Sing a Song of Bethlehem                   | Louis F. Benson                                       | 144   |
+| O Splendor of God's Glory Bright             | Ambrose of Milan, tr. Robert Bridges                  | 41    |
+| O That Will Be Glory                         | Charles H. Gabriel                                    | 435   |
+| O, When Shall I See Jesus                    | John Leland                                           | 448   |
+| Of the Father's Love Begotten                | Prudentius, tr. John M. Neale and Henry W. Baker      | 116   |
+| On Jordan's Banks the Baptist's Cry          | Charles Coffin, tr. John Chandler                     | 333   |
+| Open My Eyes, That I May See                 | Clara H. Scott                                        | 326   |
+| Open Now Thy Gates of Beauty                 | Benjamin Schmolck, tr. Catherine Winkworth            | 45    |
+| Praise the Lord! You Heavens Adore Him       | Foundling Hospital Collection, 1796, and Edward Osler | 26    |
+| Rejoice, Rejoice, Believers                  | Laurentius Laurenti, tr. Sarah B. Findlater           | 599   |
+| Rejoice, the Lord Is King                    | Charles Wesley                                        | 221   |
+| Rise Up, Shepherd, and Follow                | Spiritual                                             | 138   |
+| Savior, Teach Me Day by Day                  | Jane E. Leeson                                        | 193   |
+| Sing Praise to God Who Reigns Above          | Johann J. Schütz, tr. Frances E. Cox                  | 29    |
+| Sing to the Great Jehovah's Praise           | Charles Wesley                                        | 105   |
+| Son of God, Eternal Savior                   | Somerset C. Lowry                                     | 637   |
+| Songs of Thankfulness and Praise             | Christopher Wordsworth                                | 145   |
+| Star of Our Hope                             | N. Billings                                           | 174   |
+| The Advent of Our God                        | Charles Coffin, tr. John Chandler                     | 117   |
+| The Head That Once Was Crowned With Thorns   | Thomas Kelly                                          | 199   |
+| The Lord Is Coming                           | Unknown                                               | 200   |
+| The Lord Is in His Holy Temple               | Habakkuk 2:20                                         | 692   |
+| The Strife Is O'er                           | Latin, tr. Francis Pott                               | 172   |
+| The Unveiled Christ                          | N. B. Herrell                                         | 178   |
+| The Wise May Bring Their Learning            | Unknown                                               | 638   |
+| There Is a Balm in Gilead                    | Spiritual                                             | 475   |
+| Thine Is the Glory                           | Edmond Budry, tr. R. Birch Hoyle                      | 171   |
+| This Is the Day the Lord Hath Made           | Isaac Watts                                           | 681   |
+| Throned Upon the Awful Tree                  | John Ellerton                                         | 161   |
+| Thy Broken Body, Gracious Lord               | Unknown                                               | 410   |
+| Thy Hand, O God, Has Guided                  | Edward H. Plumptre                                    | 351   |
+| Thy Word Is a Lantern                        | Psalm 119:105                                         | 676   |
+| 'Tis Almost Time for the Lord to Come        | Unknown                                               | 212   |
+| Together Let Us Sweetly Live                 | Unknown                                               | 451   |
+| Unto the Hills Around                        | John Campbell, Marquis of Lorne                       | 102   |
+| Wake, Awake, for Night Is Flying             | Philipp Nicolai, tr. Catherine Winkworth              | 210   |
+| We Are Climbing Jacob's Ladder               | Spiritual                                             | 627   |
+| We Have Heard From the Bright, the Holy Land | William H. Hyde                                       | 453   |
+| We Plow the Fields, and Scatter              | Matthias Claudius, tr. Jane M. Campbell               | 561   |
+| Were You There?                              | Spiritual                                             | 158   |
+| What Child Is This                           | William C. Dix                                        | 141   |
+| What Heavenly Music Steals Over the Sea      | Unknown                                               | 452   |
+| What Wondrous Love Is This                   | American folk hymn                                    | 162   |
+| When We All Get to Heaven                    | Eliza E. Hewitt                                       | 633   |
+| Who Is He in Yonder Stall?                   | Benjamin R. Hanby                                     | 150   |
+| With Songs and Honors Sounding Loud          | Isaac Watts                                           | 35    |
+| You Will See Your Lord A-Coming              | Unknown                                               | 438   |
 
 ## Not included
 

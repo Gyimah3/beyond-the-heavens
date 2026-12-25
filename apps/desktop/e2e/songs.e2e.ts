@@ -181,7 +181,7 @@ test("songs come in from files and go out again", async ({ folder, launch }) => 
 
   await answerDialog(electron, [files]);
   await button(operator, "Export all songs").click();
-  await expect(operator.getByText("1029 songs exported.")).toBeVisible();
+  await expect(operator.getByText("1193 songs exported.")).toBeVisible();
   const exported = join(
     files,
     readdirSync(files).find((name) => name.startsWith("Beyond"))!,
