@@ -44,7 +44,8 @@ jobs:
     timeout-minutes: 30
     env:
       # Linux has no screen in CI, and its sandbox needs a system change that runners do not have.
-      SCREEN: ${{ matrix.target == 'linux' && 'xvfb-run --auto-servernum' || '' }}
+      # Without -noreset the screen restarts when no app is open, and refuses one that starts then.
+      SCREEN: ${{ matrix.target == 'linux' && 'xvfb-run --auto-servernum --server-args=-noreset' || '' }}
       ELECTRON_DISABLE_SANDBOX: ${{ matrix.target == 'linux' && '1' || '' }}
     defaults:
       run:
