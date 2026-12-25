@@ -7,10 +7,12 @@ import type {
   ProjectorStatus,
   StorageProblem,
 } from "@bth/protocol";
-import { en, Screen, useLiveState } from "@bth/ui";
+import { en, Mark, Screen, useLiveState } from "@bth/ui";
+import { liveStatus } from "./liveStatus";
 import { ProjectorPicker } from "./ProjectorPicker";
 import { commandForKey } from "./shortcuts";
 import { textToSlides } from "./textToSlides";
+import { useLook } from "./useLook";
 
 const storageMessages: Record<StorageProblem, string> = {
   damaged: en.storageDamaged,
@@ -30,6 +32,7 @@ export function App({ bridge, savedDraft, savedProjector, storageProblem }: AppP
   const [projector, setProjector] = useState(savedProjector);
   const [draft, setDraft] = useState(savedDraft);
   const [selected, setSelected] = useState(0);
+  const [look, setLook] = useLook();
   const [problem, setProblem] = useState<string | null>(null);
 
   const slides = useMemo(() => textToSlides(draft), [draft]);
@@ -73,83 +76,116 @@ export function App({ bridge, savedDraft, savedProjector, storageProblem }: AppP
     return () => window.removeEventListener("keydown", onKeyDown);
   });
 
+  const onScreen = live && currentSlide(live);
+  const reaching = projector.output === "on" && onScreen !== null;
+  const otherLook = look === "service" ? "daylight" : "service";
   const toggles = [
-    { type: "black", label: en.black, on: live?.cover === "black" },
-    { type: "clear", label: en.clear, on: live?.textHidden === true },
-    { type: "logo", label: en.logo, on: live?.cover === "logo" },
+    { type: "black", label: en.black, shortcut: "B", on: live?.cover === "black" },
+    { type: "clear", label: en.clear, shortcut: "C", on: live?.textHidden === true },
+    { type: "logo", label: en.logo, shortcut: "L", on: live?.cover === "logo" },
   ] as const;
 
   return (
-    <main>
+    <div className="app">
       <header>
+        <Mark small />
         <h1>{en.appName}</h1>
+        <button type="button" className="quiet" onClick={() => setLook(otherLook)}>
+          {otherLook === "daylight" ? en.daylightLook : en.serviceLook}
+        </button>
         <ProjectorPicker status={projector} onChoose={choose} />
       </header>
 
-      {storageProblem && <p role="alert">{storageMessages[storageProblem]}</p>}
-      {projector.output === "disconnected" && <p role="alert">{en.projectorDisconnected}</p>}
-      {problem && <p role="alert">{problem}</p>}
+      <main>
+        <div className="alerts">
+          {storageProblem && <p role="alert">{storageMessages[storageProblem]}</p>}
+          {projector.output === "disconnected" && <p role="alert">{en.projectorDisconnected}</p>}
+          {problem && <p role="alert">{problem}</p>}
+        </div>
 
-      <section className="editor">
-        <label htmlFor="draft">{en.textToShow}</label>
-        <textarea
-          id="draft"
-          aria-describedby="draft-hint"
-          value={draft}
-          onChange={(event) => {
-            setDraft(event.target.value);
-            void bridge.saveDraft(event.target.value);
-          }}
-        />
-        <small id="draft-hint">{en.textHint}</small>
-        <ol aria-label={en.slides}>
-          {slides.map((slide, position) => (
-            <li key={slide.id}>
-              <button
-                type="button"
-                aria-label={en.slide(position + 1)}
-                aria-pressed={position === index}
-                onClick={() => setSelected(position)}
-              >
-                {slide.text}
-              </button>
-            </li>
-          ))}
-        </ol>
-      </section>
+        <section className="editor">
+          <label htmlFor="draft">{en.textToShow}</label>
+          <textarea
+            id="draft"
+            aria-describedby="draft-hint"
+            value={draft}
+            onChange={(event) => {
+              setDraft(event.target.value);
+              void bridge.saveDraft(event.target.value);
+            }}
+          />
+          <small id="draft-hint">{en.textHint}</small>
+        </section>
 
-      <section className="screens">
-        <figure data-testid="preview">
-          <figcaption>{en.preview}</figcaption>
-          <div className="box">
-            <Screen slide={slides[index] ?? null} />
-          </div>
-        </figure>
-        <figure data-testid="live" className="live">
-          <figcaption>{en.live}</figcaption>
-          <div className="box">
-            {live && (
-              <Screen slide={currentSlide(live)} cover={live.cover} textHidden={live.textHidden} />
-            )}
-          </div>
-        </figure>
-        <div className="controls">
+        <section className="stage">
+          <figure data-testid="preview">
+            <figcaption>
+              <strong>{en.preview}</strong>
+              <span>{en.previewHint}</span>
+            </figcaption>
+            <div className="frame">
+              {slides[index] ? <Screen slide={slides[index]} /> : <p>{en.previewEmpty}</p>}
+            </div>
+          </figure>
+          <figure data-testid="live" className="live" data-reaching={reaching}>
+            <figcaption>
+              <strong>{en.live}</strong>
+              <output>{liveStatus(live, projector)}</output>
+            </figcaption>
+            <div className="frame">
+              {live && (onScreen || live.cover !== "none") ? (
+                <Screen slide={onScreen} cover={live.cover} textHidden={live.textHidden} />
+              ) : (
+                <p>{en.liveEmpty}</p>
+              )}
+            </div>
+          </figure>
+
+          <ol aria-label={en.slides}>
+            {slides.map((slide, position) => {
+              const isLive = onScreen?.id === slide.id && onScreen.text === slide.text;
+              return (
+                <li key={slide.id}>
+                  <button
+                    type="button"
+                    aria-pressed={position === index}
+                    data-live={isLive}
+                    onClick={() => setSelected(position)}
+                  >
+                    <b aria-hidden="true">{position + 1}</b>
+                    <i className="spoken">{en.slide(position + 1, isLive)}</i>
+                    <span>{slide.text}</span>
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      </main>
+
+      <footer>
+        <div>
+          <button type="button" onClick={() => send({ type: "previous" })}>
+            {en.previous}
+            <kbd aria-hidden="true">←</kbd>
+          </button>
           <button type="button" className="go" disabled={slides.length === 0} onClick={goLive}>
             {en.goLive}
           </button>
-          <button type="button" onClick={() => send({ type: "previous" })}>
-            {en.previous}
-          </button>
           <button type="button" onClick={() => send({ type: "next" })}>
             {en.next}
+            <kbd aria-hidden="true">→</kbd>
           </button>
-          {toggles.map(({ type, label, on }) => (
+        </div>
+        <div>
+          {toggles.map(({ type, label, shortcut, on }) => (
             <button key={type} type="button" aria-pressed={on} onClick={() => send({ type })}>
               {label}
+              <kbd aria-hidden="true">{shortcut}</kbd>
             </button>
           ))}
         </div>
-      </section>
-    </main>
+      </footer>
+    </div>
   );
 }

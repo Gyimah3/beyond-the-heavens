@@ -5,5 +5,5 @@ export function textToSlides(text: string): Slide[] {
     .split(/\r?\n[^\S\n]*\r?\n/)
     .map((part) => part.trim())
     .filter((part) => part !== "")
-    .map((part, index) => ({ id: `${index + 1}`, text: part, background: "#000000" }));
+    .map((part, index) => ({ id: `${index + 1}`, text: part, background: "#0a1632" }));
 }

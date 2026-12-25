@@ -10,6 +10,7 @@
   "type": "module",
   "main": "out/main/index.js",
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@bth/content": "workspace:*",
     "@bth/core": "workspace:*",
     "@bth/protocol": "workspace:*",

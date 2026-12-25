@@ -19,3 +19,12 @@ Two words from it guide the work: **sapphire**, our colour, and **clearness**, o
 | Dark gold     | `#7A5200` | Gold words on white, which are unreadable in normal gold |
 
 Red is not a brand colour. It is kept for problems.
+
+## Mark
+
+A white dove rising above a golden horizon, in a sapphire circle. The gold here is part of the logo, not a sign that something is live.
+
+- [Full drawing](../packages/ui/src/brand/mark.svg)
+- [Small drawing](../packages/ui/src/brand/mark-small.svg), with fewer and wider cuts, for sizes below about 40 pixels
+
+The original artist or tool still has to be recorded here before the project goes public.

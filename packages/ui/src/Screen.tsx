@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef } from "react";
 import type { LiveState, Slide } from "@bth/core";
 import { en } from "./en";
 import { largestFittingSize } from "./fitText";
+import { Mark } from "./Mark";
 import "./screen.css";
 
 const SMALLEST_TEXT = 1;
@@ -20,11 +21,16 @@ export function Screen({ slide, cover = "none", textHidden = false }: ScreenProp
     <div className="screen">
       {cover === "logo" && (
         <div className="screen-logo">
+          <Mark />
           <span>{en.suiteName}</span>
         </div>
       )}
       {cover === "none" && slide && (
-        <div className="screen-slide" data-testid="slide" style={{ background: slide.background }}>
+        <div
+          className="screen-slide"
+          data-testid="slide"
+          style={{ backgroundColor: slide.background }}
+        >
           {!textHidden && <FittedText key={slide.text} text={slide.text} />}
         </div>
       )}
@@ -49,7 +55,8 @@ function FittedText({ text }: { text: string }) {
       const largest = Math.max(SMALLEST_TEXT, Math.floor(parent.clientHeight * LARGEST_TEXT));
       const size = largestFittingSize(SMALLEST_TEXT, largest, (candidate) => {
         element.style.fontSize = `${candidate}px`;
-        return element.scrollWidth <= width && element.offsetHeight <= height;
+        // scrollWidth is a whole number, so compare it with the width rounded up.
+        return element.scrollWidth <= Math.ceil(width) && element.offsetHeight <= height;
       });
       element.style.fontSize = `${size}px`;
     };
