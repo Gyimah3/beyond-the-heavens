@@ -363,11 +363,15 @@ test("a child answers alone, learns why, and never reaches the church screen", a
   await expect(button(operator, "Home")).toHaveCount(0);
   await expect(button(operator, "Black")).toHaveCount(0);
   await button(operator, /Jesus walks on water/).click();
+  let large = 0;
   for (let question = 1; ; question += 1) {
     await expect(operator.getByText(`Question ${question} of`)).toBeVisible();
     await findAnswer(operator);
     await expect(operator.getByRole("status")).toContainText(/\d+:\d+/);
-    if (question === 1) await looksRight(operator);
+    // Large parts, such as a picture or clues, leave the least room.
+    const isLarge = (await operator.locator(".ask-picture, .ask-clues").count()) > 0;
+    if (isLarge) large += 1;
+    if (isLarge || question === 1) await looksRight(operator);
     const last = button(operator, "See my stars");
     if (await last.isVisible()) {
       await last.click();
@@ -375,6 +379,7 @@ test("a child answers alone, learns why, and never reaches the church screen", a
     }
     await button(operator, "Next question").click();
   }
+  expect(large).toBeGreaterThan(1);
   await expect(operator.getByTestId("play-result")).toContainText(/of \d+ stars/);
   await operator.locator("body").press("b");
   await expect(output.getByTestId("slide")).toHaveCount(0);
