@@ -23,6 +23,7 @@ import type {
   BibleInfo,
   Deck,
   LiveCommand,
+  Missing,
   Picture,
   Presentation,
   Service,
@@ -62,7 +63,10 @@ import { Children, firstChildrenState } from "./Children";
 import { SettingsPanel } from "./SettingsPanel";
 import { commandForKey, createBounceFilter } from "./shortcuts";
 import { PresenterView } from "./slides/PresenterView";
+import { FileReport } from "./slides/FileReport";
 import { Gallery } from "./slides/Gallery";
+import { askForPowerPoint, openPowerPoint, sayFileProblem } from "./slides/openPowerPoint";
+import { isPowerPoint } from "./slides/pictureFiles";
 import { SlideEditor } from "./slides/SlideEditor";
 import { SongEditor } from "./SongEditor";
 import { songNumbers } from "./songNumbers";
@@ -169,6 +173,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const slideList = useRef<HTMLOListElement>(null);
   /** The presenter view covers everything else while someone speaks. */
   const [presenting, setPresenting] = useState(false);
+  /** What a file had that could not be taken over. */
+  const [leftOut, setLeftOut] = useState<Missing[]>([]);
   /** Goes back to where someone was before the gallery. */
   const leaveGallery = useRef(() => {});
   /** The slides as the church got them last. */
@@ -326,6 +332,33 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       setView(back.view);
     };
     setView("begin");
+  };
+  const openFile = async (file?: File) => {
+    const chosen = file ?? (await askForPowerPoint());
+    if (!chosen || adding) return;
+    setAdding(true);
+    setProblem(null);
+    const known = new Set(pictures.map(({ id }) => id));
+    try {
+      const { presentation: next, missing } = await openPowerPoint(chosen, async (part) => {
+        const { about, source } = await readPicture(part);
+        // A part of a file has no place on the disk that the app could read it from.
+        const bytes = source instanceof File ? new Uint8Array(await source.arrayBuffer()) : source;
+        const picture = await bridge.addPicture(about, bytes);
+        // It belongs to these slides and not to the backgrounds.
+        if (!known.has(picture.id)) await bridge.removePicture(picture.id);
+        return picture;
+      });
+      setPlace("worship");
+      beginSlides(next);
+      slidesSaving.keep(next);
+      setLeftOut(missing);
+    } catch (error) {
+      console.error("Could not open a PowerPoint file", error);
+      setProblem(sayFileProblem(error));
+    } finally {
+      setAdding(false);
+    }
   };
   const beginSlides = (next: Presentation) => {
     lastOpened.current = next.id;
@@ -765,6 +798,10 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       event.preventDefault();
       if (adding || view === "edit" || place === "welcome") return;
       if (isEditingSlides || isChoosingTemplate || presenting) return;
+      if (isPowerPoint(file)) {
+        startFromHome(() => void openFile(file));
+        return;
+      }
       setPlace("worship");
       setView("looks");
       void addBackground(file);
@@ -926,7 +963,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
         templates={(profiles.find(({ id }) => id === settings.profile) ?? profiles[0]!).slides}
         churchTheme={settings.theme}
         onBegin={beginSlides}
-        onOpenFile={() => {}}
+        isOpening={adding}
+        onOpenFile={(file) => void openFile(file)}
         onCancel={() => leaveGallery.current()}
       />
     );
@@ -958,7 +996,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             }}
             onMissing={() => setProblem(en.pictureMissing)}
             onNew={chooseTemplate}
-            onOpenFile={() => {}}
+            onOpenFile={(file) => void openFile(file)}
             onSaveFile={() => {}}
             onDelete={deleteAllSlides}
             onDone={() => {
@@ -966,6 +1004,9 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
               setView("songs");
             }}
           />
+        )}
+        {leftOut.length > 0 && !presenting && (
+          <FileReport missing={leftOut} onClose={() => setLeftOut([])} />
         )}
         {presenting && (
           <PresenterView

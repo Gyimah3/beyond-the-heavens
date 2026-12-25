@@ -45,7 +45,8 @@ export const pictureSchema = z.object({
   brightest: z.number().min(0).max(1),
 });
 
-const LARGEST_PICTURE = 20_000_000;
+/** As large as a video may be, because one can come out of a PowerPoint file. */
+const LARGEST_PICTURE = 300_000_000;
 
 export type AboutPicture = Omit<Picture, "id">;
 

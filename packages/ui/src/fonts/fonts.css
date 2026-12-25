@@ -3,3 +3,11 @@
   font-family: Inter;
   src: url("./InterVariable.woff2") format("woff2");
 }
+
+/* Inter with smaller letters. It takes as much room as Calibri, where that font is missing. */
+@font-face {
+  font-weight: 100 900;
+  font-family: "Inter Small";
+  src: url("./InterVariable.woff2") format("woff2");
+  size-adjust: 89%;
+}

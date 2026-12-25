@@ -335,6 +335,41 @@ export const slideEditor = {
     count: (slide: number, slides: number) => `Slide ${slide} of ${slides}`,
   },
 
+  file: {
+    opening: "Opening the file…",
+    opened: "Your slides are open",
+    openedBut: "Please look at them before the service. These things could not be taken over:",
+    unchanged: "The PowerPoint file itself has not changed.",
+    fine: "OK",
+    onSlides: (slides: number[]) => {
+      const some = slides.slice(0, 12).join(", ");
+      const more = slides.length > 12 ? " and more" : "";
+      return slides.length === 1 ? `Slide ${some}` : `Slides ${some}${more}`;
+    },
+    missing: {
+      chart: "Charts. Save them as pictures in PowerPoint, then add them here.",
+      picture: "Pictures of a kind that this app cannot show, such as EMF, WMF and TIFF.",
+      outsidePicture: "Pictures that are not in the file, but somewhere on the internet.",
+      media: "Videos that are not in the file, or not MP4 or WebM.",
+      sound: "Sounds.",
+      embedded: "Parts from other programs, such as a sheet from Excel.",
+      ink: "Drawings made with a pen.",
+      formula: "Formulas.",
+      shape: "Unusual shapes. A simpler shape stands in their place.",
+      motion: "Animations that move, stress or remove something. Those that show something stay.",
+      macros: "Macros. They are never run here.",
+      comments: "Comments.",
+      slide: "Whole slides that are damaged.",
+      many: "Everything past what one presentation or one slide can hold here.",
+    },
+    problems: {
+      old: "This file has a password, or it is older than PowerPoint 2007. Open it in PowerPoint and save it again as .pptx, without a password.",
+      damaged: "This file is damaged and could not be opened. Your other slides are safe.",
+      large: "This file is too large to open safely.",
+      other: "There are no slides in this file.",
+    },
+  },
+
   open: "Open",
   openFile: "Open a PowerPoint file",
   saveCopy: "Save a Copy",

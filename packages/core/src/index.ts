@@ -10,3 +10,4 @@ export * from "./slides";
 export * from "./song";
 export * from "./text";
 export * from "./theme";
+export * from "./pptx";

@@ -51,6 +51,7 @@ interface GalleryProps {
   themes: Theme[];
   churchTheme: string;
   alerts: ReactNode;
+  isOpening: boolean;
   onBegin: (presentation: Presentation) => void;
   onOpenFile: (file?: File) => void;
   onCancel: () => void;
@@ -87,7 +88,8 @@ export function Gallery(props: GalleryProps) {
           {en.back}
         </button>
         <h1>{en.newSlides}</h1>
-        <button type="button" onClick={() => props.onOpenFile()}>
+        <output>{props.isOpening && en.slideEditor.file.opening}</output>
+        <button type="button" disabled={props.isOpening} onClick={() => props.onOpenFile()}>
           {en.slideEditor.openFile}
         </button>
       </header>

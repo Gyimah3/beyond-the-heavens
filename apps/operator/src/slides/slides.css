@@ -1516,3 +1516,45 @@
     padding: 1rem;
   }
 }
+
+.report {
+  width: min(34rem, calc(100vw - 2rem));
+  max-height: calc(100vh - 2rem);
+  box-sizing: border-box;
+  padding: 1.4rem;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--panel);
+  color: var(--text);
+}
+
+.report::backdrop {
+  background: rgb(4 9 24 / 70%);
+}
+
+.report h2 {
+  margin: 0;
+}
+
+.report ul {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.2rem;
+}
+
+.report li small {
+  display: block;
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+.report footer {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.report .go {
+  min-width: 0;
+  font-size: 1rem;
+}
