@@ -1,4 +1,4 @@
-import { alignments, places } from "@bth/core";
+import { alignments, layouts, places } from "@bth/core";
 import type {
   BibleChapter,
   BibleInfo,
@@ -7,6 +7,8 @@ import type {
   LiveState,
   Look,
   Picture,
+  Presentation,
+  PresentationResult,
   Service,
   ServiceSummary,
   ServiceTemplate,
@@ -74,6 +76,9 @@ const slideSchema = z.object({
   footer: z.string().max(3000).exactOptional(),
   reference: z.string().max(300).exactOptional(),
   verse: z.string().max(20).exactOptional(),
+  layout: z.enum(layouts).exactOptional(),
+  heading: z.string().max(2000).exactOptional(),
+  image: pictureIdSchema.exactOptional(),
 });
 
 const deckSchema = z.object({
@@ -122,8 +127,26 @@ const contentSchema = z.discriminatedUnion("kind", [
     verse: z.int().min(1).max(200),
     title: partText,
   }),
+  z.object({ kind: z.literal("slides"), slides: z.string().max(90), title: partText }),
   z.object({ kind: z.literal("text"), text: z.string().max(100_000), title: partText }),
 ]);
+
+export const presentationSchema: z.ZodType<Presentation> = z.object({
+  id: z.string().min(1).max(90),
+  title: z.string().max(500),
+  slides: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(100),
+        layout: z.enum(layouts),
+        heading: z.string().max(2000),
+        text: z.string().max(20_000),
+        picture: pictureIdSchema.exactOptional(),
+      }),
+    )
+    .max(500),
+  theme: z.string().max(100).exactOptional(),
+});
 
 export const serviceSchema: z.ZodType<Service> = z.object({
   id: z.string().min(1).max(100),
@@ -266,6 +289,11 @@ export interface OperatorBridge extends LiveBridge {
   searchBible: (bible: string, query: string) => Promise<BibleResult[]>;
   /** Null when this Bible does not have it. */
   getChapter: (bible: string, book: string, chapter: number) => Promise<BibleChapter | null>;
+  searchPresentations: (query: string) => Promise<PresentationResult[]>;
+  getPresentation: (id: string) => Promise<Presentation | null>;
+  savePresentation: (presentation: Presentation) => Promise<void>;
+  deletePresentation: (id: string) => Promise<void>;
+  restorePresentation: (id: string) => Promise<void>;
   /** The service that was changed last comes first. */
   getServices: () => Promise<ServiceSummary[]>;
   getService: (id: string) => Promise<Service | null>;

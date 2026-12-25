@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
-import { veil } from "@bth/core";
+import { isPoint, veil, withoutPoint } from "@bth/core";
 import type { LiveState, Look, Slide } from "@bth/core";
 import { Backdrop } from "./Backdrop";
 import { en } from "./en";
@@ -71,10 +71,18 @@ export function Screen(props: ScreenProps) {
               slide.footer,
               slide.reference,
               slide.look,
+              slide.layout,
+              slide.heading,
+              slide.image,
             ])}
             fade={slide.look.fade && !still && !props.noFade}
           >
-            {!textHidden && <Words slide={slide} />}
+            {!textHidden &&
+              (slide.layout ? (
+                <Message slide={slide} still={still} onMissing={props.onMissing} />
+              ) : (
+                <Words slide={slide} />
+              ))}
           </Layers>
         </div>
       )}
@@ -117,21 +125,106 @@ function Layers({ name, fade, children }: { name: string; fade: boolean; childre
   });
 }
 
-function Words({ slide: { text, footer, reference, look } }: { slide: Slide }) {
-  const style = {
+const wordStyle = (look: Look) =>
+  ({
     "--veil": veil(look.color),
     color: look.color,
     fontFamily: fontFamily(look.font),
     fontWeight: look.bold ? 600 : 400,
     textTransform: look.capitals ? "uppercase" : "none",
-    textAlign: look.align,
-    justifyContent: { left: "start", center: "center", right: "end" }[look.align],
+    ...sideways(look.align),
     alignContent: { top: "start", middle: "center", bottom: "end" }[look.place],
-  } as CSSProperties;
+  }) as CSSProperties;
+
+const sideways = (align: Look["align"]) => ({
+  textAlign: align,
+  justifyContent: { left: "start", center: "center", right: "end" }[align],
+});
+
+/** The largest letters of a heading and of words, as a share of the screen's height. */
+const messageSizes = {
+  title: [0.17, 0.075],
+  points: [0.105, 0.08],
+  picture: [0, 0.06],
+  side: [0.095, 0.07],
+} as const;
+
+interface MessageProps {
+  slide: Slide;
+  still: boolean;
+  onMissing?: (() => void) | undefined;
+}
+
+/** A slide that the church made: a heading, words or points, and a picture. */
+function Message({ slide, still, onMissing }: MessageProps) {
+  const { layout = "title", heading = "", text, image, look } = slide;
+  const [headingSize, textSize] = messageSizes[layout];
+  const hasPoints = text.split("\n").some(isPoint);
+  // Points in the middle of the screen would each start somewhere else.
+  const align = hasPoints && look.align === "center" ? "left" : look.align;
+  const measured = measures(text, look) + heading + layout;
+  return (
+    <div
+      className="screen-words message"
+      style={wordStyle(look)}
+      data-layout={layout}
+      data-shadow={look.shadow}
+      data-outline={look.outline}
+      data-heading={heading !== ""}
+      data-text={text.trim() !== ""}
+    >
+      {image && <Image key={image} {...{ image, still, onMissing }} />}
+      <div className="message-words">
+        {heading !== "" && (
+          <div
+            className="message-heading"
+            style={sideways(layout === "title" ? look.align : align)}
+          >
+            <FittedText
+              key={measured}
+              text={heading}
+              size={look.size / 100}
+              largest={headingSize}
+              name="slide-heading"
+            />
+          </div>
+        )}
+        {text.trim() !== "" && (
+          <div className="message-text" style={sideways(align)}>
+            <FittedText
+              key={measured}
+              text={text}
+              size={look.size / 100}
+              largest={textSize}
+              points
+            />
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
+function Image({ image, still, onMissing }: Omit<MessageProps, "slide"> & { image: string }) {
+  const [isLost, setIsLost] = useState(false);
+  if (isLost) return null;
+  const shown = {
+    className: "screen-image",
+    src: pictureUrl(image),
+    onError: () => {
+      setIsLost(true);
+      onMissing?.();
+    },
+  };
+  if (!/\.(mp4|webm)$/.test(image)) return <img alt="" draggable={false} {...shown} />;
+  return <video autoPlay={!still} loop muted playsInline preload="auto" {...shown} />;
+}
+
+function Words({ slide: { text, footer, reference, look } }: { slide: Slide }) {
   return (
     <div
       className="screen-words"
-      style={style}
+      style={wordStyle(look)}
       data-shadow={look.shadow}
       data-outline={look.outline}
       data-reference={reference !== undefined}
@@ -151,8 +244,18 @@ function Words({ slide: { text, footer, reference, look } }: { slide: Slide }) {
 const measures = (text: string, { font, size, bold, capitals }: Look) =>
   JSON.stringify([text, font, size, bold, capitals]);
 
+interface FittedTextProps {
+  text: string;
+  size: number;
+  largest?: number;
+  /** Shows lines that start with - as points. */
+  points?: boolean;
+  name?: string;
+}
+
 /** Give it all that it measures as its key, so a change is measured again. */
-function FittedText({ text, size }: { text: string; size: number }) {
+function FittedText(props: FittedTextProps) {
+  const { text, size, largest: share = LARGEST_TEXT, points, name = "slide-text" } = props;
   const ref = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
@@ -165,7 +268,8 @@ function FittedText({ text, size }: { text: string; size: number }) {
         parent.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
       const height =
         parent.clientHeight - parseFloat(style.paddingTop) - parseFloat(style.paddingBottom);
-      const limit = parent.clientHeight * LARGEST_TEXT * Math.max(size, 1);
+      const screen = element.closest(".screen") ?? parent;
+      const limit = screen.clientHeight * share * Math.max(size, 1);
       const largest = Math.max(SMALLEST_TEXT, Math.floor(limit));
       const largestWith = (whiteSpace: "pre" | "pre-wrap") => {
         element.style.whiteSpace = whiteSpace;
@@ -189,11 +293,17 @@ function FittedText({ text, size }: { text: string; size: number }) {
     return () => {
       observer.disconnect();
     };
-  }, [size]);
+  }, [size, share]);
 
   return (
-    <div ref={ref} className="screen-text" data-testid="slide-text">
-      {text}
+    <div ref={ref} className="screen-text" data-testid={name}>
+      {points
+        ? text.split("\n").map((line, index) => (
+            <span key={index} data-point={isPoint(line) ? "" : undefined}>
+              {withoutPoint(line) || "\u200B"}
+            </span>
+          ))
+        : text}
     </div>
   );
 }

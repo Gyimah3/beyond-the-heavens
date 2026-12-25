@@ -1,3 +1,4 @@
+import type { Layout } from "./presentation";
 import type { Look } from "./theme";
 
 export interface Slide {
@@ -12,6 +13,11 @@ export interface Slide {
   reference?: string;
   /** The number of the verse, or 22–23 when two are one. */
   verse?: string;
+  /** Only slides that a church made have these. */
+  layout?: Layout;
+  heading?: string;
+  /** A picture that belongs to the message, not to the background. */
+  image?: string;
 }
 
 export interface Deck {

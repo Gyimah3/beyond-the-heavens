@@ -81,6 +81,18 @@ const appMigrations: Migration[] = [
       deleted_at TEXT
     ) STRICT`,
   },
+  {
+    version: 5,
+    sql: `CREATE TABLE presentations (
+      number INTEGER PRIMARY KEY,
+      id TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      theme TEXT,
+      slides TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    ) STRICT`,
+  },
 ];
 
 export const latestVersion = Math.max(...appMigrations.map((migration) => migration.version));

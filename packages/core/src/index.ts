@@ -1,6 +1,7 @@
 export * from "./bible";
 export * from "./live";
 export * from "./openLyrics";
+export * from "./presentation";
 export * from "./reference";
 export * from "./service";
 export * from "./song";

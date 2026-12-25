@@ -9,8 +9,8 @@ import { mergeResults } from "./mergeResults";
 import type { Found } from "./mergeResults";
 import { songNumbers } from "./songNumbers";
 
-export type Only = "all" | "songs" | "bible";
-const kinds: Only[] = ["all", "songs", "bible"];
+export type Only = "all" | "songs" | "bible" | "slides";
+const kinds: Only[] = ["all", "songs", "bible", "slides"];
 
 interface SearchProps {
   bridge: OperatorBridge;
@@ -30,6 +30,7 @@ interface SearchProps {
   onSearch: () => void;
   onOpen: (id: string) => void;
   onOpenVerse: (verse: BibleResult) => void;
+  onOpenSlides: (id: string) => void;
   onGoLive: () => void;
   onMoveSlide: (type: "next" | "previous") => void;
   onProblem: () => void;
@@ -50,10 +51,13 @@ export function Library(props: SearchProps) {
   });
 
   useEffect(() => {
+    const wants = (kind: Only) => only === "all" || only === kind;
+    const isEmpty = query.trim() === "";
     const request = Promise.all([
-      only === "bible" ? [] : bridge.searchSongs(query),
-      only === "songs" || query.trim() === "" ? [] : bridge.searchBible(bible, query),
-    ]).then(([songs, verses]) => mergeResults(query, songs, verses));
+      wants("songs") ? bridge.searchSongs(query) : [],
+      wants("bible") && !isEmpty ? bridge.searchBible(bible, query) : [],
+      only === "slides" || (wants("slides") && !isEmpty) ? bridge.searchPresentations(query) : [],
+    ]).then(([songs, verses, slides]) => mergeResults(query, songs, verses, slides));
     latest.current = request;
     request.then(
       (found) => {
@@ -70,6 +74,7 @@ export function Library(props: SearchProps) {
 
   const open = (found: Found) => {
     if (found.kind === "song") props.onOpen(found.id);
+    else if (found.kind === "slides") props.onOpenSlides(found.id);
     else props.onOpenVerse(found);
   };
 
@@ -93,6 +98,7 @@ export function Library(props: SearchProps) {
   const none = {
     all: en.nothingFound,
     songs: en.noSongs,
+    slides: en.noSlides,
     bible: query.trim() === "" ? en.bibleHint : en.noVerses,
   }[only];
 
@@ -186,6 +192,7 @@ export function Library(props: SearchProps) {
               >
                 <b>{found.title}</b>
                 <span>{found.line}</span>
+                {found.kind === "slides" && <small>{en.slideCount(found.count)}</small>}
                 {found.kind === "verse" && <small>{short}</small>}
                 {found.kind === "song" && found.numbers.length > 0 && (
                   <small>{songNumbers(found.numbers)}</small>

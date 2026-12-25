@@ -1,7 +1,10 @@
+import { presentationItemId } from "./presentation";
+
 /** What a part of a service shows to the church. */
 export type ServiceContent =
   | { kind: "song"; song: string; title: string }
   | { kind: "bible"; bible: string; book: string; chapter: number; verse: number; title: string }
+  | { kind: "slides"; slides: string; title: string }
   | { kind: "text"; text: string; title: string };
 
 export interface ServiceItem {
@@ -73,11 +76,19 @@ export function changeItem(
 
 /** Moves a part, so that it ends up at this place in the list. */
 export function moveItem(service: Service, id: string, place: number): Service {
-  const item = service.items.find((one) => one.id === id);
-  if (!item) return service;
-  const others = service.items.filter((one) => one !== item);
-  const to = Math.min(Math.max(place, 0), others.length);
-  return { ...service, items: others.toSpliced(to, 0, item) };
+  const items = moveItemTo(service.items, id, place);
+  return items === service.items ? service : { ...service, items };
+}
+
+export function moveItemTo<Item extends { id: string }>(
+  items: Item[],
+  id: string,
+  place: number,
+): Item[] {
+  const item = items.find((one) => one.id === id);
+  if (!item) return items;
+  const others = items.filter((one) => one !== item);
+  return others.toSpliced(Math.min(Math.max(place, 0), others.length), 0, item);
 }
 
 export function removeItem(service: Service, id: string): Service {
@@ -95,6 +106,7 @@ export const chapterItemId = (bible: string, book: string, chapter: number) =>
 /** Whether this is what a deck was made from. The version of the Bible may differ. */
 export function showsContent(content: ServiceContent | null, itemId: string): boolean {
   if (content?.kind === "song") return itemId === content.song;
+  if (content?.kind === "slides") return itemId === presentationItemId(content.slides);
   if (content?.kind !== "bible") return false;
   const [kind, , book, chapter] = itemId.split(":");
   return kind === "bible" && book === content.book && Number(chapter) === content.chapter;

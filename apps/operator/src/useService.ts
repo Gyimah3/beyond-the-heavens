@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { newService } from "@bth/core";
 import type { Service, ServiceTemplate } from "@bth/core";
 import type { OperatorBridge } from "@bth/protocol";
+import { useSaving } from "./useSaving";
 
 const newId = () => crypto.randomUUID();
 
@@ -14,10 +15,9 @@ export function useService(
 ) {
   const [service, setService] = useState(saved);
   const [current, setCurrent] = useState<string | null>(null);
-  const [isSaved, setIsSaved] = useState(true);
+  const saving = useSaving(bridge.saveService, onNotSaved);
   // Two changes may come before the screen is drawn again. Neither may be lost.
   const latest = useRef(saved);
-  const latestSave = useRef(0);
 
   const show = (next: Service | null) => {
     latest.current = next;
@@ -25,15 +25,10 @@ export function useService(
   };
   const keep = (next: Service) => {
     show(next);
-    setIsSaved(false);
-    const save = (latestSave.current += 1);
-    bridge.saveService(next).then(() => {
-      if (save === latestSave.current) setIsSaved(true);
-    }, onNotSaved);
+    saving.keep(next);
   };
   const open = (next: Service | null) => {
     show(next);
-    setIsSaved(true);
     setCurrent(null);
     onOpened(next?.id ?? null);
   };
@@ -41,7 +36,7 @@ export function useService(
   return {
     service,
     current,
-    isSaved,
+    isSaved: saving.isSaved,
     setCurrent,
     open,
     change: (how: (service: Service) => Service) => {

@@ -1,11 +1,12 @@
 import { ipcMain } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
-import type { Bibles, Services } from "@bth/content";
+import type { Bibles, Presentations, Services } from "@bth/content";
 import type { LiveCommand, LiveState } from "@bth/core";
 import {
   channels,
   liveCommandSchema,
   newPictureSchema,
+  presentationSchema,
   projectorChoiceSchema,
   serviceSchema,
   songSchema,
@@ -58,6 +59,7 @@ interface IpcOptions {
   songs: SongDesk;
   looks: LookDesk;
   bibles: Bibles;
+  presentations: Presentations;
   services: Services;
 }
 
@@ -75,7 +77,7 @@ const draftSchema = z.string().max(1_000_000);
 
 /** The only way into the main process from a page. Every handler checks who asks, and for what. */
 export function handleMessages(options: IpcOptions): void {
-  const { output, songs, looks, bibles, services } = options;
+  const { output, songs, looks, bibles, presentations, services } = options;
   const isFrom = (event: IpcMainInvokeEvent, window: BrowserWindow | null) =>
     window !== null &&
     event.sender === window.webContents &&
@@ -130,6 +132,21 @@ export function handleMessages(options: IpcOptions): void {
     const { bible, book, chapter } = chapterSchema.parse(value);
     return bibles.chapter(bible, book, chapter);
   });
+  handle(channels.searchPresentations, operatorOnly, (value) =>
+    presentations.search(z.string().max(1000).parse(value)),
+  );
+  handle(channels.getPresentation, operatorOnly, (value) =>
+    presentations.get(idSchema.parse(value)),
+  );
+  handle(channels.savePresentation, operatorOnly, (value) =>
+    presentations.save(presentationSchema.parse(value)),
+  );
+  handle(channels.deletePresentation, operatorOnly, (value) =>
+    presentations.remove(idSchema.parse(value)),
+  );
+  handle(channels.restorePresentation, operatorOnly, (value) =>
+    presentations.restore(idSchema.parse(value)),
+  );
   handle(channels.getServices, operatorOnly, services.list);
   handle(channels.getService, operatorOnly, (value) => services.get(idSchema.parse(value)));
   handle(channels.saveService, operatorOnly, (value) => services.save(serviceSchema.parse(value)));
