@@ -128,6 +128,93 @@
   overflow-wrap: anywhere;
 }
 
+.screen-text > span {
+  display: block;
+}
+
+.screen-text > [data-point] {
+  position: relative;
+  padding-left: 0.85em;
+}
+
+.screen-text > [data-point]::before {
+  position: absolute;
+  left: 0.1em;
+  content: "•" / "";
+}
+
+.screen-words.message {
+  display: block;
+  padding: 0;
+}
+
+.message-words {
+  position: absolute;
+  inset: 8% 7%;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr);
+  gap: 4cqh;
+}
+
+.message-words > div {
+  display: grid;
+  align-content: inherit;
+  justify-content: inherit;
+  min-height: 0;
+}
+
+.message[data-heading="true"][data-text="true"] .message-words {
+  grid-template-rows: minmax(0, 1fr) minmax(0, 3fr);
+}
+
+.message[data-heading="true"][data-text="true"] .message-heading {
+  align-content: center;
+}
+
+.message[data-heading="true"][data-text="true"] .message-text {
+  align-content: start;
+}
+
+.message[data-layout="title"][data-heading="true"][data-text="true"] .message-words {
+  grid-template-rows: minmax(0, 3fr) minmax(0, 2fr);
+}
+
+.message[data-layout="title"][data-heading="true"][data-text="true"] .message-heading {
+  align-content: end;
+}
+
+.message[data-layout="side"] .message-words {
+  left: 54%;
+  right: 5%;
+}
+
+.message[data-layout="picture"] .message-words {
+  inset: auto 5% 2%;
+  height: 14%;
+}
+
+.message[data-layout="picture"] .message-text {
+  align-content: center;
+}
+
+.screen-image {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.message[data-layout="picture"][data-text="true"] .screen-image {
+  height: 83%;
+}
+
+.message[data-layout="side"] .screen-image {
+  width: 50%;
+  object-fit: cover;
+}
+
 .screen-words[data-shadow="true"] {
   text-shadow:
     0 0.03em 0.06em color-mix(in srgb, var(--veil) 70%, transparent),

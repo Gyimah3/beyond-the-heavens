@@ -176,7 +176,7 @@ Title, author, copyright line, optional CCLI number, language, sections (verse, 
 Seven Bibles are included: [their sources](../../bible-sources.md). References such as `john 3 16`, `jn 3:16-18` and `1 cor 13` resolve as typed. Verses split to fit the screen, with reference and translation shown. A whole chapter opens, so the reader can go on. Other translations come later, only where licensing allows.
 
 ### Media and slides
-Images (PNG, JPEG, WebP) and video (MP4 with H.264, WebM). Files are copied into the app's library so moving the original breaks nothing. Simple slides: title, text, image, background. Themes set font, size, colour, position and background.
+Images (PNG, JPEG, WebP) and video (MP4 with H.264, WebM). Files are copied into the app's library so moving the original breaks nothing. Slides have four layouts: title, words or points, picture, and a picture beside words. They are saved while they are typed, found in the same search, and use the same looks. Many pictures at once become one slide each, also those that PowerPoint exports. Themes set font, size, colour, position and background.
 
 ### Service order
 Create, reorder, copy and save. Every change is saved at once, and the open service is there again after a power cut. New services start from the templates of the church profile. A part may be empty, such as a prayer: then the screen stays as it is. Opening a part only fills the Preview. Export to one file with its songs, slides and media, and open it on another computer.

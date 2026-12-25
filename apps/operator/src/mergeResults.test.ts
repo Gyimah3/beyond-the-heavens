@@ -1,4 +1,4 @@
-import type { BibleResult } from "@bth/core";
+import type { BibleResult, PresentationResult } from "@bth/core";
 import type { SongResult } from "@bth/protocol";
 import { expect, test } from "vitest";
 import { mergeResults } from "./mergeResults";
@@ -80,4 +80,12 @@ test("the order of the songs stays, because the church's own hymnal comes first 
       [verse("Isaiah 6:3", "phrase")],
     ),
   ).toEqual(["Lord God Almighty", "Holy, Holy, Holy", "Isaiah 6:3", "Other"]);
+});
+
+test("slides whose name was typed come first, and others after the best songs", () => {
+  const slides = (title: string): PresentationResult => ({ id: title, title, count: 1, line: "" });
+  const titles = (query: string, name: string) =>
+    mergeResults(query, [song("Hope of Glory")], [], [slides(name)]).map(({ title }) => title);
+  expect(titles("hope", "Hope for today")).toEqual(["Hope for today", "Hope of Glory"]);
+  expect(titles("hope", "Announcements")).toEqual(["Hope of Glory", "Announcements"]);
 });

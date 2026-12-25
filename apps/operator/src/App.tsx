@@ -9,8 +9,11 @@ import {
   findTheme,
   itemAfter,
   plainLook,
+  presentationItemId,
+  presentationSlides,
   removeItem,
   showsContent,
+  slideName,
   songSlides,
 } from "@bth/core";
 import type {
@@ -19,6 +22,8 @@ import type {
   Deck,
   LiveCommand,
   Picture,
+  Presentation,
+  PresentationSlide,
   Service,
   ServiceContent,
   ServiceItem,
@@ -54,11 +59,13 @@ import { ServiceList } from "./ServiceList";
 import { partName, ServicePanel } from "./ServicePanel";
 import { SettingsPanel } from "./SettingsPanel";
 import { commandForKey, createBounceFilter } from "./shortcuts";
+import { newSlide, SlidesEditor } from "./SlidesEditor";
 import { SongEditor } from "./SongEditor";
 import { songNumbers } from "./songNumbers";
 import { textToSlides } from "./textToSlides";
 import { useLook } from "./useLook";
 import { useReducedMotion } from "./useReducedMotion";
+import { useSaving } from "./useSaving";
 import { useService } from "./useService";
 import { Welcome } from "./Welcome";
 
@@ -88,7 +95,15 @@ interface AppProps {
 
 type Place = "welcome" | "home" | "settings" | "worship";
 
-type View = "service" | "songs" | "text" | "edit" | "looks" | "settings";
+type View = "service" | "songs" | "text" | "edit" | "slides" | "looks" | "settings";
+
+/** What is in the Preview, unless a text or a song is being written. */
+type Opened =
+  | { kind: "song"; song: Song }
+  | { kind: "bible"; chapter: BibleChapter }
+  | { kind: "slides"; presentation: Presentation }
+  /** A message that is kept in the service. */
+  | { kind: "message"; id: string; text: string };
 
 /** A second quick press of Enter must not show something to the church by surprise. */
 const SETTLE_TIME = 700;
@@ -118,14 +133,14 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     return savedDraft.trim() === "" ? "songs" : "text";
   });
   const [isText, setIsText] = useState(view === "text");
-  const [song, setSong] = useState<Song | null>(null);
-  /** The chapter in the Preview. It and a song take turns. */
-  const [chapter, setChapter] = useState<BibleChapter | null>(null);
+  const [opened, setOpened] = useState<Opened | null>(null);
+  const song = opened?.kind === "song" ? opened.song : null;
+  const chapter = opened?.kind === "bible" ? opened.chapter : null;
+  const presentation = opened?.kind === "slides" ? opened.presentation : null;
+  const message = opened?.kind === "message" ? opened : null;
   const [openVerse, setOpenVerse] = useState("");
   /** What was asked for, such as John 3:16–18. Without a verse it is the whole chapter. */
   const [asked, setAsked] = useState<{ verse?: number; title?: string }>({});
-  /** A message that is kept in the service. */
-  const [message, setMessage] = useState<{ id: string; text: string } | null>(null);
   const [listing, setListing] = useState(false);
   const [listVersion, setListVersion] = useState(0);
   const [only, setOnly] = useState<Only>("all");
@@ -149,13 +164,20 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const slideList = useRef<HTMLOListElement>(null);
 
   const shownSong = view === "edit" ? edited : isText ? null : song;
+  const shownSlides = view === "edit" || isText ? null : presentation;
   const shownChapter = view === "edit" || isText ? null : chapter;
   const deck = useMemo((): Deck => {
-    const look = styled?.look ?? findTheme(themes, shownSong?.theme, settings.theme).look;
+    const look =
+      styled?.look ?? findTheme(themes, (shownSong ?? shownSlides)?.theme, settings.theme).look;
     if (shownSong) {
       const { id, title } = shownSong;
       const slides = songSlides(shownSong, { look, lines: settings.lines });
       return { itemId: id, kind: "song", title, slides };
+    }
+    if (shownSlides) {
+      const { id, title } = shownSlides;
+      const made = presentationSlides(shownSlides, look);
+      return { itemId: presentationItemId(id), kind: "slides", title, slides: made };
     }
     if (shownChapter) {
       const { bible, book, chapter: number, title } = shownChapter;
@@ -168,13 +190,25 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     }
     const slides = isText ? textToSlides(draft, look) : [];
     return { itemId: "text", kind: "text", title: "", slides };
-  }, [shownSong, shownChapter, message, view, isText, draft, settings, themes, styled]);
+  }, [
+    shownSong,
+    shownSlides,
+    shownChapter,
+    message,
+    view,
+    isText,
+    draft,
+    settings,
+    themes,
+    styled,
+  ]);
   const { slides } = deck;
   const index = Math.min(selected, Math.max(slides.length - 1, 0));
-  const lookScope = isText || !song ? "church" : scope;
+  const own = song ?? presentation;
+  const lookScope = isText || !own ? "church" : scope;
   const chosenTheme = findTheme(
     themes,
-    lookScope === "song" ? song?.theme : undefined,
+    lookScope === "song" ? own?.theme : undefined,
     settings.theme,
   );
   const sample: Slide = { id: "sample", text: en.sample, look: (styled ?? chosenTheme).look };
@@ -206,9 +240,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
         setProblem(en.songIsGone);
         return;
       }
-      setSong(found);
-      setChapter(null);
-      setMessage(null);
+      setOpened({ kind: "song", song: found });
       setIsText(false);
       setSelected(0);
       setProblem(null);
@@ -230,9 +262,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
         setProblem(en.couldNotOpenChapter);
         return;
       }
-      setChapter(found);
-      setSong(null);
-      setMessage(null);
+      setOpened({ kind: "bible", chapter: found });
       setAsked({ ...(from && { verse: from }), ...(title && { title }) });
       setIsText(false);
       setOpenVerse(verseId({ book, chapter: number, verse }));
@@ -243,6 +273,73 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       setSelected(Math.max(position, 0));
       setProblem(null);
     }, fail(en.couldNotOpenSong));
+  };
+  const slidesSaving = useSaving(bridge.savePresentation, () => setStorageProblem("notSaving"));
+  // Adding a picture takes a moment. Anything typed meanwhile must not be lost.
+  const latestSlides = useRef<Presentation | null>(null);
+  useEffect(() => {
+    latestSlides.current = presentation;
+  });
+  const changeSlides = (how: (before: Presentation) => Presentation) => {
+    if (!latestSlides.current) return;
+    const next = how(latestSlides.current);
+    latestSlides.current = next;
+    setOpened({ kind: "slides", presentation: next });
+    slidesSaving.keep(next);
+  };
+  const showSlides = (next: Presentation) => {
+    latestSlides.current = next;
+    setOpened({ kind: "slides", presentation: next });
+    setIsText(false);
+    setSelected(0);
+    setProblem(null);
+  };
+  const openSlides = (id: string) => {
+    lastOpened.current = id;
+    bridge.getPresentation(id).then((found) => {
+      if (lastOpened.current !== id) return;
+      if (found) showSlides(found);
+      else setProblem(en.couldNotOpenSlides);
+    }, fail(en.couldNotOpenSlides));
+  };
+  const beginSlides = () => {
+    const id = crypto.randomUUID();
+    lastOpened.current = id;
+    showSlides({ id, title: "", slides: [newSlide("title")] });
+    setView("slides");
+  };
+  const deleteSlide = (slide: PresentationSlide) => {
+    const position = presentation?.slides.indexOf(slide) ?? 0;
+    changeSlides((before) => ({
+      ...before,
+      slides: before.slides.filter(({ id }) => id !== slide.id),
+    }));
+    setSelected(Math.max(0, Math.min(position, slides.length - 2)));
+    const undo = () => {
+      changeSlides((before) => ({
+        ...before,
+        slides: before.slides.toSpliced(position, 0, slide),
+      }));
+      setSelected(position);
+      setNotice(null);
+    };
+    setNotice({ text: en.slideDeleted, undo });
+  };
+  const deleteAllSlides = () => {
+    if (!presentation) return;
+    const gone = presentation;
+    bridge.deletePresentation(gone.id).then(() => {
+      setOpened(null);
+      setView("songs");
+      setSongsVersion((version) => version + 1);
+      const undo = () => {
+        bridge.restorePresentation(gone.id).then(() => {
+          setSongsVersion((version) => version + 1);
+          setNotice(null);
+        }, fail(en.couldNotOpenSlides));
+      };
+      setNotice({ text: en.wasDeleted(nameOfSlides(gone)), undo });
+    }, fail(en.couldNotOpenSlides));
   };
   const edit = (start: Song) => {
     editedFrom.current = start;
@@ -284,6 +381,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       service: () => setView("service"),
       bible: openBible,
       text: showText,
+      slides: beginSlides,
       song: () => edit(emptySong),
       looks: () => setView("looks"),
     };
@@ -294,11 +392,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     openSong(id);
   };
   const leaveEditor = (next: Song | null) => {
-    setSong(next);
-    if (next) {
-      setChapter(null);
-      setMessage(null);
-    }
+    if (next) setOpened({ kind: "song", song: next });
+    else if (song) setOpened(null);
     setEdited(null);
     setView("songs");
     setIsText(false);
@@ -350,14 +445,13 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     setListing(false);
     setView("service");
     setIsText(false);
-    setSong(null);
-    setChapter(null);
-    setMessage(null);
+    setOpened(null);
     setSelected(0);
     setProblem(null);
     const { content } = item;
     if (content?.kind === "song") openSong(content.song);
-    if (content?.kind === "text") setMessage({ id: item.id, text: content.text });
+    if (content?.kind === "slides") openSlides(content.slides);
+    if (content?.kind === "text") setOpened({ kind: "message", id: item.id, text: content.text });
     if (content?.kind === "bible") {
       const { book, chapter: number, verse, title } = content;
       const isHere = bibles.some(({ id }) => id === content.bible);
@@ -374,6 +468,9 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       return title === "" ? null : { kind: "text", text: draft, title };
     }
     if (song) return { kind: "song", song: song.id, title: song.title };
+    if (presentation) {
+      return { kind: "slides", slides: presentation.id, title: nameOfSlides(presentation) };
+    }
     if (!chapter) return null;
     const { bible, book, chapter: number } = chapter;
     const verse = parseInt(slides[index]?.id ?? "1", 10);
@@ -386,12 +483,14 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const addContent = () => {
     const content = contentNow();
     if (!content) return;
+    // New slides may not be saved yet, and a service must find them again.
+    if (presentation && content.kind === "slides") slidesSaving.keep(presentation);
     const into = service ?? order.start({ name: en.newService, parts: [] });
     const added = addToService(into, content, current, order.newId);
     order.change(() => added.service);
     order.setCurrent(added.id);
     if (content.kind === "text") {
-      setMessage({ id: added.id, text: content.text });
+      setOpened({ kind: "message", id: added.id, text: content.text });
       setIsText(false);
     }
     setListing(false);
@@ -453,12 +552,18 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   };
   const chooseTheme = (id: string | null) => {
     setProblem(null);
-    if (lookScope === "church" || !song) {
+    if (lookScope === "church" || !own) {
       if (id) changeSettings({ theme: id });
       return;
     }
+    if (!song) {
+      changeSlides(({ theme: _old, ...plain }) => (id ? { ...plain, theme: id } : plain));
+      return;
+    }
     const { theme: _old, ...plain } = song;
-    bridge.saveSong(id ? { ...plain, theme: id } : plain).then(setSong, fail(en.couldNotSaveSong));
+    bridge
+      .saveSong(id ? { ...plain, theme: id } : plain)
+      .then((kept) => setOpened({ kind: "song", song: kept }), fail(en.couldNotSaveSong));
   };
   const reloadThemes = () => bridge.getThemes().then(setThemes);
   const saveTheme = async (theme: Theme) => {
@@ -532,13 +637,49 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       await saveTheme({ id: "", name: picture.name, look });
     }
   };
-  const addLogo = async (file: File) => {
+  /** For a logo or a slide. It is not a background, so it does not belong in that list. */
+  const addOtherPicture = async (file: File) => {
     const picture = await addPicture(file);
-    if (!picture) return;
-    changeSettings({ logo: picture.id });
-    // A logo is not a background, so it does not belong in that list.
-    await bridge.removePicture(picture.id);
-    setPictures(await bridge.getPictures());
+    if (picture && !pictures.some(({ id }) => id === picture.id)) {
+      await bridge.removePicture(picture.id);
+      setPictures(await bridge.getPictures());
+    }
+    return picture;
+  };
+  const addLogo = async (file: File) => {
+    const picture = await addOtherPicture(file);
+    if (picture) changeSettings({ logo: picture.id });
+  };
+  /** Each becomes a slide, or one goes into a slide that is there. */
+  const addSlidePictures = async (files: File[], into?: string) => {
+    const wanted = latestSlides.current?.id;
+    let at = index;
+    // PowerPoint calls its pictures Slide1, Slide2 and Slide10.
+    const inOrder = files.toSorted((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }));
+    for (const file of inOrder) {
+      // One after the other, because a phone's pictures are large.
+      const picture = await addOtherPicture(file);
+      if (latestSlides.current?.id !== wanted) return;
+      if (!picture) continue;
+      if (into) {
+        changeSlides((before) => ({
+          ...before,
+          slides: before.slides.map((one) => {
+            return one.id === into ? { ...one, picture: picture.id } : one;
+          }),
+        }));
+        continue;
+      }
+      const here = latestSlides.current?.slides[at];
+      const isBlank = here !== undefined && slideName(here) === "" && !here.picture;
+      if (!isBlank) at += 1;
+      const added = { ...newSlide("picture"), picture: picture.id };
+      changeSlides((before) => ({
+        ...before,
+        slides: before.slides.toSpliced(at, isBlank ? 1 : 0, added),
+      }));
+      setSelected(at);
+    }
   };
   const importSongs = () => {
     bridge.importSongs().then((report) => {
@@ -574,7 +715,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
         // At once, because the search box must be there before it can be selected.
         flushSync(() => {
           setPlace("worship");
-          if (view === "settings" || view === "looks") {
+          if (view === "settings" || view === "looks" || view === "slides") {
             setStyled(null);
             setView("songs");
           }
@@ -628,6 +769,10 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       event.preventDefault();
       if (adding || view === "edit" || place === "welcome") return;
       setPlace("worship");
+      if (view === "slides") {
+        void addSlidePictures([...(event.dataTransfer?.files ?? [])]);
+        return;
+      }
       setView("looks");
       void addBackground(file);
     };
@@ -646,16 +791,19 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     slideList.current?.querySelector(which)?.scrollIntoView({ block });
   };
   // Not after each click, or the slides would move away under a double click.
-  // eslint-disable-next-line react/exhaustive-effect-dependencies -- only when something is opened
-  useEffect(() => reveal("[aria-pressed=true]", "center"), [deck.itemId, openVerse, place]);
+  useEffect(
+    // eslint-disable-next-line react/exhaustive-effect-dependencies -- only when something is opened or added
+    () => reveal("[aria-pressed=true]", "center"),
+    [deck.itemId, openVerse, place, slides.length],
+  );
   // eslint-disable-next-line react/exhaustive-effect-dependencies -- when another slide goes live
   useEffect(() => reveal("[data-live=true]", "nearest"), [liveId]);
   const noteLost = (slide: Slide | null) => {
-    const picture = slide?.look.picture;
+    const picture = slide?.image ?? slide?.look.picture;
     if (picture) setLost((before) => [...before, picture]);
   };
   const isPictureLost = [previewed, onScreen].some((slide) => {
-    return slide?.look.picture !== undefined && lost.includes(slide.look.picture);
+    return [slide?.look.picture, slide?.image].some((id) => id !== undefined && lost.includes(id));
   });
   const reaching = projector.output === "on" && onScreen !== null;
   const isDeckLive = live?.deck?.itemId === deck.itemId && deck.itemId !== "";
@@ -817,6 +965,20 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                 bridge.exportTheme(styled).catch(fail(en.couldNotSaveLook));
               }}
             />
+          ) : view === "slides" && presentation ? (
+            <SlidesEditor
+              {...{ presentation, index, adding }}
+              isSaved={slidesSaving.isSaved}
+              onChange={changeSlides}
+              onSelect={setSelected}
+              onAddPictures={(files, into) => void addSlidePictures(files, into)}
+              onDeleteSlide={deleteSlide}
+              onDeleteAll={deleteAllSlides}
+              onDone={() => {
+                setSongsVersion((version) => version + 1);
+                setView("songs");
+              }}
+            />
           ) : (
             <>
               <Library
@@ -829,11 +991,12 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                 bibles={bibles}
                 bible={settings.bible}
                 onBible={chooseBible}
-                openId={isText ? null : chapter ? openVerse : (song?.id ?? null)}
+                openId={isText ? null : chapter ? openVerse : (own?.id ?? null)}
                 version={songsVersion}
                 showResults={view === "songs"}
                 onSearch={() => setView("songs")}
                 onOpen={openSong}
+                onOpenSlides={openSlides}
                 onOpenVerse={(at) => {
                   // A whole chapter has a title without a verse.
                   const verse = at.title.includes(":") ? at.verse : undefined;
@@ -901,9 +1064,9 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
               {view === "looks" && (
                 <LooksPanel
                   themes={themes}
-                  chosen={lookScope === "song" && !song?.theme ? null : chosenTheme.id}
+                  chosen={lookScope === "song" && !own?.theme ? null : chosenTheme.id}
                   scope={lookScope}
-                  song={isText ? null : (song?.title ?? null)}
+                  own={isText || !own ? null : song ? en.thisSong : en.theseSlides}
                   adding={adding}
                   onScope={setScope}
                   onChoose={chooseTheme}
@@ -915,9 +1078,14 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
               {view === "settings" && settingsPanel}
               <nav>
                 {(view === "songs" || view === "text") && (
-                  <button type="button" className="new" onClick={() => edit(emptySong)}>
-                    {en.newSong}
-                  </button>
+                  <>
+                    <button type="button" className="new" onClick={() => edit(emptySong)}>
+                      {en.newSong}
+                    </button>
+                    <button type="button" className="new" onClick={beginSlides}>
+                      {en.newSlides}
+                    </button>
+                  </>
                 )}
                 {(["service", "songs", "text", "looks", "settings"] as const).map((name) => (
                   <button
@@ -1002,6 +1170,19 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             </div>
           )}
 
+          {shownSlides && (
+            <div className="deck-title">
+              <h2>{nameOfSlides(shownSlides)}</h2>
+              <span>{en.slideCount(slides.length)}</span>
+              {view !== "slides" && (
+                <button type="button" className="quiet" onClick={() => setView("slides")}>
+                  {en.editSlides}
+                </button>
+              )}
+              {addButton}
+            </div>
+          )}
+
           {shownChapter && (
             <div className="deck-title">
               <h2>{shownChapter.title}</h2>
@@ -1052,13 +1233,17 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             <ol className="slides" ref={slideList} aria-label={en.slides}>
               {slides.map((slide, position) => {
                 const isLive =
-                  isDeckLive && onScreen?.id === slide.id && onScreen.text === slide.text;
+                  isDeckLive &&
+                  onScreen?.id === slide.id &&
+                  onScreen.text === slide.text &&
+                  onScreen.heading === slide.heading;
                 return (
                   <li key={slide.id}>
                     <button
                       type="button"
                       aria-pressed={position === index}
                       data-live={isLive}
+                      data-drawn={slide.layout !== undefined}
                       onClick={() => setSelected(position)}
                       onDoubleClick={() => goLive(position)}
                     >
@@ -1067,11 +1252,18 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                         {slide.verse
                           ? en.verse(slide.verse, Number(slide.id.split(".")[1]), isLive)
                           : en.slide(position + 1, isLive)}
+                        {slide.layout && ` ${slideName({ heading: "", ...slide })}`}
                       </i>
-                      <span>
-                        {slide.section && <em>{en.section(slide.section)}</em>}
-                        {slide.text}
-                      </span>
+                      {slide.layout ? (
+                        <span className="thumbnail" aria-hidden="true">
+                          <Screen slide={slide} still />
+                        </span>
+                      ) : (
+                        <span>
+                          {slide.section && <em>{en.section(slide.section)}</em>}
+                          {slide.text}
+                        </span>
+                      )}
                     </button>
                   </li>
                 );
@@ -1112,3 +1304,6 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     </div>
   );
 }
+
+const nameOfSlides = ({ title, slides }: Presentation) =>
+  title.trim() || (slides[0] && slideName(slides[0])) || en.newSlides;

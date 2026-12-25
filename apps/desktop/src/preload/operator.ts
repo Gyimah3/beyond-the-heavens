@@ -28,6 +28,11 @@ const bridge: OperatorBridge = {
   searchBible: (bible, query) => ipcRenderer.invoke(channels.searchBible, { bible, query }),
   getChapter: (bible, book, chapter) =>
     ipcRenderer.invoke(channels.getChapter, { bible, book, chapter }),
+  searchPresentations: (query) => ipcRenderer.invoke(channels.searchPresentations, query),
+  getPresentation: (id) => ipcRenderer.invoke(channels.getPresentation, id),
+  savePresentation: (presentation) => ipcRenderer.invoke(channels.savePresentation, presentation),
+  deletePresentation: (id) => ipcRenderer.invoke(channels.deletePresentation, id),
+  restorePresentation: (id) => ipcRenderer.invoke(channels.restorePresentation, id),
   getServices: () => ipcRenderer.invoke(channels.getServices),
   getService: (id) => ipcRenderer.invoke(channels.getService, id),
   saveService: (service) => ipcRenderer.invoke(channels.saveService, service),

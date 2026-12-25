@@ -1,8 +1,12 @@
 import { fold } from "@bth/core";
-import type { BibleResult } from "@bth/core";
+import type { BibleResult, PresentationResult } from "@bth/core";
 import type { SongResult } from "@bth/protocol";
+import { en } from "@bth/ui/en";
 
-export type Found = ({ kind: "song" } & SongResult) | ({ kind: "verse"; id: string } & BibleResult);
+export type Found =
+  | ({ kind: "song" } & SongResult)
+  | ({ kind: "slides" } & PresentationResult)
+  | ({ kind: "verse"; id: string } & BibleResult);
 
 export const verseId = ({
   book,
@@ -13,14 +17,24 @@ export const verseId = ({
 /** How many of each kind come before the rest, so that neither hides the other. */
 const FIRST = 6;
 
-/** Puts songs and verses in one list, the most likely one first. */
-export function mergeResults(query: string, songs: SongResult[], verses: BibleResult[]): Found[] {
+/** Puts songs, verses and slides in one list, the most likely one first. */
+export function mergeResults(
+  query: string,
+  songs: SongResult[],
+  verses: BibleResult[],
+  slides: PresentationResult[] = [],
+): Found[] {
   const typed = plain(query);
   const allSongs = songs.map((song): Found => ({ kind: "song", ...song }));
   const allVerses = verses.map((verse) => ({
     kind: "verse" as const,
     id: verseId(verse),
     ...verse,
+  }));
+  const allSlides = slides.map((one): Found => ({
+    kind: "slides",
+    ...one,
+    title: one.title.trim() || one.line || en.newSlides,
   }));
   const isExact = typed.split(" ").length >= 3;
   const places = allVerses.filter(({ match }) => match === "place");
@@ -29,11 +43,14 @@ export function mergeResults(query: string, songs: SongResult[], verses: BibleRe
   const isStart = ({ title }: Found) => typed !== "" && plain(title).startsWith(typed);
   const starting = allSongs.slice(0, allSongs.slice(0, FIRST).findLastIndex(isStart) + 1);
   const ordered = [
+    // The church made these itself, so their name is what it looks for.
+    ...allSlides.filter(isStart),
     // "john 3" can only be a place. "john" alone may also begin the name of a song.
     ...(/\d/.test(typed) ? [...places, ...starting] : [...starting, ...places]),
     ...phrases.slice(0, FIRST),
     ...allSongs.slice(0, FIRST),
     ...allVerses.slice(0, FIRST),
+    ...allSlides,
     ...allSongs,
     ...allVerses,
   ];

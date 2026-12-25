@@ -4,6 +4,8 @@ export { backUpDaily, latestVersion, openDatabase } from "./database";
 export type { Migration, OpenResult } from "./database";
 export { createLooks } from "./looks";
 export type { Looks } from "./looks";
+export { createPresentations } from "./presentations";
+export type { Presentations } from "./presentations";
 export { createServices } from "./services";
 export type { Services } from "./services";
 export { createSettings } from "./settings";
