@@ -413,8 +413,8 @@ export const builtInDesigns: Design[] = [
     },
     slots: {
       title: {
-        title: { frame: at(56, 120, 560, 250), size: 74 },
-        subtitle: { frame: at(56, 384, 520, 90), color: "#ffffff" },
+        title: { frame: at(56, 100, 500, 270), size: 66 },
+        subtitle: { frame: at(56, 384, 480, 90), color: "#ffffff" },
       },
       section: {
         title: { frame: at(56, 150, 720, 150) },

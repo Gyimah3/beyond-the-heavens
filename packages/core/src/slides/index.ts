@@ -9,3 +9,4 @@ export * from "./old";
 export * from "./page";
 export * from "./shapes";
 export * from "./words";
+export * from "./templates";

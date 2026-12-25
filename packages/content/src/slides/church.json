@@ -1,0 +1,603 @@
+[
+  {
+    "id": "sermon",
+    "name": "Sermon",
+    "about": "A title, the reading, three points and a call.",
+    "designs": ["design:daybreak", "design:chapel", "design:living-water", "design:olive"],
+    "slides": [
+      {
+        "layout": "title",
+        "hints": {
+          "title": "The title of the sermon",
+          "subtitle": "Who speaks, and the date"
+        },
+        "notes": "Say in one sentence why this matters today. Then pray."
+      },
+      {
+        "layout": "statement",
+        "hints": {
+          "body": "Write the main verse here. Short verses are easier to read from the last row.",
+          "source": "Book, chapter and verse"
+        },
+        "notes": "Read it slowly, twice. Give people time to find it."
+      },
+      {
+        "layout": "content",
+        "hints": {
+          "title": "What we will see today",
+          "body": "The first point, in a few words\nThe second point\nThe third point"
+        },
+        "byPoint": true,
+        "notes": "Each press of Next brings the next point."
+      },
+      {
+        "layout": "section",
+        "hints": {
+          "title": "1. The first point",
+          "subtitle": "The verse that it comes from"
+        }
+      },
+      {
+        "layout": "side",
+        "hints": {
+          "title": "What the Bible says",
+          "body": "Two or three short lines\nOne thought on each line"
+        },
+        "notes": "Add a picture that helps people to remember this point."
+      },
+      {
+        "layout": "section",
+        "hints": {
+          "title": "2. The second point",
+          "subtitle": "The verse that it comes from"
+        }
+      },
+      {
+        "layout": "compare",
+        "hints": {
+          "title": "Two ways to live",
+          "leftHead": "Without this truth",
+          "left": "What it looks like\nWhere it leads",
+          "rightHead": "With this truth",
+          "right": "What changes\nWhere it leads"
+        }
+      },
+      {
+        "layout": "section",
+        "hints": {
+          "title": "3. The third point",
+          "subtitle": "The verse that it comes from"
+        }
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "This week"
+        },
+        "hints": {
+          "body": "One thing to do at home\nOne person to pray for\nOne verse to learn"
+        },
+        "byPoint": true
+      },
+      {
+        "layout": "statement",
+        "hints": {
+          "body": "The one sentence that everyone should take home.",
+          "source": "The verse again"
+        },
+        "notes": "Leave this on the screen while you pray."
+      }
+    ]
+  },
+  {
+    "id": "announcements",
+    "name": "Announcements",
+    "about": "What happens this week, and one slide for each event.",
+    "designs": ["design:bright", "design:clear-day", "design:harvest", "design:living-water"],
+    "slides": [
+      {
+        "layout": "title",
+        "words": {
+          "title": "Announcements"
+        },
+        "hints": {
+          "subtitle": "The date"
+        }
+      },
+      {
+        "layout": "heading",
+        "words": {
+          "title": "This week"
+        },
+        "table": [
+          ["Day", "What", "When and where"],
+          ["", "", ""],
+          ["", "", ""],
+          ["", "", ""],
+          ["", "", ""]
+        ],
+        "notes": "Click a cell to type. Tab goes to the next one, and makes a new row at the end."
+      },
+      {
+        "layout": "side",
+        "hints": {
+          "title": "The name of the event",
+          "body": "Day and time\nWhere it is\nWho it is for"
+        },
+        "notes": "One event on each slide. Copy this slide for more."
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "We need your help"
+        },
+        "hints": {
+          "body": "What needs to be done\nWhen\nWho to speak to"
+        }
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "Please pray for"
+        },
+        "hints": {
+          "body": "Ask people before you write their names here\nThose who are ill\nThose who travel"
+        },
+        "notes": "Only names of people who agreed. The slides may be seen far away when the service is online."
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "This is the day which the LORD hath made; we will rejoice and be glad in it.",
+          "source": "Psalm 118:24, KJV"
+        }
+      }
+    ]
+  },
+  {
+    "id": "bible-study",
+    "name": "Bible study",
+    "about": "Read, look, understand and live it, with questions.",
+    "designs": ["design:chapel", "design:olive", "design:clear-day", "design:stillness"],
+    "slides": [
+      {
+        "layout": "title",
+        "hints": {
+          "title": "The subject of the study",
+          "subtitle": "The Bible passage"
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "Thy word is a lamp unto my feet, and a light unto my path.",
+          "source": "Psalm 119:105, KJV"
+        },
+        "notes": "Open with a prayer."
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "To begin"
+        },
+        "hints": {
+          "body": "A question that everyone can answer\nWhat do you already know about this?"
+        }
+      },
+      {
+        "layout": "statement",
+        "hints": {
+          "body": "The passage that you study. Use a second slide for a long one.",
+          "source": "Book, chapter and verses"
+        },
+        "notes": "Ask someone to read it aloud from another translation."
+      },
+      {
+        "layout": "two",
+        "words": {
+          "title": "Look closely"
+        },
+        "hints": {
+          "left": "Who speaks?\nWho listens?\nWhere are they?",
+          "right": "Which words come back?\nWhat surprises you?\nWhat came just before?"
+        }
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "What does it mean?"
+        },
+        "hints": {
+          "body": "What does it say about God?\nWhat does it say about people?\nWhich other verses help?"
+        },
+        "byPoint": true
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "What will I do?"
+        },
+        "hints": {
+          "body": "Something to believe\nSomething to change\nSomeone to tell"
+        },
+        "byPoint": true,
+        "notes": "Give two quiet minutes before anyone answers."
+      },
+      {
+        "layout": "section",
+        "words": {
+          "title": "Let us pray"
+        },
+        "hints": {
+          "subtitle": "The next study: day, time and subject"
+        }
+      }
+    ]
+  },
+  {
+    "id": "welcome",
+    "name": "Welcome",
+    "about": "Slides for before the service, which can go around by hand.",
+    "designs": ["design:daybreak", "design:blossom", "design:living-water", "design:bright"],
+    "slides": [
+      {
+        "layout": "title",
+        "words": {
+          "title": "Welcome"
+        },
+        "hints": {
+          "subtitle": "The name of your church"
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "I was glad when they said unto me, Let us go into the house of the LORD.",
+          "source": "Psalm 122:1, KJV"
+        }
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "Is this your first time here?"
+        },
+        "hints": {
+          "body": "We are glad that you came\nWhere to find someone who can help\nWhere the children go\nWhat happens after the service"
+        }
+      },
+      {
+        "layout": "heading",
+        "words": {
+          "title": "Today"
+        },
+        "table": [
+          ["Time", "What"],
+          ["", ""],
+          ["", ""],
+          ["", ""],
+          ["", ""]
+        ]
+      },
+      {
+        "layout": "section",
+        "words": {
+          "title": "Please silence your phone",
+          "subtitle": "We begin in a few minutes"
+        }
+      }
+    ]
+  },
+  {
+    "id": "baptism",
+    "name": "Baptism",
+    "about": "For those who are baptised, with verses and their names.",
+    "designs": ["design:living-water", "design:clear-day", "design:daybreak", "design:stillness"],
+    "slides": [
+      {
+        "layout": "title",
+        "words": {
+          "title": "Baptism"
+        },
+        "hints": {
+          "subtitle": "The date, and the name of your church"
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "Go ye therefore, and teach all nations, baptizing them in the name of the Father, and of the Son, and of the Holy Ghost.",
+          "source": "Matthew 28:19, KJV"
+        }
+      },
+      {
+        "layout": "side",
+        "hints": {
+          "title": "The name of the person",
+          "body": "A verse that they chose\nA few words of their own"
+        },
+        "notes": "Copy this slide for each person. Ask before you show a picture."
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "Therefore we are buried with him by baptism into death: that like as Christ was raised up from the dead by the glory of the Father, even so we also should walk in newness of life.",
+          "source": "Romans 6:4, KJV"
+        }
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "We promise"
+        },
+        "hints": {
+          "body": "What your church promises to those who are baptised\nTo pray for them\nTo walk beside them"
+        },
+        "byPoint": true
+      },
+      {
+        "layout": "section",
+        "words": {
+          "title": "Welcome to the family"
+        },
+        "hints": {
+          "subtitle": "What happens now"
+        }
+      }
+    ]
+  },
+  {
+    "id": "wedding",
+    "name": "Wedding",
+    "about": "The names, the order of the service, vows and thanks.",
+    "designs": ["design:blossom", "design:olive", "design:chapel", "design:candle"],
+    "slides": [
+      {
+        "layout": "title",
+        "hints": {
+          "title": "The two names",
+          "subtitle": "The date and the place"
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "And now abideth faith, hope, charity, these three; but the greatest of these is charity.",
+          "source": "1 Corinthians 13:13, KJV"
+        }
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "Our service"
+        },
+        "hints": {
+          "body": "Entrance\nSongs and prayer\nBible reading\nWords for the couple\nVows and rings\nBlessing"
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "What therefore God hath joined together, let not man put asunder.",
+          "source": "Mark 10:9, KJV"
+        }
+      },
+      {
+        "layout": "section",
+        "words": {
+          "title": "The vows"
+        },
+        "hints": {
+          "subtitle": "Please stay seated, and leave the pictures to the photographer"
+        }
+      },
+      {
+        "layout": "statement",
+        "hints": {
+          "body": "Thank you for sharing this day with us.",
+          "source": "The two names"
+        }
+      },
+      {
+        "layout": "section",
+        "words": {
+          "title": "You are invited"
+        },
+        "hints": {
+          "subtitle": "Where the meal is, and when it begins"
+        }
+      }
+    ]
+  },
+  {
+    "id": "funeral",
+    "name": "Funeral and memorial",
+    "about": "Quiet slides to remember someone and to give hope.",
+    "designs": ["design:stillness", "design:chapel", "design:candle", "design:olive"],
+    "slides": [
+      {
+        "layout": "title",
+        "hints": {
+          "title": "The name of the person",
+          "subtitle": "The year of birth and the year of death"
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "Yea, though I walk through the valley of the shadow of death, I will fear no evil: for thou art with me; thy rod and thy staff they comfort me.",
+          "source": "Psalm 23:4, KJV"
+        }
+      },
+      {
+        "layout": "side",
+        "hints": {
+          "title": "A life remembered",
+          "body": "Where they were born\nTheir family\nWhat they loved"
+        },
+        "notes": "Ask the family which pictures and words they want."
+      },
+      {
+        "layout": "picture",
+        "hints": {
+          "caption": "A few words about this picture"
+        }
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "The service"
+        },
+        "hints": {
+          "body": "Opening song\nPrayer\nBible reading\nWords of remembrance\nSermon\nClosing song"
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "And God shall wipe away all tears from their eyes; and there shall be no more death, neither sorrow, nor crying, neither shall there be any more pain: for the former things are passed away.",
+          "source": "Revelation 21:4, KJV"
+        }
+      },
+      {
+        "layout": "section",
+        "words": {
+          "title": "Thank you for coming"
+        },
+        "hints": {
+          "subtitle": "Where the family will meet you now"
+        }
+      }
+    ]
+  },
+  {
+    "id": "prayer-meeting",
+    "name": "Prayer meeting",
+    "about": "A theme, what to thank for, what to ask for, and groups.",
+    "designs": ["design:candle", "design:daybreak", "design:stillness", "design:olive"],
+    "slides": [
+      {
+        "layout": "title",
+        "words": {
+          "title": "Prayer meeting"
+        },
+        "hints": {
+          "subtitle": "The theme of this evening"
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "For where two or three are gathered together in my name, there am I in the midst of them.",
+          "source": "Matthew 18:20, KJV"
+        }
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "We thank God for"
+        },
+        "hints": {
+          "body": "Something that happened this week\nAn answer to a prayer\nSomething that we often forget"
+        },
+        "byPoint": true
+      },
+      {
+        "layout": "content",
+        "words": {
+          "title": "We ask God for"
+        },
+        "hints": {
+          "body": "Our families\nOur town\nOur church\nThose who are ill"
+        },
+        "byPoint": true,
+        "notes": "Write names only when the people agreed."
+      },
+      {
+        "layout": "section",
+        "words": {
+          "title": "Pray in groups of three",
+          "subtitle": "Everyone may pray. Nobody has to."
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "Be careful for nothing; but in every thing by prayer and supplication with thanksgiving let your requests be made known unto God.",
+          "source": "Philippians 4:6, KJV"
+        }
+      }
+    ]
+  },
+  {
+    "id": "youth",
+    "name": "Youth programme",
+    "about": "An evening with games, a talk, and questions for groups.",
+    "designs": ["design:bright", "design:harvest", "design:daybreak", "design:living-water"],
+    "slides": [
+      {
+        "layout": "title",
+        "hints": {
+          "title": "The name of the evening",
+          "subtitle": "Youth programme, with the date"
+        }
+      },
+      {
+        "layout": "heading",
+        "words": {
+          "title": "Tonight"
+        },
+        "table": [
+          ["Time", "What"],
+          ["", "Welcome and songs"],
+          ["", "Game"],
+          ["", "Talk"],
+          ["", "Groups"],
+          ["", "Food"]
+        ]
+      },
+      {
+        "layout": "section",
+        "words": {
+          "title": "Game time"
+        },
+        "hints": {
+          "subtitle": "The rules, in one sentence"
+        }
+      },
+      {
+        "layout": "statement",
+        "words": {
+          "body": "Let no man despise thy youth; but be thou an example of the believers, in word, in conversation, in charity, in spirit, in faith, in purity.",
+          "source": "1 Timothy 4:12, KJV"
+        }
+      },
+      {
+        "layout": "content",
+        "hints": {
+          "title": "What we talk about",
+          "body": "The first thought\nThe second thought\nThe third thought"
+        },
+        "byPoint": true
+      },
+      {
+        "layout": "two",
+        "words": {
+          "title": "In your group"
+        },
+        "hints": {
+          "left": "What do you think about it?\nWhen is it hard?",
+          "right": "What would you tell a friend?\nWhat will you try this week?"
+        }
+      },
+      {
+        "layout": "side",
+        "words": {
+          "title": "Next time"
+        },
+        "hints": {
+          "body": "What we do\nDay and time\nWhat to bring"
+        }
+      }
+    ]
+  }
+]

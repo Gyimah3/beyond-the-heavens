@@ -394,10 +394,21 @@ function Words({ text, step, room, editing }: WordsProps) {
     ]);
   useLayoutEffect(() => {
     const element = ref.current;
-    if (!element || !measured) return;
-    const { size, keepLines } = fitWords(element, measured, fit === "neat");
-    element.style.setProperty("--fit", `${size * after}`);
-    element.dataset["whole"] = `${keepLines}`;
+    if (!element || !measured) return undefined;
+    const show = () => {
+      const fitted = fitWords(element, measured, fit === "neat");
+      if (!fitted) return false;
+      element.style.setProperty("--fit", `${fitted.size * after}`);
+      element.dataset["whole"] = `${fitted.keepLines}`;
+      return true;
+    };
+    if (show()) return undefined;
+    // Waits until the window that it is in opens.
+    const observer = new ResizeObserver(() => {
+      if (show()) observer.disconnect();
+    });
+    observer.observe(element.parentElement!);
+    return () => observer.disconnect();
     // eslint-disable-next-line react/exhaustive-effect-dependencies -- another version is another element
   }, [measured, fit, after, editing?.version]);
 

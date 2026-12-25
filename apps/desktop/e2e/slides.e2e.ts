@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { expect } from "@playwright/test";
-import type { ElectronApplication, Page } from "@playwright/test";
+import type { Page } from "@playwright/test";
 import { accessibilityProblems, stop, test } from "./app";
 import {
   beginSlides,
@@ -13,6 +13,7 @@ import {
   pictureFile,
   placeOn,
   saved,
+  setSize,
   slideItems,
   tab,
   write,
@@ -22,18 +23,6 @@ const search = (page: Page) => page.getByLabel("Search songs and the Bible");
 const names = (page: Page) =>
   slideItems(page).evaluateAll((all) =>
     all.map((one) => one.querySelector(".drawn-page")?.textContent ?? ""),
-  );
-const setSize = async (
-  { electron }: { electron: ElectronApplication },
-  width: number,
-  height: number,
-) =>
-  electron.evaluate(
-    ({ BrowserWindow }, size) =>
-      BrowserWindow.getAllWindows()
-        .toSorted((a, b) => a.id - b.id)[0]!
-        .setContentSize(size.width, size.height),
-    { width, height },
   );
 
 test("words are typed on the slide itself, with styles, bullets and levels", async ({ launch }) => {

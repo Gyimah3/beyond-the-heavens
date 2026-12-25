@@ -10,7 +10,6 @@ import {
   findDesign,
   findTheme,
   itemAfter,
-  newSlide,
   plainLook,
   presentationItemId,
   presentationSlides,
@@ -63,6 +62,7 @@ import { Children, firstChildrenState } from "./Children";
 import { SettingsPanel } from "./SettingsPanel";
 import { commandForKey, createBounceFilter } from "./shortcuts";
 import { PresenterView } from "./slides/PresenterView";
+import { Gallery } from "./slides/Gallery";
 import { SlideEditor } from "./slides/SlideEditor";
 import { SongEditor } from "./SongEditor";
 import { songNumbers } from "./songNumbers";
@@ -99,7 +99,7 @@ interface AppProps {
 
 type Place = "welcome" | "home" | "settings" | "worship" | "children";
 
-type View = "service" | "songs" | "text" | "edit" | "slides" | "looks" | "settings";
+type View = "service" | "songs" | "text" | "edit" | "slides" | "begin" | "looks" | "settings";
 
 /** What is in the Preview, unless a text or a song is being written. */
 type Opened =
@@ -169,6 +169,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const slideList = useRef<HTMLOListElement>(null);
   /** The presenter view covers everything else while someone speaks. */
   const [presenting, setPresenting] = useState(false);
+  /** Goes back to where someone was before the gallery. */
+  const leaveGallery = useRef(() => {});
   /** The slides as the church got them last. */
   const [shown, setShown] = useState<Presentation | null>(null);
 
@@ -317,10 +319,17 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       else setProblem(en.couldNotOpenSlides);
     }, fail(en.couldNotOpenSlides));
   };
-  const beginSlides = () => {
-    const id = crypto.randomUUID();
-    lastOpened.current = id;
-    showSlides({ id, title: "", slides: [newSlide("title", () => crypto.randomUUID())] });
+  const chooseTemplate = () => {
+    const back = { place, view: view === "begin" ? "songs" : view };
+    leaveGallery.current = () => {
+      setPlace(back.place);
+      setView(back.view);
+    };
+    setView("begin");
+  };
+  const beginSlides = (next: Presentation) => {
+    lastOpened.current = next.id;
+    showSlides(next);
     setView("slides");
   };
   const deleteAllSlides = () => {
@@ -379,7 +388,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       service: () => setView("service"),
       bible: openBible,
       text: showText,
-      slides: beginSlides,
+      slides: chooseTemplate,
       song: () => edit(emptySong),
       looks: () => setView("looks"),
     };
@@ -670,6 +679,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   };
 
   const isEditingSlides = place === "worship" && view === "slides" && presentation !== null;
+  const isChoosingTemplate = place === "worship" && view === "begin";
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       if (place === "welcome") return;
@@ -688,7 +698,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
         return;
       }
       // The editor has its own keys. There, B and C are letters and not commands.
-      if (isEditingSlides) return;
+      if (isEditingSlides || isChoosingTemplate) return;
       if (place === "home" && event.key === "Enter") enterAtHome.current = event.timeStamp;
       const target = event.target instanceof Element ? event.target : null;
       const isTextField = target?.closest("textarea, input, select:open") != null;
@@ -754,7 +764,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       if (!file) return;
       event.preventDefault();
       if (adding || view === "edit" || place === "welcome") return;
-      if (isEditingSlides || presenting) return;
+      if (isEditingSlides || isChoosingTemplate || presenting) return;
       setPlace("worship");
       setView("looks");
       void addBackground(file);
@@ -909,6 +919,18 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     </div>
   );
 
+  if (isChoosingTemplate) {
+    return (
+      <Gallery
+        {...{ themes, alerts }}
+        templates={(profiles.find(({ id }) => id === settings.profile) ?? profiles[0]!).slides}
+        churchTheme={settings.theme}
+        onBegin={beginSlides}
+        onOpenFile={() => {}}
+        onCancel={() => leaveGallery.current()}
+      />
+    );
+  }
   const editedSlides = isEditingSlides ? presentation : null;
   if (editedSlides || presenting) {
     const isOurs =
@@ -935,7 +957,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
               setShown(of);
             }}
             onMissing={() => setProblem(en.pictureMissing)}
-            onNew={beginSlides}
+            onNew={chooseTemplate}
             onOpenFile={() => {}}
             onSaveFile={() => {}}
             onDelete={deleteAllSlides}
@@ -1135,7 +1157,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                     <button type="button" className="new" onClick={() => edit(emptySong)}>
                       {en.newSong}
                     </button>
-                    <button type="button" className="new" onClick={beginSlides}>
+                    <button type="button" className="new" onClick={chooseTemplate}>
                       {en.newSlides}
                     </button>
                   </>

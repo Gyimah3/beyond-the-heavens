@@ -14,6 +14,7 @@ import type {
   Service,
   ServiceSummary,
   ServiceTemplate,
+  SlideTemplate,
   Song,
   SongNumber,
   Theme,
@@ -234,6 +235,8 @@ export interface ChurchProfile {
   name: string;
   templates: ServiceTemplate[];
   children: ChildrenWords;
+  /** Slides to begin with, those that this church needs most first. */
+  slides: SlideTemplate[];
 }
 
 /** What there is for a children's class. */

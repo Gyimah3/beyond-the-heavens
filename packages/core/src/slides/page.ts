@@ -163,7 +163,7 @@ export interface Page extends Size {
 
 export interface DrawOptions {
   /** What an empty placeholder asks for. Only for the person who edits. */
-  prompt?: (object: SlideObject, slot: Slot) => string;
+  prompt?: (object: SlideObject, slot: Slot) => string | undefined;
   /** Someone types here, so what it asks for makes room. */
   editing?: string | undefined;
 }
@@ -291,8 +291,8 @@ function drawWords(
 }
 
 function drawPrompt(object: SlideObject, slot: Slot, context: Context): DrawnText | undefined {
-  if (!context.prompt) return undefined;
-  const text = context.prompt(object, slot);
+  const text = context.prompt?.(object, slot);
+  if (!text) return undefined;
   const box = object.kind === "box" ? object : { words: [], anchor: "middle" as const };
   // The style that someone already chose for this place counts for what it asks, too.
   const [first = { runs: [{ text: "" }] }] = box.words;

@@ -321,6 +321,20 @@ export const slideEditor = {
   restartClock: "Start the clock again",
   presenterView: "Presenter View",
 
+  gallery: {
+    about: "Choose what the slides are for. Everything in them can be changed.",
+    blank: "Blank",
+    blankAbout: "Empty slides in the look of your church.",
+    preview: "Preview",
+    designs: "Designs",
+    hint: "The words are examples. A place that stays empty never shows on the projector.",
+    picture: "Your picture",
+    use: "Use this template",
+    before: "Slide before",
+    after: "Slide after",
+    count: (slide: number, slides: number) => `Slide ${slide} of ${slides}`,
+  },
+
   open: "Open",
   openFile: "Open a PowerPoint file",
   saveCopy: "Save a Copy",

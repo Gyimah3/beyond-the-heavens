@@ -1,6 +1,6 @@
 import { writeFileSync } from "node:fs";
 import { expect } from "@playwright/test";
-import type { Locator, Page } from "@playwright/test";
+import type { ElectronApplication, Locator, Page } from "@playwright/test";
 
 export const button = (page: Page, name: string) => page.getByRole("button", { name, exact: true });
 export const canvas = (page: Page) => page.getByTestId("canvas");
@@ -22,6 +22,7 @@ export async function beginSlides(page: Page, title: string): Promise<void> {
   const find = button(page, "Find");
   if (await find.isVisible()) await find.click();
   await button(page, "New slides").click();
+  await page.getByRole("button", { name: /^Blank/ }).click();
   await page.getByLabel("Name", { exact: true }).fill(title);
 }
 
@@ -79,3 +80,16 @@ export async function pictureFile(
   writeFileSync(file, Uint8Array.from(bytes));
   return file;
 }
+
+export const setSize = async (
+  { electron }: { electron: ElectronApplication },
+  width: number,
+  height: number,
+) =>
+  electron.evaluate(
+    ({ BrowserWindow }, size) =>
+      BrowserWindow.getAllWindows()
+        .toSorted((a, b) => a.id - b.id)[0]!
+        .setContentSize(size.width, size.height),
+    { width, height },
+  );

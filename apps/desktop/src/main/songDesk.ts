@@ -1,7 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { dialog } from "electron";
 import type { BrowserWindow, OpenDialogOptions } from "electron";
-import { childrenHymns, lessons, profiles } from "@bth/content";
+import { childrenHymns, lessons, profiles, slideTemplates } from "@bth/content";
 import { defaultSongSettings, songSettingsSchema } from "@bth/protocol";
 import { en } from "@bth/ui/en";
 import type { SongDesk } from "./ipc";
@@ -76,7 +76,10 @@ export function createSongDesk(
       return all.length;
     },
     profiles: () =>
-      profiles.map(({ id, name, templates, children }) => ({ id, name, templates, children })),
+      profiles.map((profile) => {
+        const { id, name, templates, children } = profile;
+        return { id, name, templates, children, slides: slideTemplates(profile) };
+      }),
     settings: readSettings,
     saveSettings: (value) => settings.set("songs", value),
   };

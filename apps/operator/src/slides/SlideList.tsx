@@ -2,7 +2,7 @@
    a list of pictures that can be marked together and dragged has no element of its own in HTML */
 import { memo, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { backgroundOf, drawPage, slideName } from "@bth/core";
-import type { Design, PresentationSlide, Size } from "@bth/core";
+import type { Design, PresentationSlide, Size, SlideObject } from "@bth/core";
 import { PageScreen } from "@bth/ui";
 import { editorWords as say } from "./controls";
 import { Icon } from "./icons";
@@ -20,6 +20,9 @@ interface Dragging {
   /** The slides come before this one. Null until the mouse has moved. */
   to: number | null;
 }
+
+/** What a template asks for, so that its slides can be told apart before anyone wrote on them. */
+const hintOf = ({ prompt }: SlideObject) => prompt;
 
 export function SlideList({ editor, liveSlide, onMenu }: SlideListProps) {
   const { state, doc, design, size } = editor;
@@ -151,7 +154,7 @@ export const Thumbnail = memo(({ slide, design, size }: ThumbnailProps) => {
     return () => observer.disconnect();
   }, []);
   const page = useMemo(
-    () => (isNear ? drawPage(slide, design, size) : null),
+    () => (isNear ? drawPage(slide, design, size, { prompt: hintOf }) : null),
     [isNear, slide, design, size],
   );
   return (

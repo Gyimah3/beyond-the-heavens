@@ -11,7 +11,7 @@ export { createServices } from "./services";
 export type { Services } from "./services";
 export { createSettings } from "./settings";
 export type { Settings } from "./settings";
-export { books, profiles } from "./library";
+export { books, profiles, slideTemplates } from "./library";
 export type { Book, Profile } from "./library";
 export { createSongs } from "./songs";
 export type { SongResult, Songs } from "./songs";
