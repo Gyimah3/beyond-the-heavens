@@ -1,5 +1,7 @@
+import { join } from "node:path";
+import { DatabaseSync } from "node:sqlite";
 import { expect } from "@playwright/test";
-import { accessibilityProblems, openOutput, test } from "./app";
+import { accessibilityProblems, openOutput, stop, test } from "./app";
 import {
   beginSlides,
   button,
@@ -99,4 +101,46 @@ test("points come one by one, and hidden slides are passed by", async ({ launch 
   await expect(pageOf(output)).toHaveText("End");
   await operator.keyboard.press("ArrowLeft");
   await expect(point("Hope")).toBeVisible();
+});
+
+test("slides from before the canvas open with nothing lost, and can be shown and changed", async ({
+  launch,
+  folder,
+}) => {
+  await stop((await launch()).electron);
+  const db = new DatabaseSync(join(folder, "library.db"));
+  // As version 5 left it. Version 6 is the lessons that churches write.
+  db.exec(`ALTER TABLE presentations DROP COLUMN details;
+    DROP TABLE IF EXISTS lessons; PRAGMA user_version = 5`);
+  const slides = [
+    { id: "1", layout: "title", heading: "Grace", text: "A sermon", picture: "" },
+    {
+      id: "2",
+      layout: "points",
+      heading: "Three gifts",
+      text: "- His Son\n- His word",
+      picture: "",
+    },
+  ];
+  db.prepare("INSERT INTO presentations (id, title, slides, updated_at) VALUES (?, ?, ?, ?)").run(
+    "old",
+    "Old sermon",
+    JSON.stringify(slides),
+    "2026-12-01",
+  );
+  db.close();
+
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await operator.getByLabel("Search songs and the Bible").fill("old sermon");
+  await operator.getByRole("option", { name: /Old sermon/ }).click();
+  await button(operator, "Edit slides").click();
+  await expect(slideItems(operator)).toHaveCount(2);
+  await expect(objects(operator)).toHaveText(["Grace", "A sermon"]);
+  await operator.keyboard.press("F5");
+  await expect(pageOf(output)).toHaveText("GraceA sermon");
+  await operator.keyboard.press("PageDown");
+  await expect(pageOf(output)).toContainText("Three gifts");
+  await expect(pageOf(output)).toContainText("His word");
 });
