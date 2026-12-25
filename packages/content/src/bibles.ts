@@ -159,7 +159,11 @@ function openBible(id: string, file: string) {
     search: (query: string): BibleResult[] => {
       const seen = new Set<string>();
       return [...findPlaces(query), ...findWords(query)]
-        .filter(({ title: name }) => !seen.has(name) && seen.add(name))
+        .filter(({ book, chapter, verse }) => {
+          // "Jonah 1" and "Jonah 1:1" open at the same verse, so only the first is offered.
+          const place = `${book}.${chapter}.${verse}`;
+          return !seen.has(place) && seen.add(place);
+        })
         .slice(0, MOST_RESULTS);
     },
     chapter: (book: string, chapter: number): BibleChapter | null => {

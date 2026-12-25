@@ -79,6 +79,14 @@ test("a chapter begins at its first verse, and some verses at the first of them"
   });
 });
 
+test("a place is offered once, also when its first verse has the same word", () => {
+  const jonah = small.replace("@ JHN John", "@ JON Jonah\n1:1 Now the word came unto Jonah.\n$&");
+  writeBible(join(folder, "jonah.db"), jonah);
+  bibles.close();
+  bibles = openBibles(folder);
+  expect(find("jon", "jonah")).toEqual(["Jonah 1"]);
+});
+
 test("a verse inside verses that were joined is found", () => {
   expect(bibles.search("small", "ps 23 3")[0]).toMatchObject({ title: "Psalm 23:2–3", verse: 2 });
 });
