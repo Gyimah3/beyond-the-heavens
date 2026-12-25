@@ -30,6 +30,8 @@ importers:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(@vitest/coverage-v8@5.1.2)(vite@8.4.4(@types/node@24.19.5))
 
+  packages/content: {}
+
   packages/core: {}
 
   packages/protocol:
