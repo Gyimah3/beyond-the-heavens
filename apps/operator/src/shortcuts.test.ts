@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { commandForKey } from "./shortcuts";
+import { commandForKey, createBounceFilter } from "./shortcuts";
 
 const nowhere = { isTextField: false, hasModifier: false };
 
@@ -30,4 +30,12 @@ test("typing never changes the projector", () => {
 
 test("Cmd+C still copies", () => {
   expect(commandForKey("c", { ...nowhere, hasModifier: true })).toBeNull();
+});
+
+test("one click sent many times counts once", () => {
+  const isBounce = createBounceFilter();
+  expect(isBounce("PageDown", 1000)).toBe(false);
+  for (let time = 1010; time < 1400; time += 30) expect(isBounce("PageDown", time)).toBe(true);
+  expect(isBounce("PageDown", 1600)).toBe(false);
+  expect(isBounce("PageUp", 1610)).toBe(false);
 });

@@ -10,7 +10,7 @@ import type {
 import { en, Mark, Screen, useLiveState } from "@bth/ui";
 import { liveStatus } from "./liveStatus";
 import { ProjectorPicker } from "./ProjectorPicker";
-import { commandForKey } from "./shortcuts";
+import { commandForKey, createBounceFilter } from "./shortcuts";
 import { textToSlides } from "./textToSlides";
 import { useLook } from "./useLook";
 
@@ -20,6 +20,8 @@ const storageMessages: Record<StorageProblem, string> = {
   unavailable: en.storageUnavailable,
   notSaving: en.storageNotSaving,
 };
+
+const isBounce = createBounceFilter();
 
 interface AppProps {
   bridge: OperatorBridge;
@@ -77,7 +79,7 @@ export function App({ bridge, savedDraft, savedProjector, savedStorageProblem }:
         // Also stops Space from pressing the button that was clicked last.
         event.preventDefault();
         // A held key must not flash the screen or race through slides.
-        if (!event.repeat) send({ type });
+        if (!isBounce(event.key, event.timeStamp) && !event.repeat) send({ type });
       } else if (event.key === "Enter" && !isTextField && !hasModifier) {
         const button = target?.closest("button");
         const isChosenSlide = button?.matches("ol [aria-pressed=true]");

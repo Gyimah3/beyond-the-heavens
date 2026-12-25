@@ -53,7 +53,11 @@ async function kill(child: ChildProcess): Promise<void> {
   });
   if (process.platform === "win32") {
     // Windows leaves helper processes behind, and they keep files locked.
-    execFileSync("taskkill", ["/pid", `${child.pid}`, "/T", "/F"], { stdio: "ignore" });
+    try {
+      execFileSync("taskkill", ["/pid", `${child.pid}`, "/T", "/F"], { stdio: "ignore" });
+    } catch {
+      // It also fails when a helper ends by itself first. Waiting below shows if the app is gone.
+    }
   } else {
     child.kill("SIGKILL");
   }

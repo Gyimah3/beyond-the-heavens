@@ -1,6 +1,9 @@
 appId: org.beyondtheheavens.worship
 productName: Beyond Worship
 copyright: Copyright 2026 Beyond the Heavens contributors
+# Used for the install folder on Windows and the package name on Linux.
+extraMetadata:
+  name: beyond-worship
 directories:
   output: dist
 files:

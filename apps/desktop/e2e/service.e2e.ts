@@ -3,35 +3,9 @@ import { join } from "node:path";
 import { expect } from "@playwright/test";
 import type { ElectronApplication } from "@playwright/test";
 import { openOutput, show, stop, test } from "./app";
+import { pretend } from "./screens";
 
 const outputTitle = "Beyond Worship: Projector";
-
-interface Pretend {
-  projector: number | null;
-  operatorOnProjector?: boolean;
-}
-
-/** Pretends that a projector called Epson is plugged in, because test computers have one screen. */
-function pretend(electron: ElectronApplication, setup: Pretend): Promise<void> {
-  return electron.evaluate(({ screen, BrowserWindow }, { projector, operatorOnProjector }) => {
-    const memory = globalThis as unknown as { realScreens?: () => Electron.Display[] };
-    memory.realScreens ??= screen.getAllDisplays.bind(screen);
-    const own = memory.realScreens()[0]!;
-    const size = { width: 1280, height: 720 };
-    const area = { x: own.bounds.x + own.bounds.width, y: own.bounds.y, ...size };
-    const epson = { ...own, id: projector ?? 0, label: "Epson", size, bounds: area };
-    const before = screen.getAllDisplays().length;
-    const displays = projector === null ? [own] : [own, epson];
-    screen.getAllDisplays = () => displays;
-    screen.getDisplayMatching = () => (operatorOnProjector ? epson : own);
-    if (displays.length > before) screen.emit("display-added", {}, epson);
-    else if (displays.length < before) screen.emit("display-removed", {}, epson);
-    else
-      BrowserWindow.getAllWindows()
-        .find((w) => w.getTitle() === "Beyond Worship")
-        ?.emit("move");
-  }, setup);
-}
 
 const projectorIsVisible = (electron: ElectronApplication) =>
   electron.evaluate(

@@ -1,4 +1,4 @@
-import { app, dialog, Menu, screen } from "electron";
+import { app, dialog, Menu, powerMonitor, screen } from "electron";
 import type { BrowserWindow, MenuItemConstructorOptions } from "electron";
 import { applyCommand, initialLiveState } from "@bth/core";
 import { channels, projectorChoiceSchema } from "@bth/protocol";
@@ -8,12 +8,19 @@ import { handleMessages } from "./ipc";
 import { Output } from "./output";
 import { operatorDisplay } from "./projector";
 import { openStorage } from "./storage";
+import { x11Arguments } from "./x11";
 import { createOperatorWindow, lockDownPages } from "./windows";
 
 const testFolder = process.env["BTH_USER_DATA"];
 if (!app.isPackaged && testFolder) app.setPath("userData", testFolder);
 
-if (app.requestSingleInstanceLock()) {
+const x11 = x11Arguments(process.platform, process.env, process.argv);
+if (x11) {
+  // An AppImage runs from a temporary folder that disappears, so start its file again instead.
+  const execPath = process.env["APPIMAGE"] ?? process.execPath;
+  app.relaunch({ execPath, args: x11 });
+  app.exit();
+} else if (app.requestSingleInstanceLock()) {
   // Not awaited here: Electron only becomes ready after this file has finished loading.
   void app.whenReady().then(start);
 } else {
@@ -129,17 +136,23 @@ function start(): void {
     operator?.focus();
   });
 
-  const update = () => output.update();
-  let settling: NodeJS.Timeout | undefined;
+  const operatorScreen = () => getDisplays().find(({ hasOperator }) => hasOperator)?.id;
+  let lastScreen = operatorScreen();
+  const screensChanged = () => {
+    // Unplugging a screen moves the operator window too, without always telling us.
+    lastScreen = operatorScreen();
+    output.screensChanged();
+  };
   const afterMove = () => {
-    clearTimeout(settling);
-    settling = setTimeout(update, 300);
+    if (operatorScreen() !== lastScreen) screensChanged();
   };
   operator.on("move", afterMove);
   operator.on("resize", afterMove);
-  operator.on("closed", () => clearTimeout(settling));
-  screen.on("display-added", update);
-  screen.on("display-removed", update);
-  screen.on("display-metrics-changed", update);
-  update();
+  operator.on("closed", () => output.stop());
+  powerMonitor.on("resume", screensChanged);
+  powerMonitor.on("unlock-screen", screensChanged);
+  screen.on("display-added", screensChanged);
+  screen.on("display-removed", screensChanged);
+  screen.on("display-metrics-changed", screensChanged);
+  output.update();
 }
