@@ -27,4 +27,4 @@ A white dove rising above a golden horizon, in a sapphire circle. The gold here 
 - [Full drawing](../packages/ui/src/brand/mark.svg)
 - [Small drawing](../packages/ui/src/brand/mark-small.svg), with fewer and wider cuts, for sizes below about 40 pixels
 
-The original artist or tool still has to be recorded here before the project goes public.
+Origin: the project founder made the original image with an AI image tool (GPT 6.3 Astra, as reported by the founder) in December 2026. It was then redrawn by hand as vector art for this project. Some countries give little or no copyright protection to AI-made images, so check for similar logos before registering it as a trademark.
