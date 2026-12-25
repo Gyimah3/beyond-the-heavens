@@ -1,0 +1,11 @@
+// Settings for Cloudflare. The three secrets are not here: see README.md.
+{
+  "name": "bth-mail",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "mail.beyondtheheavens.org", "custom_domain": true }],
+  "vars": { "DOMAIN": "beyondtheheavens.org" },
+  "observability": { "enabled": true },
+}

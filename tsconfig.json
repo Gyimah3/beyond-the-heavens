@@ -17,5 +17,12 @@
     "lib": ["ES2024", "DOM", "DOM.Iterable"]
   },
   "exclude": ["**/node_modules", "**/out", "**/dist", "**/dist-dev"],
-  "include": ["*.ts", "tests/**/*.ts", "packages/*/src/**/*.ts", "apps/**/*.ts", "apps/**/*.tsx"]
+  "include": [
+    "*.ts",
+    "tests/**/*.ts",
+    "packages/*/src/**/*.ts",
+    "services/*/src/**/*.ts",
+    "apps/**/*.ts",
+    "apps/**/*.tsx"
+  ]
 }
