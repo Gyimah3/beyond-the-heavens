@@ -133,6 +133,7 @@ function start(): void {
     songs: createSongDesk(storage, () => operator, today),
     looks: createLookDesk(storage, () => operator),
     bibles,
+    services: storage.services,
   });
 
   const askToQuit = async () => {

@@ -1,1 +1,22 @@
-{ "id": "general", "name": "Any church", "hymnals": [] }
+{
+  "id": "general",
+  "name": "Any church",
+  "hymnals": [],
+  "templates": [
+    {
+      "id": "worship",
+      "name": "Worship service",
+      "parts": [
+        "Welcome",
+        "Opening song",
+        "Prayer",
+        "Scripture reading",
+        "Songs of praise",
+        "Offering",
+        "Sermon",
+        "Closing song",
+        "Blessing"
+      ]
+    }
+  ]
+}

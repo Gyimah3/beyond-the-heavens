@@ -1,3 +1,4 @@
+import type { ServiceTemplate } from "@bth/core";
 import christInSong from "./books/christ-in-song.json";
 import general from "./books/general.json";
 import adventist from "./profiles/seventh-day-adventist.json";
@@ -25,6 +26,8 @@ export interface Profile {
   name: string;
   /** Hymnals that come first in search. */
   hymnals: string[];
+  /** The usual orders of service. */
+  templates: ServiceTemplate[];
 }
 
 export const books: Book[] = [general, christInSong];

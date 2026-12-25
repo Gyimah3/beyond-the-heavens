@@ -70,6 +70,17 @@ const appMigrations: Migration[] = [
       added_at TEXT NOT NULL
     ) STRICT`,
   },
+  {
+    version: 4,
+    sql: `CREATE TABLE services (
+      number INTEGER PRIMARY KEY,
+      id TEXT NOT NULL UNIQUE,
+      name TEXT NOT NULL,
+      items TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    ) STRICT`,
+  },
 ];
 
 export const latestVersion = Math.max(...appMigrations.map((migration) => migration.version));
