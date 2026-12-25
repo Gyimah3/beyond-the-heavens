@@ -243,6 +243,7 @@ test("a children's song is shown from the same page", async ({ launch }) => {
   const { operator } = app;
   await openChildren(operator);
   const output = await openOutput(app);
+  await button(operator, /^Songs/).click();
   await button(operator, /Jesus Loves Me/).click();
   await button(operator, "Show to the class").click();
   await expect(words(output)).toContainText("Jesus loves me! this I know");
@@ -267,4 +268,222 @@ test("the children's pages can be used by everyone, also on a small laptop", asy
   expect(await accessibilityProblems(operator)).toEqual([]);
   expect(await isWhole()).toBe(true);
   await expect(button(operator, /Samuel/)).toBeInViewport();
+});
+
+test("the teacher chooses the seconds, and they stay for the next quiz", async ({ launch }) => {
+  const app = await launch("stay");
+  const { operator } = app;
+  await openChildren(operator);
+  const output = await openOutput(app);
+  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  const seconds = operator.getByLabel("Seconds for each question");
+  await expect(seconds).toHaveValue("20");
+  await button(operator, "More seconds").click();
+  await expect(seconds).toHaveValue("25");
+  await seconds.fill("");
+  await seconds.fill("90");
+  await button(operator, "Start the quiz").click();
+  await button(operator, "First question").click();
+  await expect(shown(output).getByRole("timer")).toHaveText("90");
+
+  await button(operator, "Start the clock").click();
+  await button(operator, "Stop the clock").click();
+  await button(operator, "+10 seconds").click();
+  const left = async () => Number(await shown(output).getByRole("timer").textContent());
+  await expect.poll(left).toBeGreaterThan(92);
+  const stopped = await left();
+  await operator.waitForTimeout(1300);
+  expect(await left()).toBe(stopped);
+  await button(operator, "Let the clock go on").click();
+  await expect.poll(left).toBeLessThan(stopped);
+
+  await button(operator, "All lessons").click();
+  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  await expect(seconds).toHaveValue("90");
+});
+
+test("a team that is right early gets its points, and the class goes on", async ({ launch }) => {
+  const app = await launch("stay");
+  const { operator } = app;
+  await openChildren(operator);
+  const output = await openOutput(app);
+  await startQuiz(operator, "7 to 9");
+  // Nobody has started the clock yet.
+  await button(operator, /Samuel/).click();
+  await button(operator, "Right! Give the points").click();
+  await expect(output.getByTestId("team").first()).toContainText("150");
+  await button(operator, "Next question").click();
+  await expect(shown(output).getByText("Question 2 of")).toBeVisible();
+
+  await button(operator, "Start the clock").click();
+  await button(operator, "Next question").click();
+  await expect(shown(output).getByText("Question 3 of")).toBeVisible();
+  await button(operator, "Start the clock").click();
+  await button(operator, "Show the answer").click();
+  await expect(output.locator('[data-state="right"]')).toHaveCount(1);
+});
+
+const playTop = (page: Page) => page.getByRole("button", { name: "Teacher: hold to leave" });
+
+/** Nothing lies over something else, the way out is at the top, and the mouse hides no words. */
+async function looksRight(page: Page): Promise<void> {
+  const top = (await playTop(page).boundingBox())!;
+  expect(top.y).toBeLessThan(60);
+  const covered = await page.locator(".play > section").evaluate((section) => {
+    const boxes = [...section.children].map((part) => part.getBoundingClientRect());
+    return boxes.some((box, index) => index > 0 && box.top < boxes[index - 1]!.bottom - 1);
+  });
+  expect(covered).toBe(false);
+  const first = page.locator(".play > section button:enabled").first();
+  await first.hover({ force: true });
+  await page.waitForTimeout(250);
+  expect(await accessibilityProblems(page)).toEqual([]);
+}
+
+/** Taps like a child who does not know it: one after the other, until it is right. */
+async function findAnswer(page: Page): Promise<void> {
+  const options = page.getByRole("group", { name: "Which answer?" });
+  const found = options.locator('[data-state="right"]');
+  const tried = options.locator('[data-state="wrong"]');
+  for (let tries = 1; tries <= 4 && (await found.count()) === 0; tries += 1) {
+    await options.locator('[data-state="open"]').first().click({ force: true });
+    await expect(found.or(tried.nth(tries - 1)).first()).toBeVisible();
+  }
+  await expect(found).toHaveCount(1);
+}
+
+test("a child answers alone, learns why, and never reaches the church screen", async ({
+  launch,
+}) => {
+  const app = await launch("stay");
+  const { operator } = app;
+  await openChildren(operator);
+  const output = await openOutput(app);
+  await button(operator, /Learn by myself/).click();
+  await expect(button(operator, "Home")).toHaveCount(0);
+  await expect(button(operator, "Black")).toHaveCount(0);
+  await button(operator, /Jesus walks on water/).click();
+  for (let question = 1; ; question += 1) {
+    await expect(operator.getByText(`Question ${question} of`)).toBeVisible();
+    await findAnswer(operator);
+    await expect(operator.getByRole("status")).toContainText(/\d+:\d+/);
+    if (question === 1) await looksRight(operator);
+    const last = button(operator, "See my stars");
+    if (await last.isVisible()) {
+      await last.click();
+      break;
+    }
+    await button(operator, "Next question").click();
+  }
+  await expect(operator.getByTestId("play-result")).toContainText(/of \d+ stars/);
+  await operator.locator("body").press("b");
+  await expect(output.getByTestId("slide")).toHaveCount(0);
+
+  // A short tap is not enough to leave.
+  await playTop(operator).click();
+  await expect(operator.getByTestId("play-result")).toBeVisible();
+  await playTop(operator).click({ delay: 1500 });
+  await expect(button(operator, "Home")).toBeVisible();
+});
+
+test("there are four Bible games, and each can be finished", async ({ launch }) => {
+  test.slow();
+  const { operator } = await launch("stay");
+  await openChildren(operator);
+  await button(operator, /Bible games/).click();
+  const result = operator.getByTestId("play-result");
+
+  await looksRight(operator);
+  await button(operator, /Pop the bubble/).click();
+  await looksRight(operator);
+  await findAnswer(operator);
+  await looksRight(operator);
+  while (!(await result.isVisible())) {
+    await findAnswer(operator);
+    await button(operator, /Next question|See my stars/).click();
+  }
+  await button(operator, "Choose again").last().click();
+
+  await button(operator, /Build the verse/).click();
+  while (!(await result.isVisible())) {
+    const pieces = operator.getByRole("group", { name: "Tap what comes next" });
+    const next = button(operator, /Next one|See my stars/);
+    while (!(await next.isVisible())) {
+      const left = pieces.locator("button:enabled");
+      const before = await left.count();
+      for (let index = 0; index < before; index += 1) {
+        await left.nth(index).click();
+        if ((await left.count()) < before) break;
+      }
+    }
+    await next.click();
+  }
+  await button(operator, "Choose again").last().click();
+
+  await button(operator, /What came first/).click();
+  await expect(operator.getByRole("list", { name: "Your order" })).toBeVisible();
+  await button(operator, "Choose again").click();
+
+  await button(operator, /Find the pairs/).click();
+  const cards = operator.getByRole("button", { name: /^Card/ });
+  await expect(cards).toHaveCount(12);
+  // First every card is seen once. Then each is opened together with its partner.
+  const places = new Map<string, number[]>();
+  const waiting = operator.locator('.pairs [data-open="true"][data-found="false"]');
+  const open = async (card: number) => {
+    await cards.nth(card).click();
+    const name = (await cards.nth(card).getAttribute("aria-label"))!.replace(/^Card \d+: /, "");
+    places.set(name, [...new Set([...(places.get(name) ?? []), card])]);
+  };
+  for (let card = 0; card < 12; card += 2) {
+    await open(card);
+    await open(card + 1);
+    await expect(waiting).toHaveCount(0);
+  }
+  expect(places.size).toBe(6);
+  for (const pair of places.values()) {
+    if ((await cards.nth(pair[0]!).getAttribute("data-found")) === "true") continue;
+    for (const card of pair) await cards.nth(card).click();
+  }
+  await button(operator, "See my stars").click();
+  await expect(result).toBeVisible();
+});
+
+test("everything for children is on the first page, also on a small laptop", async ({ launch }) => {
+  test.slow();
+  const { electron, operator } = await launch("stay");
+  await openChildren(operator);
+  await electron.evaluate(({ BrowserWindow }) => {
+    BrowserWindow.getAllWindows()[0]!.setContentSize(800, 500);
+  });
+  const names = ["Bible stories", "Team quiz", "Learn by myself", "Bible games", "Songs"];
+  for (const name of names) {
+    await expect(button(operator, new RegExp(`^${name}`))).toBeInViewport({ ratio: 1 });
+  }
+  const check = async () => {
+    expect(await accessibilityProblems(operator)).toEqual([]);
+    expect(
+      await operator.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
+    ).toBe(true);
+  };
+  await button(operator, /^Team quiz/).click();
+  await check();
+  await button(operator, /^All stories/).click();
+  await expect(operator.getByText(/10 questions/)).toBeVisible();
+  await button(operator, "All lessons").click();
+  await button(operator, /^Learn by myself/).click();
+  await check();
+  await button(operator, /^All stories/).click();
+  await findAnswer(operator);
+  await check();
+  await button(operator, "Choose again").click();
+  await button(operator, "Games").click();
+  await expect(button(operator, "Games")).toHaveAttribute("aria-pressed", "true");
+  await check();
+  for (const game of [/Pop the bubble/, /Find the pairs/, /What came first/, /Build the verse/]) {
+    await button(operator, game).click();
+    await looksRight(operator);
+    await check();
+    await button(operator, "Choose again").click();
+  }
 });
