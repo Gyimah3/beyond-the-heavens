@@ -1,0 +1,300 @@
+{
+  "id": "risen",
+  "title": "Jesus is alive!",
+  "picture": "lesson:risen-6",
+  "passage": "Matthew 28:1–10; Luke 24:1–43",
+  "remember": "Jesus is alive, and he is with us.",
+  "opening": {
+    "young": "What makes you jump for joy?",
+    "middle": "Have you ever been very sad, and then very happy?",
+    "older": "Is there news that sounds too good to be true?"
+  },
+  "pages": [
+    {
+      "picture": "lesson:risen-1",
+      "words": {
+        "young": "Jesus had died. His friends were very sad.",
+        "middle": "Jesus had died on the cross, and his friends were very sad. On Sunday, early, some women went to his tomb.",
+        "older": "Jesus had died on a cross and was buried. At dawn on the first day of the week, women came with spices to his tomb."
+      },
+      "teacher": "Luke 23:55–24:1; Matthew 28:1. Give room for children who have lost someone. Say: it is all right to be sad."
+    },
+    {
+      "picture": "lesson:risen-2",
+      "words": {
+        "young": "An angel came and rolled the big stone away!",
+        "middle": "The earth shook. An angel, bright as lightning, rolled the stone away! The guards were terrified.",
+        "older": "There was a great earthquake. An angel rolled away the stone and sat on it. The guards became like dead men."
+      },
+      "teacher": "Matthew 28:2–4. The stone was not opened to let Jesus out, but to let us look in."
+    },
+    {
+      "picture": "lesson:risen-3",
+      "words": {
+        "young": "The angel said, “Jesus is not here. He is alive!”",
+        "middle": "The angel said, “Don’t be afraid! Jesus is not here. He has risen, just as he said.”",
+        "older": "“Don’t be afraid. You seek Jesus, who was crucified. He is not here, for he has risen, just like he said.”"
+      },
+      "teacher": "Matthew 28:5–6. Whisper: he is alive. Then say it louder and louder."
+    },
+    {
+      "picture": "lesson:risen-4",
+      "words": {
+        "young": "“Go and tell his friends!”",
+        "middle": "“Come and see where he lay. Then go quickly and tell his friends!”",
+        "older": "“Come, see the place. Then go quickly and tell his disciples: he has risen from the dead.”"
+      },
+      "teacher": "Matthew 28:6–7. Women were the first to be sent with this news."
+    },
+    {
+      "picture": "lesson:risen-5",
+      "words": {
+        "young": "They ran as fast as they could!",
+        "middle": "The women ran to tell the others, a little afraid and very, very happy.",
+        "older": "They ran from the tomb with fear and great joy to bring the news."
+      },
+      "teacher": "Matthew 28:8. Run on the spot together."
+    },
+    {
+      "picture": "lesson:risen-6",
+      "words": {
+        "young": "And there was Jesus! They were so happy!",
+        "middle": "On the way Jesus met them! They fell at his feet and worshiped him.",
+        "older": "Suddenly Jesus met them: “Rejoice!” They took hold of his feet and worshiped him."
+      },
+      "teacher": "Matthew 28:9–10. They could touch him. He was no ghost."
+    },
+    {
+      "picture": "lesson:risen-7",
+      "words": {
+        "young": "They told his friends, “Jesus is alive!”",
+        "middle": "They told the disciples. At first the friends could not believe it!",
+        "older": "They told the disciples, but it sounded like nonsense, and they did not believe it."
+      },
+      "teacher": "Luke 24:9–11. Doubt is not the end. Jesus came to those who doubted."
+    },
+    {
+      "picture": "lesson:risen-8",
+      "words": {
+        "young": "Then Jesus came to them all. He even ate fish with them!",
+        "middle": "Then Jesus stood among them. “Peace be to you!” He showed his hands and feet, and ate some fish.",
+        "older": "Jesus himself stood among them: “Peace be to you.” He showed them his hands and feet, and ate before their eyes."
+      },
+      "teacher": "Luke 24:36–43. Ask: Why did he eat? He wanted them to know that he was really there."
+    }
+  ],
+  "today": {
+    "picture": "lesson:risen-6",
+    "young": "- Jesus is alive! You can talk to him now.\n- Sad? Tell Jesus and someone who loves you.\n- Tell a friend: Jesus is alive!",
+    "middle": "- Do you miss someone who died? Jesus understands.\n- Because Jesus lives, we have hope.\n- Good news is for sharing. Whom will you tell?",
+    "older": "- You may have questions. The first disciples had them too.\n- Death does not have the last word. Jesus lives.\n- When a friend is grieving: be there, listen, pray."
+  },
+  "talk": [
+    "Why were the women the first to know?",
+    "The disciples doubted. What did Jesus do about it?",
+    "What would you like to ask Jesus?"
+  ],
+  "verse": {
+    "text": "He is not here, for he has risen,\njust like he said.",
+    "reference": "Matthew 28:6"
+  },
+  "prayer": "Dear Jesus,\nyou are alive!\nThank you that you died for me\nand that you are with me today.\nAmen.",
+  "week": {
+    "young": "- Say to someone: Jesus is alive!\n- Draw the empty tomb with a bright sun.",
+    "middle": "- Tell the story to someone at home.\n- Comfort someone who is sad.",
+    "older": "- Read Luke 24 and write down one question.\n- Visit or call someone who lost a loved one."
+  },
+  "church": {
+    "seventh-day-adventist": {
+      "heading": "Grace, character, mission",
+      "words": {
+        "young": "- Grace: Jesus is alive and loves me.\n- Character: I am full of joy.\n- Mission: I tell a friend: Jesus is alive!",
+        "middle": "- Grace: Jesus died for me and lives again.\n- Character: I trust Jesus, also when I am sad.\n- Mission: like the women, I run to tell others.",
+        "older": "- Grace: Jesus defeated death for me.\n- Character: I live with hope, not with fear.\n- Mission: Jesus will come again. I share that hope."
+      },
+      "teacher": "The three pillars of the Alive in Jesus Sabbath School curriculum. Ask: What does it change today that Jesus is alive?"
+    }
+  },
+  "questions": [
+    {
+      "id": "risen-1",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Who rolled the big stone away?",
+      "why": "An angel came and rolled it away.",
+      "verse": "Matthew 28:2",
+      "options": ["An angel", "A donkey", "The children"]
+    },
+    {
+      "id": "risen-2",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did the angel say about Jesus?",
+      "why": "Jesus is not dead. He is alive!",
+      "verse": "Matthew 28:6",
+      "options": ["He is alive!", "He is asleep", "He is lost"]
+    },
+    {
+      "id": "risen-3",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did the women do then?",
+      "why": "They ran to tell the good news.",
+      "verse": "Matthew 28:8",
+      "options": ["They ran to tell others", "They went to bed", "They went fishing"]
+    },
+    {
+      "id": "risen-4",
+      "kind": "truth",
+      "ages": ["young"],
+      "ask": "Jesus is alive today.",
+      "why": "Yes! And he hears you when you pray.",
+      "verse": "Matthew 28:20",
+      "isTrue": true
+    },
+    {
+      "id": "risen-5",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "How did the women feel when they saw Jesus?",
+      "why": "They were full of joy.",
+      "verse": "Matthew 28:8–9",
+      "options": ["Very happy", "Angry", "Bored"]
+    },
+    {
+      "id": "risen-6",
+      "kind": "picture",
+      "ages": ["young"],
+      "ask": "What are Jesus and his friends eating?",
+      "why": "Jesus ate with them. He was really there!",
+      "verse": "Luke 24:42–43",
+      "options": ["Food", "Stones", "Flowers"],
+      "picture": "lesson:risen-8",
+      "spot": {
+        "x": 68,
+        "y": 48,
+        "zoom": 2.2
+      }
+    },
+    {
+      "id": "risen-7",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "When did the women go to the tomb?",
+      "why": "At dawn on the first day of the week.",
+      "verse": "Matthew 28:1",
+      "options": ["Early on Sunday", "On Friday night", "At noon", "In the middle of the week"]
+    },
+    {
+      "id": "risen-8",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What did the angel look like?",
+      "why": "Bright as lightning, with clothes white as snow.",
+      "verse": "Matthew 28:3",
+      "options": ["Like lightning", "Like a soldier", "Like a shepherd", "Like a child"]
+    },
+    {
+      "id": "risen-9",
+      "kind": "picture",
+      "ages": ["middle"],
+      "ask": "Look closely. Who is this?",
+      "why": "The guards shook with fear when the angel came.",
+      "verse": "Matthew 28:4",
+      "options": ["A guard", "A king", "A shepherd", "A disciple"],
+      "picture": "lesson:risen-2",
+      "spot": {
+        "x": 97,
+        "y": 62,
+        "zoom": 2.2
+      }
+    },
+    {
+      "id": "risen-10",
+      "kind": "truth",
+      "ages": ["middle"],
+      "ask": "The disciples believed the women at once.",
+      "why": "It sounded like nonsense to them. Then Jesus came himself.",
+      "verse": "Luke 24:11",
+      "isTrue": false
+    },
+    {
+      "id": "risen-11",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "What did Jesus eat to show that he was real?",
+      "why": "They gave him a piece of broiled fish.",
+      "verse": "Luke 24:42–43",
+      "options": ["Fish", "Bread and wine", "A lamb", "Figs"]
+    },
+    {
+      "id": "risen-12",
+      "kind": "order",
+      "ages": ["middle", "older"],
+      "ask": "Put these in the right order.",
+      "why": "From great sadness to great joy.",
+      "verse": "Matthew 28:1–10; Luke 24:36",
+      "events": [
+        "The women go to the tomb",
+        "The angel speaks to them",
+        "Jesus meets the women",
+        "Jesus stands among his friends"
+      ]
+    },
+    {
+      "id": "risen-13",
+      "kind": "clues",
+      "ages": ["middle", "older"],
+      "ask": "Who am I?",
+      "why": "I am Mary Magdalene. I was one of the first to know.",
+      "verse": "Matthew 28:1–8",
+      "clues": [
+        "I was a friend of Jesus.",
+        "I went to the tomb early in the morning.",
+        "My name is Mary, but I am not his mother."
+      ],
+      "options": ["Mary Magdalene", "Martha", "Miriam", "Elizabeth"]
+    },
+    {
+      "id": "risen-14",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What did Jesus say when he stood among the disciples?",
+      "why": "“Peace be to you.”",
+      "verse": "Luke 24:36",
+      "options": ["Peace be to you", "Why did you run away?", "Go home", "Who is there?"]
+    },
+    {
+      "id": "risen-15",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "Why had the women brought spices?",
+      "why": "They wanted to care for his body.",
+      "verse": "Luke 24:1",
+      "options": ["To care for his body", "To cook a meal", "To sell them", "To pay the guards"]
+    },
+    {
+      "id": "risen-16",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "Who ran to the tomb and saw only the strips of linen?",
+      "why": "Peter got up and ran to the tomb.",
+      "verse": "Luke 24:12",
+      "options": ["Peter", "Pilate", "Judas", "Paul"]
+    },
+    {
+      "id": "risen-17",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "A friend is sad because someone died. What can you do?",
+      "why": "Jesus lives. We can bring comfort and hope.",
+      "verse": "Matthew 28:5–6",
+      "options": [
+        "Be there, listen and pray",
+        "Tell them to stop crying",
+        "Stay away",
+        "Change the subject"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,301 @@
+{
+  "id": "noah",
+  "title": "Noah and the big boat",
+  "picture": "lesson:noah-8",
+  "passage": "Genesis 6:9–9:17",
+  "remember": "God keeps his promises.",
+  "opening": {
+    "young": "Do you like rain? What do you do when it rains?",
+    "middle": "Have you ever done the right thing when nobody else did?",
+    "older": "When is it hardest to do what is right?"
+  },
+  "pages": [
+    {
+      "picture": "lesson:noah-1",
+      "words": {
+        "young": "Noah loved God. God said, “Make a big boat.”",
+        "middle": "People had become cruel. But Noah walked with God. God told him, “A flood is coming. Build a ship.”",
+        "older": "The earth was full of violence, but Noah walked with God. God warned him of a flood and told him to build a ship."
+      },
+      "teacher": "Genesis 6:9–17. For the youngest, keep it simple: people hurt each other, and that made God sad."
+    },
+    {
+      "picture": "lesson:noah-2",
+      "words": {
+        "young": "Knock, knock! Noah built the boat as God said.",
+        "middle": "It was a huge ship with three floors. Noah did everything just as God told him.",
+        "older": "About 140 metres long, with three decks and one door: Noah built it all, just as God commanded."
+      },
+      "teacher": "Genesis 6:14–16, 22. Hammer together with your fists. A cubit is about 45 cm."
+    },
+    {
+      "picture": "lesson:noah-3",
+      "words": {
+        "young": "They packed lots and lots of food.",
+        "middle": "Noah’s family gathered food for themselves and for all the animals.",
+        "older": "They stored every kind of food, for eight people and for all the animals."
+      },
+      "teacher": "Genesis 6:18–21. Ask: What would you pack? What does an elephant eat?"
+    },
+    {
+      "picture": "lesson:noah-4",
+      "words": {
+        "young": "The animals came, two by two!",
+        "middle": "Then the animals came to Noah, male and female, big and small. When all were in, God shut the door.",
+        "older": "The animals came in pairs, and seven pairs of the clean ones. When all were inside, the LORD shut the door."
+      },
+      "teacher": "Genesis 7:1–16. Let the children walk in two by two as animals."
+    },
+    {
+      "picture": "lesson:noah-5",
+      "words": {
+        "young": "It rained and rained. God kept them safe.",
+        "middle": "It rained for forty days and forty nights. The water lifted the ship, and God kept them safe inside.",
+        "older": "Forty days and nights of rain. Water covered the land, but God had not forgotten those in the ship."
+      },
+      "teacher": "Genesis 7:17–8:1. Drum the rain with your fingers. Some children fear water: say again that God kept them safe."
+    },
+    {
+      "picture": "lesson:noah-6",
+      "words": {
+        "young": "Noah sent a dove. It came back with a leaf!",
+        "middle": "The water went down. Noah sent out a dove. She came back with a fresh olive leaf!",
+        "older": "First Noah sent a raven, then a dove. The second time she brought back an olive leaf: things were growing again."
+      },
+      "teacher": "Genesis 8:6–12. Ask: Why was a small leaf such good news?"
+    },
+    {
+      "picture": "lesson:noah-7",
+      "words": {
+        "young": "The land was dry. Everybody came out!",
+        "middle": "God said, “Come out!” Noah’s family and all the animals stepped onto dry land.",
+        "older": "After more than a year, God said, “Go out of the ship.” The first thing Noah built was an altar, to thank God."
+      },
+      "teacher": "Genesis 8:13–20. Noah said thank you first."
+    },
+    {
+      "picture": "lesson:noah-8",
+      "words": {
+        "young": "God put a rainbow in the sky. God keeps his promise!",
+        "middle": "God set a rainbow in the clouds. He promised: never again will a flood destroy the whole earth.",
+        "older": "God made a covenant with every living creature: no flood will ever destroy the earth again. The rainbow is its sign."
+      },
+      "teacher": "Genesis 9:8–17. A covenant is a promise that God himself keeps."
+    }
+  ],
+  "today": {
+    "picture": "lesson:noah-8",
+    "young": "- Big rain or thunder? God is with you.\n- Did you promise something? Do it.\n- Say thank you first, like Noah.",
+    "middle": "- All your friends cheat? You can still be honest.\n- Keep your promise, even when it is hard.\n- See a rainbow? Remember that God keeps his word.",
+    "older": "- The whole group shares a cruel video? You can stop it.\n- Doing right may look strange for a long time.\n- Be a person whose word can be trusted."
+  },
+  "talk": [
+    "Noah obeyed although nobody had seen such a flood. What makes that hard?",
+    "What did Noah do first when he came out?",
+    "Which promise of God helps you?"
+  ],
+  "verse": {
+    "text": "I set my rainbow in the cloud,\nand it will be a sign of a covenant\nbetween me and the earth.",
+    "reference": "Genesis 9:13"
+  },
+  "prayer": "Dear God,\nthank you that you keep your promises.\nHelp me to do what is right,\neven when I am the only one.\nAmen.",
+  "week": {
+    "young": "- Paint a rainbow.\n- Help to tidy up when you are asked.",
+    "middle": "- Make a promise to help at home, and keep it.\n- Learn the colours of the rainbow and thank God for each.",
+    "older": "- Do one right thing that nobody will praise.\n- Read Genesis 8 with your family."
+  },
+  "church": {
+    "seventh-day-adventist": {
+      "heading": "Grace, character, mission",
+      "words": {
+        "young": "- Grace: God keeps me safe.\n- Character: I do what God says.\n- Mission: I tell someone about God’s rainbow.",
+        "middle": "- Grace: God made a way to save Noah’s family.\n- Character: I obey God, also when others do not.\n- Mission: I tell a friend that God keeps his promises.",
+        "older": "- Grace: the door was open before the rain came. God saves.\n- Character: I stay faithful when it is not popular.\n- Mission: like Noah, I warn and invite with kindness."
+      },
+      "teacher": "The three pillars of the Alive in Jesus Sabbath School curriculum. Ask: Where do you see God’s grace before the rain began?"
+    }
+  },
+  "questions": [
+    {
+      "id": "noah-1",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did God tell Noah to make?",
+      "why": "God told Noah to make a big boat.",
+      "verse": "Genesis 6:14",
+      "options": ["A big boat", "A tall tower", "A car"]
+    },
+    {
+      "id": "noah-2",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Who came into the boat, two by two?",
+      "why": "The animals came to Noah.",
+      "verse": "Genesis 7:8–9",
+      "options": ["The animals", "The stars", "The kings"]
+    },
+    {
+      "id": "noah-3",
+      "kind": "picture",
+      "ages": ["young"],
+      "ask": "Which bird is this?",
+      "why": "It is the dove. She brought back a green leaf.",
+      "verse": "Genesis 8:11",
+      "options": ["A dove", "A chicken", "An owl"],
+      "picture": "lesson:noah-6",
+      "spot": {
+        "x": 76,
+        "y": 34,
+        "zoom": 2
+      }
+    },
+    {
+      "id": "noah-4",
+      "kind": "truth",
+      "ages": ["young"],
+      "ask": "God kept Noah’s family safe.",
+      "why": "Yes! God took care of everyone in the boat.",
+      "verse": "Genesis 8:1",
+      "isTrue": true
+    },
+    {
+      "id": "noah-5",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did God put in the sky?",
+      "why": "The rainbow tells us that God keeps his promise.",
+      "verse": "Genesis 9:13",
+      "options": ["A rainbow", "A balloon", "A ladder"]
+    },
+    {
+      "id": "noah-6",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "How was the weather?",
+      "why": "It rained and rained.",
+      "verse": "Genesis 7:12",
+      "options": ["Lots of rain", "Snow", "Hot sun"]
+    },
+    {
+      "id": "noah-7",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "For how long did it rain?",
+      "why": "It rained forty days and forty nights.",
+      "verse": "Genesis 7:12",
+      "options": ["40 days and 40 nights", "7 days", "One night", "100 years"]
+    },
+    {
+      "id": "noah-8",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What did the dove bring back?",
+      "why": "A fresh olive leaf: plants were growing again.",
+      "verse": "Genesis 8:11",
+      "options": ["An olive leaf", "A fish", "A flower", "A ring"]
+    },
+    {
+      "id": "noah-9",
+      "kind": "picture",
+      "ages": ["middle"],
+      "ask": "Look closely. Which animal waits at the boat?",
+      "why": "The elephants came too. God sent every kind to Noah.",
+      "verse": "Genesis 7:15",
+      "options": ["An elephant", "A camel", "A bear", "A lion"],
+      "picture": "lesson:noah-4",
+      "spot": {
+        "x": 50,
+        "y": 72,
+        "zoom": 2.6
+      }
+    },
+    {
+      "id": "noah-10",
+      "kind": "truth",
+      "ages": ["middle"],
+      "ask": "Noah shut the door of the ship himself.",
+      "why": "The LORD shut him in.",
+      "verse": "Genesis 7:16",
+      "isTrue": false
+    },
+    {
+      "id": "noah-11",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "What does the rainbow tell us?",
+      "why": "God promised: no flood will destroy the whole earth again.",
+      "verse": "Genesis 9:13–15",
+      "options": [
+        "God keeps his promise",
+        "It will never rain again",
+        "Winter is coming",
+        "Noah won"
+      ]
+    },
+    {
+      "id": "noah-12",
+      "kind": "order",
+      "ages": ["middle", "older"],
+      "ask": "Put these in the right order.",
+      "why": "Noah waited patiently, and God brought them out.",
+      "verse": "Genesis 7:16–9:13",
+      "events": [
+        "God shuts the door",
+        "It rains for forty days",
+        "The dove brings a leaf",
+        "God shows the rainbow"
+      ]
+    },
+    {
+      "id": "noah-13",
+      "kind": "clues",
+      "ages": ["middle", "older"],
+      "ask": "Who am I?",
+      "why": "I am the raven. Noah sent me out before the dove.",
+      "verse": "Genesis 8:7",
+      "clues": ["I was in the ship.", "I have wings.", "Noah sent me out first, before the dove."],
+      "options": ["The raven", "The dove", "Noah’s son Shem", "The lion"]
+    },
+    {
+      "id": "noah-14",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What does the Bible say about Noah before the flood?",
+      "why": "“Noah walked with God.”",
+      "verse": "Genesis 6:9",
+      "options": [
+        "He walked with God",
+        "He was a rich king",
+        "He was a fisherman",
+        "He was the oldest man"
+      ]
+    },
+    {
+      "id": "noah-15",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "On which mountains did the ship rest?",
+      "why": "The ship rested on Ararat’s mountains.",
+      "verse": "Genesis 8:4",
+      "options": ["Ararat", "Sinai", "Carmel", "The Mount of Olives"]
+    },
+    {
+      "id": "noah-16",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What did Noah build after he left the ship?",
+      "why": "He built an altar and thanked God first.",
+      "verse": "Genesis 8:20",
+      "options": ["An altar", "A house", "A tower", "A second ship"]
+    },
+    {
+      "id": "noah-17",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "Your friends all copy the homework. What would Noah do?",
+      "why": "Noah did what was right when nobody else did.",
+      "verse": "Genesis 6:9, 22",
+      "options": ["Do what is right", "Copy it too", "Copy only a little", "Laugh at them"]
+    }
+  ]
+}

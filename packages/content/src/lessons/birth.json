@@ -1,0 +1,300 @@
+{
+  "id": "birth",
+  "title": "Jesus is born",
+  "picture": "lesson:birth-3",
+  "passage": "Matthew 1:18–2:12; Luke 2:1–20",
+  "remember": "Jesus came for everyone. He is God with us.",
+  "opening": {
+    "young": "Have you ever seen a tiny baby?",
+    "middle": "What is the best news you ever heard?",
+    "older": "If a king were born today, where would you look for him?"
+  },
+  "pages": [
+    {
+      "picture": "lesson:birth-1",
+      "words": {
+        "young": "An angel said to Joseph, “Mary will have a baby. Call him Jesus!”",
+        "middle": "Mary was going to have a baby, God’s own Son. An angel told Joseph in a dream, “Do not be afraid. Call him Jesus.”",
+        "older": "An angel told Joseph in a dream: Mary’s child is from the Holy Spirit. “Call him Jesus, for he will save his people from their sins.”"
+      },
+      "teacher": "Matthew 1:18–25. Jesus means: the LORD saves."
+    },
+    {
+      "picture": "lesson:birth-2",
+      "words": {
+        "young": "Mary and Joseph went on a long, long walk to Bethlehem.",
+        "middle": "The emperor wanted to count everyone. So Mary and Joseph travelled all the way to Bethlehem.",
+        "older": "Caesar Augustus ordered everyone to be counted. So they travelled from Nazareth to Bethlehem, the city of David."
+      },
+      "teacher": "Luke 2:1–5. Walk around the room together. Are your feet tired?"
+    },
+    {
+      "picture": "lesson:birth-3",
+      "words": {
+        "young": "There was no room for them. Baby Jesus slept where animals eat.",
+        "middle": "There was no room in the inn. Jesus was born, and Mary laid him in a feeding trough for animals.",
+        "older": "There was no room in the inn. Mary wrapped her firstborn in cloth and laid him in a feeding trough."
+      },
+      "teacher": "Luke 2:6–7. God’s Son had no bed. He knows what it is to have little."
+    },
+    {
+      "picture": "lesson:birth-4",
+      "words": {
+        "young": "Shepherds were with their sheep at night. An angel came!",
+        "middle": "That night shepherds were watching their sheep. Suddenly an angel stood there in bright light!",
+        "older": "Shepherds were keeping watch in the fields at night. An angel stood by them, and God’s glory shone around them."
+      },
+      "teacher": "Luke 2:8–9. Shepherds were simple people. God told them first."
+    },
+    {
+      "picture": "lesson:birth-5",
+      "words": {
+        "young": "“Do not be afraid! Jesus is born!” Many angels sang.",
+        "middle": "“Don’t be afraid! I bring good news for everyone: your Saviour is born!” Then the sky was full of angels.",
+        "older": "“Good news of great joy for all the people: a Saviour is born, Christ the Lord!” And a great army of angels praised God."
+      },
+      "teacher": "Luke 2:10–14. Say it together: Glory to God in the highest!"
+    },
+    {
+      "picture": "lesson:birth-6",
+      "words": {
+        "young": "The shepherds ran and found baby Jesus.",
+        "middle": "The shepherds hurried to Bethlehem. They found the baby, just as the angel had said, and told everyone.",
+        "older": "They hurried and found the child in the feeding trough. They told everyone, and went home praising God."
+      },
+      "teacher": "Luke 2:15–20. Who would you run to tell?"
+    },
+    {
+      "picture": "lesson:birth-7",
+      "words": {
+        "young": "Far away, wise men saw a new star.",
+        "middle": "Far in the east, wise men saw a special star. They knew: a king is born! They set out to find him.",
+        "older": "Wise men in the east saw his star. They came to Jerusalem and asked, “Where is he who is born King of the Jews?”"
+      },
+      "teacher": "Matthew 2:1–2. This was some time later. The Bible does not say how many wise men came."
+    },
+    {
+      "picture": "lesson:birth-8",
+      "words": {
+        "young": "They gave Jesus gifts. They were so happy to see him!",
+        "middle": "The star led them to the house. They bowed down and gave Jesus gold, frankincense and myrrh.",
+        "older": "In the house they saw the child with Mary, fell down and worshiped him. They gave gold, frankincense and myrrh."
+      },
+      "teacher": "Matthew 2:9–11. They came to a house, not to the feeding trough."
+    }
+  ],
+  "today": {
+    "picture": "lesson:birth-3",
+    "young": "- Jesus loves you. Say thank you to him.\n- Is a new child here? Say: come and play!\n- Give a present that you made.",
+    "middle": "- Jesus came for poor and rich. Leave nobody out.\n- Not every gift costs money: give time or help.\n- Tell good news, not gossip.",
+    "older": "- Jesus was born poor. What you own does not make you worth more.\n- Notice the one who has no place, and make room.\n- Think of a gift that costs you something."
+  },
+  "talk": [
+    "Why do you think God told shepherds first?",
+    "Who has no room today, in our town or school?",
+    "What gift would you like to give Jesus?"
+  ],
+  "verse": {
+    "text": "For there is born to you today,\nin David’s city, a Savior,\nwho is Christ the Lord.",
+    "reference": "Luke 2:11"
+  },
+  "prayer": "Dear Jesus,\nthank you that you came to us\nas a little child.\nThere is room for you in my heart.\nAmen.",
+  "week": {
+    "young": "- Sing a song for baby Jesus.\n- Draw a star for someone.",
+    "middle": "- Do a secret good deed for someone at home.\n- Invite a child who is often left out.",
+    "older": "- Give away something good that you could use yourself.\n- Read Luke 2 aloud at home."
+  },
+  "church": {
+    "seventh-day-adventist": {
+      "heading": "Grace, character, mission",
+      "words": {
+        "young": "- Grace: Jesus came for me.\n- Character: I make room for others.\n- Mission: I tell someone: Jesus is born!",
+        "middle": "- Grace: Jesus is God’s gift; I do not pay for it.\n- Character: I am kind to people others forget.\n- Mission: like the shepherds, I tell what I know.",
+        "older": "- Grace: God came to us before we came to him.\n- Character: I choose to be humble, as Jesus was.\n- Mission: Jesus came once and will come again. I share that hope."
+      },
+      "teacher": "The three pillars of the Alive in Jesus Sabbath School curriculum. Ask: Which people in the story became messengers?"
+    }
+  },
+  "questions": [
+    {
+      "id": "birth-1",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What is the baby’s name?",
+      "why": "The angel said, “Call him Jesus.”",
+      "verse": "Matthew 1:21",
+      "options": ["Jesus", "Moses", "David"]
+    },
+    {
+      "id": "birth-2",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Where did baby Jesus sleep?",
+      "why": "He slept in the place where animals eat.",
+      "verse": "Luke 2:7",
+      "options": ["Where animals eat", "In a big bed", "In a boat"]
+    },
+    {
+      "id": "birth-3",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Who told the shepherds the good news?",
+      "why": "An angel told them: Jesus is born!",
+      "verse": "Luke 2:9–11",
+      "options": ["An angel", "A sheep", "A king"]
+    },
+    {
+      "id": "birth-4",
+      "kind": "picture",
+      "ages": ["young"],
+      "ask": "What is shining in the sky?",
+      "why": "The star showed the wise men the way to Jesus.",
+      "verse": "Matthew 2:9",
+      "options": ["A star", "The sun", "A lamp"],
+      "picture": "lesson:birth-7",
+      "spot": {
+        "x": 85,
+        "y": 12,
+        "zoom": 3
+      }
+    },
+    {
+      "id": "birth-5",
+      "kind": "truth",
+      "ages": ["young"],
+      "ask": "The shepherds stayed in bed.",
+      "why": "No! They hurried to see Jesus.",
+      "verse": "Luke 2:16",
+      "isTrue": false
+    },
+    {
+      "id": "birth-6",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did the wise men bring?",
+      "why": "They gave gifts to Jesus.",
+      "verse": "Matthew 2:11",
+      "options": ["Gifts", "Sheep", "Shoes"]
+    },
+    {
+      "id": "birth-7",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "In which town was Jesus born?",
+      "why": "Bethlehem was the city of David.",
+      "verse": "Luke 2:4–7",
+      "options": ["Bethlehem", "Nazareth", "Jerusalem", "Jericho"]
+    },
+    {
+      "id": "birth-8",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "What did the angel say first to the shepherds?",
+      "why": "“Don’t be afraid! I bring you good news.”",
+      "verse": "Luke 2:10",
+      "options": ["Don’t be afraid", "Be quiet", "Go to sleep", "Count your sheep"]
+    },
+    {
+      "id": "birth-9",
+      "kind": "picture",
+      "ages": ["middle"],
+      "ask": "Look closely. What do the wise men ride on?",
+      "why": "The picture shows camels. The Bible does not say how they came.",
+      "verse": "Matthew 2:1",
+      "options": ["Camels", "Elephants", "Lions", "Oxen"],
+      "picture": "lesson:birth-7",
+      "spot": {
+        "x": 60,
+        "y": 72,
+        "zoom": 2.4
+      }
+    },
+    {
+      "id": "birth-10",
+      "kind": "truth",
+      "ages": ["middle"],
+      "ask": "The wise men found Jesus in the feeding trough.",
+      "why": "They came later, to a house.",
+      "verse": "Matthew 2:11",
+      "isTrue": false
+    },
+    {
+      "id": "birth-11",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "Which three gifts did the wise men bring?",
+      "why": "Gold, frankincense and myrrh.",
+      "verse": "Matthew 2:11",
+      "options": [
+        "Gold, frankincense and myrrh",
+        "Gold, silver and bronze",
+        "Bread, fish and wine",
+        "Wool, milk and honey"
+      ]
+    },
+    {
+      "id": "birth-12",
+      "kind": "order",
+      "ages": ["middle", "older"],
+      "ask": "Put these in the right order.",
+      "why": "God led each of them to Jesus.",
+      "verse": "Matthew 1–2; Luke 2",
+      "events": [
+        "An angel speaks to Joseph",
+        "Jesus is born",
+        "The shepherds come",
+        "The wise men bring gifts"
+      ]
+    },
+    {
+      "id": "birth-13",
+      "kind": "clues",
+      "ages": ["middle", "older"],
+      "ask": "Who am I?",
+      "why": "I am Joseph. God trusted me to care for Jesus.",
+      "verse": "Matthew 1:20–24",
+      "clues": [
+        "I travelled to Bethlehem.",
+        "An angel spoke to me in a dream.",
+        "Mary is my wife."
+      ],
+      "options": ["Joseph", "Herod", "A shepherd", "Peter"]
+    },
+    {
+      "id": "birth-14",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "Why did Mary and Joseph go to Bethlehem?",
+      "why": "Caesar Augustus had ordered everyone to be counted.",
+      "verse": "Luke 2:1–5",
+      "options": ["To be counted", "To visit the temple", "To buy sheep", "To hide from Herod"]
+    },
+    {
+      "id": "birth-15",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "How many wise men does the Bible say there were?",
+      "why": "It names three gifts, but gives no number of men.",
+      "verse": "Matthew 2:1–11",
+      "options": ["It does not say", "Three", "Seven", "Twelve"]
+    },
+    {
+      "id": "birth-16",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What does “Immanuel” mean?",
+      "why": "It means “God with us”.",
+      "verse": "Matthew 1:23",
+      "options": ["God with us", "King of kings", "The good shepherd", "Peace on earth"]
+    },
+    {
+      "id": "birth-17",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "A new child in class has nobody to sit with. What do you do?",
+      "why": "There was no room for Jesus. We can make room.",
+      "verse": "Luke 2:7",
+      "options": ["Make room beside you", "Wait for someone else", "Laugh", "Look away"]
+    }
+  ]
+}

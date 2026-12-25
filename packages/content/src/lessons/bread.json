@@ -1,0 +1,304 @@
+{
+  "id": "bread",
+  "title": "Jesus feeds thousands",
+  "picture": "lesson:bread-6",
+  "passage": "Matthew 14:13–21; John 6:1–14",
+  "remember": "Give Jesus what you have. In his hands it is enough.",
+  "opening": {
+    "young": "What do you like to eat?",
+    "middle": "Have you ever shared your last piece of something?",
+    "older": "When did you feel that what you have is too little?"
+  },
+  "pages": [
+    {
+      "picture": "lesson:bread-1",
+      "words": {
+        "young": "Many people came to see Jesus. He loved them all.",
+        "middle": "A great crowd followed Jesus. He was tired, but he cared about them and made the sick well.",
+        "older": "Jesus wanted to be alone, but a great crowd followed him. He had compassion on them and healed the sick."
+      },
+      "teacher": "Matthew 14:13–14. Compassion means: their pain moved his heart."
+    },
+    {
+      "picture": "lesson:bread-2",
+      "words": {
+        "young": "Jesus told them about God all day long.",
+        "middle": "He taught them about God until the day was almost over.",
+        "older": "He taught them many things about God’s kingdom, and it grew late."
+      },
+      "teacher": "Mark 6:34; Luke 9:11. Ask: Could you listen for a whole day?"
+    },
+    {
+      "picture": "lesson:bread-3",
+      "words": {
+        "young": "It was late. The people were hungry!",
+        "middle": "In the evening his friends said, “It is late. Send the people away to buy food.”",
+        "older": "“This place is deserted and it is late,” said the disciples. “Send them away to buy themselves food.”"
+      },
+      "teacher": "Matthew 14:15. Rub your tummies: hungry!"
+    },
+    {
+      "picture": "lesson:bread-4",
+      "words": {
+        "young": "A boy had five breads and two fish. He gave them to Jesus.",
+        "middle": "Jesus said, “You give them something.” Andrew found a boy with five small loaves and two fish.",
+        "older": "“You give them something to eat.” Andrew found a boy with five barley loaves and two fish: “But what are these among so many?”"
+      },
+      "teacher": "Matthew 14:16–18; John 6:8–9. Barley bread was the food of poor people. Hold up five fingers, then two."
+    },
+    {
+      "picture": "lesson:bread-5",
+      "words": {
+        "young": "“Sit down on the grass,” said Jesus.",
+        "middle": "Jesus told everyone to sit on the green grass. There were five thousand men, and women and children too!",
+        "older": "The people sat down on the grass: about five thousand men, besides women and children."
+      },
+      "teacher": "Matthew 14:19, 21; John 6:10. Sit on the floor in groups."
+    },
+    {
+      "picture": "lesson:bread-6",
+      "words": {
+        "young": "Jesus looked up and said, “Thank you, Father.”",
+        "middle": "Jesus took the bread and the fish, looked up to heaven, and thanked God.",
+        "older": "Jesus took the five loaves and two fish, looked up to heaven, gave thanks, and broke the bread."
+      },
+      "teacher": "Matthew 14:19. He gave thanks before there was enough."
+    },
+    {
+      "picture": "lesson:bread-7",
+      "words": {
+        "young": "There was food for everyone! They ate and ate.",
+        "middle": "His friends gave out the food, and it did not run out! Everyone ate until they were full.",
+        "older": "The disciples handed it out, and there was always more. Everyone ate as much as they wanted."
+      },
+      "teacher": "Matthew 14:19–20; John 6:11. The disciples could only give what Jesus gave them."
+    },
+    {
+      "picture": "lesson:bread-8",
+      "words": {
+        "young": "Twelve baskets were left over! Jesus can do great things.",
+        "middle": "Jesus said, “Gather what is left. Waste nothing.” They filled twelve baskets!",
+        "older": "“Gather the pieces, that nothing be lost.” Twelve baskets were left, more than they had at the start!"
+      },
+      "teacher": "John 6:12–14. Jesus made plenty, and still wasted nothing."
+    }
+  ],
+  "today": {
+    "picture": "lesson:bread-7",
+    "young": "- Share your bread with a friend.\n- Say thank you before you eat.\n- You are small, but you can help!",
+    "middle": "- A child has no lunch? Share yours.\n- Do not waste food.\n- You can sing, draw or help? Give it to Jesus.",
+    "older": "- “I am too young” is not true. Give Jesus your little.\n- Take only the food that you will eat.\n- Is someone at school often hungry? Tell an adult kindly."
+  },
+  "talk": [
+    "What might the boy have thought when he gave away his lunch?",
+    "Jesus could have made bread from nothing. Why did he use the boy’s?",
+    "If there is not enough food at your home, you may tell me. (Listen kindly and in private.)"
+  ],
+  "verse": {
+    "text": "My God will supply\nevery need of yours.",
+    "reference": "Philippians 4:19"
+  },
+  "prayer": "Dear Jesus,\nthank you for our food.\nHere is the little that I have.\nUse it to help others.\nAmen.",
+  "week": {
+    "young": "- Say thank you at each meal.\n- Share one thing every day.",
+    "middle": "- Pack a little extra food to share.\n- Eat everything on your plate one day.",
+    "older": "- Collect food for a family in need, with your class.\n- Offer one skill to your church."
+  },
+  "church": {
+    "seventh-day-adventist": {
+      "heading": "Grace, character, mission",
+      "words": {
+        "young": "- Grace: Jesus gives me what I need.\n- Character: I share.\n- Mission: I share my food with a friend.",
+        "middle": "- Grace: Jesus gives more than enough.\n- Character: I am thankful and I waste nothing.\n- Mission: I give Jesus my little to help someone.",
+        "older": "- Grace: Jesus is the bread of life; he satisfies.\n- Character: I am generous before I have plenty.\n- Mission: I help to feed people in body and in heart."
+      },
+      "teacher": "The three pillars of the Alive in Jesus Sabbath School curriculum. Ask: What small thing can our class give this week?"
+    }
+  },
+  "questions": [
+    {
+      "id": "bread-1",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did the boy give to Jesus?",
+      "why": "He gave five breads and two fish.",
+      "verse": "John 6:9",
+      "options": ["Bread and fish", "Cake", "Apples"]
+    },
+    {
+      "id": "bread-2",
+      "kind": "picture",
+      "ages": ["young"],
+      "ask": "What is Jesus holding?",
+      "why": "He held the bread and said thank you to God.",
+      "verse": "Matthew 14:19",
+      "options": ["Bread", "A ball", "A lamb"],
+      "picture": "lesson:bread-6",
+      "spot": {
+        "x": 12,
+        "y": 8,
+        "zoom": 2.4
+      }
+    },
+    {
+      "id": "bread-3",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What did Jesus do before they ate?",
+      "why": "He thanked God, his Father.",
+      "verse": "Matthew 14:19",
+      "options": ["He said thank you", "He slept", "He went home"]
+    },
+    {
+      "id": "bread-4",
+      "kind": "truth",
+      "ages": ["young"],
+      "ask": "Everyone had enough to eat.",
+      "why": "Yes! And there was food left over.",
+      "verse": "Matthew 14:20",
+      "isTrue": true
+    },
+    {
+      "id": "bread-5",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "Where did the people sit?",
+      "why": "They sat down on the grass.",
+      "verse": "Matthew 14:19",
+      "options": ["On the grass", "On chairs", "In a boat"]
+    },
+    {
+      "id": "bread-6",
+      "kind": "choice",
+      "ages": ["young"],
+      "ask": "What can you share?",
+      "why": "Even small gifts make Jesus glad.",
+      "verse": "John 6:9",
+      "options": ["My food and my toys", "Nothing", "Only rubbish"]
+    },
+    {
+      "id": "bread-7",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "How many loaves and fish did the boy have?",
+      "why": "Five barley loaves and two fish.",
+      "verse": "John 6:9",
+      "options": [
+        "5 loaves and 2 fish",
+        "2 loaves and 5 fish",
+        "7 loaves and 7 fish",
+        "12 loaves and 1 fish"
+      ]
+    },
+    {
+      "id": "bread-8",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "How many baskets were left over?",
+      "why": "They filled twelve baskets with what was left.",
+      "verse": "John 6:13",
+      "options": ["Twelve", "Two", "Five", "None"]
+    },
+    {
+      "id": "bread-9",
+      "kind": "truth",
+      "ages": ["middle"],
+      "ask": "The disciples wanted to send the people away.",
+      "why": "They said, “Send the multitudes away.”",
+      "verse": "Matthew 14:15",
+      "isTrue": true
+    },
+    {
+      "id": "bread-10",
+      "kind": "choice",
+      "ages": ["middle"],
+      "ask": "Why did Jesus want the pieces gathered?",
+      "why": "“That nothing be lost.” Jesus does not waste food.",
+      "verse": "John 6:12",
+      "options": ["So that nothing is wasted", "To sell them", "To feed the fish", "To count them"]
+    },
+    {
+      "id": "bread-11",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "How many men ate, besides women and children?",
+      "why": "About five thousand men, and many more people.",
+      "verse": "Matthew 14:21",
+      "options": ["About 5,000", "About 500", "About 120", "About 50,000"]
+    },
+    {
+      "id": "bread-12",
+      "kind": "order",
+      "ages": ["middle", "older"],
+      "ask": "Put these in the right order.",
+      "why": "From little to plenty, in the hands of Jesus.",
+      "verse": "Matthew 14:15–20",
+      "events": [
+        "The people are hungry",
+        "Jesus gives thanks",
+        "The disciples hand out food",
+        "They fill twelve baskets"
+      ]
+    },
+    {
+      "id": "bread-13",
+      "kind": "clues",
+      "ages": ["middle", "older"],
+      "ask": "Who am I?",
+      "why": "I am Andrew. I brought the boy to Jesus.",
+      "verse": "John 6:8–9",
+      "clues": [
+        "I am a disciple of Jesus.",
+        "Peter is my brother.",
+        "I found a boy with a small lunch."
+      ],
+      "options": ["Andrew", "Philip", "Thomas", "John"]
+    },
+    {
+      "id": "bread-14",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What did Philip say about buying bread?",
+      "why": "Two hundred denarii would not be enough.",
+      "verse": "John 6:7",
+      "options": [
+        "200 denarii are not enough",
+        "The shops are closed",
+        "I have money",
+        "Let us fish"
+      ]
+    },
+    {
+      "id": "bread-15",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "What kind of bread did the boy have?",
+      "why": "Barley bread, the bread of poor people.",
+      "verse": "John 6:9",
+      "options": ["Barley loaves", "Wheat cakes", "Honey bread", "Bread without yeast"]
+    },
+    {
+      "id": "bread-16",
+      "kind": "choice",
+      "ages": ["older"],
+      "ask": "Later Jesus said, “I am the bread of…”",
+      "why": "“I am the bread of life.”",
+      "verse": "John 6:35",
+      "options": ["life", "Bethlehem", "kings", "the desert"]
+    },
+    {
+      "id": "bread-17",
+      "kind": "choice",
+      "ages": ["middle", "older"],
+      "ask": "You can do only a little to help. What does this story say?",
+      "why": "In the hands of Jesus, little becomes enough.",
+      "verse": "John 6:9–13",
+      "options": [
+        "Give it to Jesus anyway",
+        "Wait until you are rich",
+        "Little helps nobody",
+        "Let others do it"
+      ]
+    }
+  ]
+}

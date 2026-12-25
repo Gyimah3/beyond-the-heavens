@@ -6,12 +6,25 @@ import { childrenHymns, lessons } from "./lessons";
 import { books, profiles } from "./library";
 
 const folder = join(import.meta.dirname, "..");
+const bible = readFileSync(join(folder, "bibles/web.txt"), "utf8").split(/^@ /m);
 const words = { start: "", remember: "", today: "", verse: "", prayer: "", week: "" };
+
+const codes: Record<string, string> = {
+  Genesis: "GEN",
+  Exodus: "EXO",
+  Psalm: "PSA",
+  Matthew: "MAT",
+  Mark: "MRK",
+  Luke: "LUK",
+  John: "JHN",
+  Romans: "ROM",
+  Ephesians: "EPH",
+  Philippians: "PHP",
+};
 
 /** Such as 14:29 of Matthew, in the World English Bible. */
 function bibleVerse(book: string, place: string): string | undefined {
-  const text = readFileSync(join(folder, "bibles/web.txt"), "utf8");
-  const part = text.split(/^@ /m).find((one) => one.startsWith(book));
+  const part = bible.find((one) => one.startsWith(book));
   return part
     ?.split("\n")
     .find((line) => line.startsWith(`${place} `))
@@ -54,11 +67,32 @@ test.each(ages)("every lesson has a quiz for %s children that fits the screen", 
   }
 });
 
+test("the words of a story are short enough for the age and for the screen", () => {
+  const longest = { young: 85, middle: 130, older: 140 };
+  for (const { pages } of lessons) {
+    expect(pages).toHaveLength(8);
+    for (const page of pages) {
+      for (const age of ages) expect(page.words[age].length).toBeLessThanOrEqual(longest[age]);
+    }
+  }
+});
+
+test("every quiz answer names a verse that exists", () => {
+  for (const { questions } of lessons) {
+    for (const { verse } of questions) {
+      const [, name, chapter, first = "1"] = /^(\w+) (\d+)(?::(\d+))?/.exec(verse)!;
+      expect(bibleVerse(codes[name!]!, `${chapter}:${first}`)).toBeTruthy();
+    }
+  }
+});
+
 test("a memory verse has the exact words of the Bible", () => {
   for (const { verse } of lessons) {
     const [, name, place] = /^(.+) (\d+:\d+)$/.exec(verse.reference)!;
-    const code = { Psalm: "PSA" }[name!]!;
-    expect(bibleVerse(code, place!)).toBe(verse.text.replaceAll("\n", " "));
+    const code = codes[name!]!;
+    // Children may learn a part of a long verse. Only its first letter and last mark may differ.
+    const learned = verse.text.replaceAll("\n", " ").replace(/[.,]$/, "").slice(1);
+    expect(bibleVerse(code, place!)).toContain(learned);
   }
 });
 
