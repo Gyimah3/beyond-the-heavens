@@ -267,7 +267,7 @@ test("everything is still there after a power cut", async ({ launch, folder }) =
   await expect(notes(operator)).toHaveValue("Speak slowly");
   await expect(objects(operator).first()).toHaveText("Camp meeting");
   // Pictures of slides must not clutter the backgrounds.
-  await button(operator, "Done").click();
+  await button(operator, "Back").click();
   await button(operator, "Look").click();
   await expect(button(operator, "one")).toHaveCount(0);
 });
@@ -295,7 +295,7 @@ test("slides are part of a service, and have their own look", async ({ launch })
   const { operator } = await launch();
   await beginSlides(operator, "Announcements");
   await write(operator, "Click to add a title", "Welcome home");
-  await button(operator, "Done").click();
+  await button(operator, "Back").click();
   const preview = operator.getByTestId("preview");
   await expect(preview).toContainText("Welcome home");
   await button(operator, "Look").click();
@@ -375,7 +375,7 @@ test("the slide editor is accessible and fits a small window", async ({ launch }
   }
   await setSize(app, 800, 500);
   await tab(operator, "Home");
-  for (const name of ["Done", "New slide", "Slide Show"]) {
+  for (const name of ["Back", "New slide", "Slide Show"]) {
     await expect(button(operator, name)).toBeInViewport({ ratio: 1 });
   }
   expect(await canvas(operator).evaluate((one) => one.clientHeight)).toBeGreaterThan(200);

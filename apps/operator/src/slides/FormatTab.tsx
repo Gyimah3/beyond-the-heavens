@@ -93,7 +93,7 @@ function ShapeTools({ editor, first }: { editor: Editor; first: SlideObject }) {
       </Group>
       <Group label={say.fill}>
         <Rows>
-          <FillMenu editor={editor} disabled={false} />
+          <FillMenu editor={editor} />
           <ColorMenu
             named
             icon="background"
@@ -267,7 +267,7 @@ function OutlineTools({ editor, first }: { editor: Editor; first: SlideObject })
   return (
     <>
       <Rows>
-        <OutlineMenu editor={editor} disabled={false} />
+        <OutlineMenu editor={editor} />
         <Menu named icon="line" label={say.lineStyle}>
           {(close) => (
             <>
@@ -422,7 +422,7 @@ function TableTools({
           />
         </Rows>
         <Rows>
-          <FillMenu editor={editor} disabled={false} />
+          <FillMenu editor={editor} />
         </Rows>
       </Group>
     </>

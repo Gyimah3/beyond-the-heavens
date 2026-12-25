@@ -31,6 +31,7 @@ import {
   rotateAround,
   roundFrame,
   centerOf,
+  selectedRuns,
   sizeOf,
   startHistory,
   styleParagraphs,
@@ -66,7 +67,9 @@ import { en } from "@bth/ui";
 import {
   caretAtEnd,
   changeObject,
+  growText,
   isLeftEmpty,
+  nextSize,
   slideOf,
   styleAllParagraphs,
   styleAllText,
@@ -268,8 +271,14 @@ export function useEditor(options: EditorOptions) {
     typing.selection.from.paragraph === typing.selection.to.paragraph &&
     typing.selection.from.offset === typing.selection.to.offset;
 
+  // With nothing selected, the tools for words work on all words of the slide.
+  const onWords = (how: (object: SlideObject) => SlideObject, what?: string) =>
+    onSlide((one) => {
+      const ids = state.objects.length > 0 ? state.objects : one.objects.map(({ id }) => id);
+      return changeObjects(one, ids, how);
+    }, what);
   const styleLetters = (style: RunChange, what?: string) => {
-    if (!typing) return onChosen(styleAllText(style), what);
+    if (!typing) return onWords(styleAllText(style), what);
     if (isCaretOnly && !isEmpty(words)) {
       setPending((before) => ({ ...before, ...style }));
       return undefined;
@@ -277,8 +286,42 @@ export function useEditor(options: EditorOptions) {
     const range = isEmpty(words) ? everything(words) : typing.selection;
     return writeWords(styleText(words, range, style), typing.selection);
   };
+  const growLetters = (by: 1 | -1) => {
+    if (typing) {
+      const range = isEmpty(words) ? everything(words) : typing.selection;
+      if (!isEmpty(words) && isCaretOnly) {
+        const { size: letters = 28 } =
+          pending.size === undefined
+            ? (selectedRuns(drawnWords!.paragraphs as unknown as Paragraph[], range)[0] ?? {})
+            : pending;
+        return styleLetters({ size: nextSize(letters, by) });
+      }
+      return writeWords(growText(words, drawnWords!.paragraphs, range, by), typing.selection);
+    }
+    return onWords((object) => {
+      const shown = page?.objects.find(({ id }) => id === object.id);
+      if (object.kind === "box" && shown?.kind === "box" && shown.text) {
+        const all = wordsIn(object);
+        // What an empty place asks is longer than its words, which are none.
+        const lines = shown.text.isPrompt
+          ? [{ runs: [{ text: "", size: shown.text.paragraphs[0]!.runs[0]!.size }] }]
+          : shown.text.paragraphs;
+        return { ...object, words: growText(all, lines, everything(all), by) };
+      }
+      if (object.kind !== "table" || shown?.kind !== "table") return object;
+      const rows = object.rows.map((cells, row) =>
+        cells.map((cell, column) => {
+          const text = shown.rows[row]?.[column]?.text;
+          if (!cell || !text) return cell;
+          const range = everything(cell.words);
+          return { ...cell, words: growText(cell.words, text.paragraphs, range, by) };
+        }),
+      );
+      return { ...object, rows };
+    }, "size");
+  };
   const styleLines = (style: ParagraphChange) => {
-    if (!typing) return onChosen(styleAllParagraphs(style));
+    if (!typing) return onWords(styleAllParagraphs(style));
     return writeWords(styleParagraphs(words, typing.selection, style), typing.selection);
   };
   const indentLines = (by: 1 | -1) => {
@@ -397,6 +440,7 @@ export function useEditor(options: EditorOptions) {
     readSelection: () => flushSync(readSelection),
     writeWords,
     styleLetters,
+    growLetters,
     styleLines,
     indentLines,
     putPlaces,
@@ -560,6 +604,17 @@ export function useEditor(options: EditorOptions) {
       stopTyping((before) => ({ ...before, doc: moveSlides(before.doc, before.slides, to) })),
     changeChosenSlides: (how: (slide: PresentationSlide) => PresentationSlide, what?: string) =>
       change((before) => ({ ...before, doc: changeSlides(before.doc, before.slides, how) }), what),
+    fontOnAll: (font: string) =>
+      change((before) => ({
+        ...before,
+        doc: {
+          ...before.doc,
+          slides: before.doc.slides.map((one) => ({
+            ...one,
+            objects: one.objects.map(styleAllText({ font })),
+          })),
+        },
+      })),
     changeAllSlides: (how: (slide: PresentationSlide) => PresentationSlide) =>
       change((before) => ({
         ...before,

@@ -2,6 +2,7 @@ import { expect, test } from "vitest";
 import type { BoxObject, TableObject } from "@bth/core";
 import {
   changeObject,
+  growText,
   isLeftEmpty,
   mapWords,
   nextSize,
@@ -61,4 +62,39 @@ test("only an empty text box is thrown away, never a shape or a place on the lay
 test("sizes go up and down in the usual steps, and never end", () => {
   expect([nextSize(28, 1), nextSize(28, -1), nextSize(30, 1)]).toEqual([32, 24, 32]);
   expect([nextSize(96, 1), nextSize(12, -1), nextSize(1, -1)]).toEqual([108, 11, 1]);
+});
+
+test("each part of the words goes one size up, so a heading stays the largest", () => {
+  const words = [
+    { runs: [{ text: "Grace " }, { text: "now", bold: true }] },
+    { runs: [{ text: "" }] },
+    { runs: [{ text: "Small" }] },
+  ];
+  const drawn = [
+    {
+      runs: [
+        { text: "Grace ", size: 40 },
+        { text: "now", size: 20 },
+      ],
+    },
+    { runs: [{ text: "", size: 18 }] },
+    { runs: [{ text: "Small", size: 18 }] },
+  ];
+  const all = { from: { paragraph: 0, offset: 0 }, to: { paragraph: 2, offset: 5 } };
+  expect(growText(words, drawn, all, 1).map(({ runs }) => runs)).toEqual([
+    [
+      { text: "Grace ", size: 44 },
+      { text: "now", bold: true, size: 24 },
+    ],
+    [{ text: "", size: 20 }],
+    [{ text: "Small", size: 20 }],
+  ]);
+  const part = { from: { paragraph: 0, offset: 2 }, to: { paragraph: 0, offset: 7 } };
+  expect(growText(words, drawn, part, -1)[0]!.runs).toEqual([
+    { text: "Gr" },
+    { text: "ace ", size: 36 },
+    { text: "n", bold: true, size: 18 },
+    { text: "ow", bold: true },
+  ]);
+  expect(growText(words, drawn, part, -1)[2]).toBe(words[2]);
 });

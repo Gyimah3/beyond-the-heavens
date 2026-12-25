@@ -4,7 +4,7 @@ import type { SlideLayout } from "@bth/core";
 import { en, fontFamily, PageScreen } from "@bth/ui";
 import { localFonts } from "../localFonts";
 import { ColorMenu } from "./ColorMenu";
-import { letterSizes, nextSize } from "./commands";
+import { letterSizes } from "./commands";
 import {
   editorWords as say,
   Group,
@@ -19,6 +19,8 @@ import {
 } from "./controls";
 import { Icon, ShapeIcon } from "./icons";
 import type { Drawing } from "./insert";
+import { BackgroundMenu, DesignMenu } from "./Look";
+import type { Look } from "./Look";
 import type { SelectionStyle } from "./selectionStyle";
 import { promptFor } from "./useEditor";
 import type { Editor } from "./useEditor";
@@ -38,18 +40,20 @@ export interface EditorActions {
   draw: (drawing: Drawing) => void;
   drawing: Drawing | null;
   askPicture: (object?: string) => void;
+  /** A picture from a file, behind everything on the chosen slides. */
+  askBackground: () => void;
   askPictures: () => void;
   togglePane: (pane: Pane) => void;
   pane: Pane | null;
 }
 export type Pane = "objects" | "steps";
 
-export function HomeTab({ editor, style, actions }: TabProps) {
+export function HomeTab({ editor, style, actions, look }: TabProps & { look: Look }) {
   const { state, slide } = editor;
   const hasObjects = state.objects.length > 0;
   return (
     <>
-      <Group label={say.groups.clipboard}>
+      <Group label={say.groups.clipboard} side="keys">
         <Tool
           large
           icon="paste"
@@ -89,13 +93,17 @@ export function HomeTab({ editor, style, actions }: TabProps) {
           />
         </Rows>
       </Group>
-      <Group label={say.groups.font}>
+      <Group label={say.groups.slideLook}>
+        <BackgroundMenu {...{ editor, actions, look }} />
+        <DesignMenu {...{ editor, look }} />
+      </Group>
+      <Group label={say.groups.font} hint={hasObjects ? undefined : say.wholeSlide}>
         <LetterTools {...{ editor, style }} />
       </Group>
       <Group label={say.groups.paragraph}>
         <LineTools {...{ editor, style }} />
       </Group>
-      <Group label={say.groups.drawing}>
+      <Group label={say.groups.drawing} side="icons">
         <ShapesMenu actions={actions} />
         <Rows>
           <Tool
@@ -107,10 +115,12 @@ export function HomeTab({ editor, style, actions }: TabProps) {
           />
           <ArrangeMenu {...{ editor, actions }} />
         </Rows>
-        <Rows>
-          <FillMenu editor={editor} disabled={!hasObjects} />
-          <OutlineMenu editor={editor} disabled={!hasObjects} />
-        </Rows>
+        {hasObjects && (
+          <Rows>
+            <FillMenu editor={editor} />
+            <OutlineMenu editor={editor} />
+          </Rows>
+        )}
       </Group>
     </>
   );
@@ -173,7 +183,6 @@ export function LetterTools({ editor, style }: Omit<TabProps, "actions">) {
   const { font, size, color, bold, italic, underline, strike } = style;
   const off = !style.hasWords;
   const name = font === null ? "" : (en.fontNames[font as "clear"] ?? font);
-  const grow = (by: 1 | -1) => editor.styleLetters({ size: nextSize(size ?? 28, by) }, "size");
   return (
     <Rows>
       <Row>
@@ -204,6 +213,20 @@ export function LetterTools({ editor, style }: Omit<TabProps, "actions">) {
                     <b style={{ fontFamily: fontFamily(one) }}>{one}</b>
                   </Item>
                 ))}
+                {font !== null && editor.doc.slides.length > 1 && (
+                  <div className="menu-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        editor.fontOnAll(font);
+                        close();
+                      }}
+                      {...keepFocus}
+                    >
+                      {say.fontOnAll}
+                    </button>
+                  </div>
+                )}
               </>
             );
           }}
@@ -232,8 +255,18 @@ export function LetterTools({ editor, style }: Omit<TabProps, "actions">) {
             }
           </Menu>
         </span>
-        <Tool icon="larger" label={say.larger} disabled={off} onPress={() => grow(1)} />
-        <Tool icon="smaller" label={say.smaller} disabled={off} onPress={() => grow(-1)} />
+        <Tool
+          icon="larger"
+          label={say.larger}
+          disabled={off}
+          onPress={() => editor.growLetters(1)}
+        />
+        <Tool
+          icon="smaller"
+          label={say.smaller}
+          disabled={off}
+          onPress={() => editor.growLetters(-1)}
+        />
       </Row>
       <Row>
         {(
@@ -292,6 +325,8 @@ const spacings = [0.8, 0.9, 1, 1.15, 1.3, 1.5, 2];
 
 export function LineTools({ editor, style }: Omit<TabProps, "actions">) {
   const off = !style.hasWords;
+  // A whole slide has a title, too, and nobody wants a bullet in front of that.
+  const noList = off || editor.state.objects.length === 0;
   const { align, list, spacing } = style;
   const toggle = (kind: "bullet" | "number") => () =>
     editor.styleLines({ list: list === kind ? "none" : kind });
@@ -302,28 +337,28 @@ export function LineTools({ editor, style }: Omit<TabProps, "actions">) {
           icon="bullets"
           label={say.bullets}
           on={list === "bullet"}
-          disabled={off}
+          disabled={noList}
           onPress={toggle("bullet")}
         />
         <Tool
           icon="numbers"
           label={say.numbers}
           on={list === "number"}
-          disabled={off}
+          disabled={noList}
           onPress={toggle("number")}
         />
         <Tool
           icon="outdent"
           label={say.outdent}
           keys={keysOf("Shift+Tab")}
-          disabled={off}
+          disabled={noList}
           onPress={() => editor.indentLines(-1)}
         />
         <Tool
           icon="indent"
           label={say.indent}
           keys="Tab"
-          disabled={off}
+          disabled={noList}
           onPress={() => editor.indentLines(1)}
         />
         <Menu label={say.spacing} icon="spacing" disabled={off}>
@@ -353,7 +388,7 @@ export function LineTools({ editor, style }: Omit<TabProps, "actions">) {
             onPress={() => editor.styleLines({ align: one })}
           />
         ))}
-        <Menu label={say.anchor} icon="middle" disabled={off}>
+        <Menu label={say.anchor} icon="middle" disabled={noList}>
           {(close) =>
             anchors.map((one) => (
               <Item
@@ -501,7 +536,7 @@ export function ArrangeMenu({ editor, actions }: Pick<TabProps, "editor" | "acti
   );
 }
 
-export function FillMenu({ editor, disabled }: { editor: Editor; disabled: boolean }) {
+export function FillMenu({ editor }: { editor: Editor }) {
   const [first] = editor.chosen;
   const value = first?.kind === "box" ? first.fill?.color : undefined;
   return (
@@ -512,13 +547,12 @@ export function FillMenu({ editor, disabled }: { editor: Editor; disabled: boole
       colors={editor.design.colors}
       value={value}
       none={say.noFill}
-      disabled={disabled}
       onChange={editor.fill}
     />
   );
 }
 
-export function OutlineMenu({ editor, disabled }: { editor: Editor; disabled: boolean }) {
+export function OutlineMenu({ editor }: { editor: Editor }) {
   const [first] = editor.chosen;
   const value = first && first.kind !== "table" ? first.stroke?.color : undefined;
   return (
@@ -529,7 +563,6 @@ export function OutlineMenu({ editor, disabled }: { editor: Editor; disabled: bo
       colors={editor.design.colors}
       value={value}
       none={say.noOutline}
-      disabled={disabled}
       onChange={(color) => editor.outline(color === null ? null : { color })}
     />
   );

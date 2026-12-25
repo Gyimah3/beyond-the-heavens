@@ -69,6 +69,15 @@
   max-width: 11rem;
 }
 
+.to-back {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0 0.8rem 0 0.5rem;
+  font-weight: 700;
+}
+
 /* Tools */
 .icon {
   flex: none;
@@ -191,7 +200,7 @@
 .tools {
   display: flex;
   box-sizing: border-box;
-  height: 6.4rem;
+  min-height: 6.4rem;
   padding: 0.35rem 0.4rem 0.2rem;
   overflow: auto hidden;
   scrollbar-width: thin;
@@ -541,9 +550,14 @@
   min-height: 2rem;
 }
 
+/* In sight, however long the menu is. */
 .menu-end {
+  position: sticky;
+  bottom: -0.4rem;
   display: grid;
-  margin: 0.4rem 0.35rem 0.2rem;
+  margin: 0.2rem 0 -0.4rem;
+  padding: 0.4rem 0.35rem;
+  background: var(--panel);
 }
 
 .table-menu output {
@@ -631,6 +645,15 @@
 
 .design[aria-pressed="true"] {
   border-color: var(--focus);
+}
+
+.designs .menu-body {
+  grid-template-columns: repeat(3, 8rem);
+  gap: 0.35rem;
+}
+
+.designs .design {
+  width: auto;
 }
 
 .background-menu {
@@ -1349,6 +1372,20 @@
 
   .presenter-body .live .frame {
     max-width: min(100%, (100vh - 14rem) * 16 / 9);
+  }
+}
+
+/* Pictures speak for themselves before a tool goes out of sight. */
+@media (width < 1180px) {
+  .tools [data-side="icons"] .tool:not([data-large]) > span:not(.color-face) {
+    display: none;
+  }
+}
+
+@media (width < 1100px) {
+  /* The keys and the right mouse button do the same. */
+  .tools [data-side="keys"] {
+    display: none;
   }
 }
 

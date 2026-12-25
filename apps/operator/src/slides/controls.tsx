@@ -45,11 +45,21 @@ export function Tool(props: ToolProps) {
   );
 }
 
-export function Group({ label, children }: { label: string; children: ReactNode }) {
+interface GroupProps {
+  label: string;
+  /** What these tools work on, when that is not clear. */
+  hint?: string | undefined;
+  /** What a small window does with it: only the pictures, or nothing where keys do the same. */
+  side?: "icons" | "keys";
+  children: ReactNode;
+}
+
+export function Group({ label, hint, side, children }: GroupProps) {
+  const name = hint ? `${label}: ${hint}` : label;
   return (
-    <fieldset className="tool-group" aria-label={label}>
+    <fieldset className="tool-group" aria-label={name} data-side={side}>
       <div className="tool-rows">{children}</div>
-      <small aria-hidden="true">{label}</small>
+      <small aria-hidden="true">{name}</small>
     </fieldset>
   );
 }

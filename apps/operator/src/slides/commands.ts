@@ -99,3 +99,31 @@ export function nextSize(size: number, by: 1 | -1): number {
   if (by > 0) return letterSizes.find((one) => one > size) ?? Math.min(size + 12, 400);
   return letterSizes.findLast((one) => one < size) ?? Math.max(size - 1, 1);
 }
+
+interface DrawnLetters {
+  runs: { text: string; size: number }[];
+}
+
+/** Every part of the words goes one size up or down, so that a heading stays larger than the rest. */
+export function growText(
+  words: Paragraph[],
+  drawn: DrawnLetters[],
+  { from, to }: Selection,
+  by: 1 | -1,
+): Paragraph[] {
+  let next = words;
+  for (const [paragraph, { runs }] of drawn.entries()) {
+    if (paragraph < from.paragraph || paragraph > to.paragraph) continue;
+    const first = paragraph === from.paragraph ? from.offset : 0;
+    const last = paragraph === to.paragraph ? to.offset : Infinity;
+    let at = 0;
+    for (const { text, size } of runs) {
+      const [start, end] = [Math.max(at, first), Math.min(at + text.length, last)];
+      at += text.length;
+      if (start > end || (start === end && text !== "")) continue;
+      const range = { from: { paragraph, offset: start }, to: { paragraph, offset: end } };
+      next = styleText(next, range, { size: nextSize(size, by) });
+    }
+  }
+  return next;
+}

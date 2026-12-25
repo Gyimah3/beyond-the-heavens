@@ -8,6 +8,7 @@ const SAMPLE = { width: 64, height: 36 };
 /** Where in a video to look, because it may start with a dark moment. */
 const MOMENTS = [0, 0.25, 0.5, 0.75];
 
+export const stillPictures = "image/*";
 export const pictureFiles = "image/*,video/mp4,video/webm";
 
 export interface ReadPicture {

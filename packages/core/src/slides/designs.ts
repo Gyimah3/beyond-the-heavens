@@ -474,7 +474,7 @@ export const builtInDesigns: Design[] = [
     },
   }),
   make("candle", {
-    name: "Candlelight",
+    name: "Candles",
     colors: {
       back: "#24110a",
       text: "#fff6e9",

@@ -16,7 +16,7 @@ import {
 } from "@bth/core";
 import type { Paragraph, Picture, Point, Presentation, SlideObject, Theme } from "@bth/core";
 import { en } from "@bth/ui";
-import { pictureFiles } from "../readPicture";
+import { pictureFiles, stillPictures } from "../readPicture";
 import { Canvas } from "./Canvas";
 import { readClip, writeClip } from "./clipboard";
 import type { Pasted } from "./clipboard";
@@ -28,7 +28,9 @@ import { HomeTab } from "./HomeTab";
 import type { EditorActions, Pane } from "./HomeTab";
 import { drawnObject, newPicture } from "./insert";
 import type { Drawing } from "./insert";
+import { Icon } from "./icons";
 import { handleKey, zoneOf } from "./keys";
+import { behindWords } from "./Look";
 import { DesignTab, FileTab, InsertTab, ShowTab, StepsTab, TransitionsTab } from "./OtherTabs";
 import { objectName, ObjectsPane, StepsPane } from "./panes";
 import { inOrderOfNames, isPowerPoint, sizeOfFile } from "./pictureFiles";
@@ -107,6 +109,7 @@ export function SlideEditor(props: SlideEditorProps) {
   const picker = useRef<HTMLInputElement>(null);
   const slidePicker = useRef<HTMLInputElement>(null);
   const pickFor = useRef<string | undefined>(undefined);
+  const backgroundPicker = useRef<HTMLInputElement>(null);
 
   const style = selectionStyle(editor);
   const kind = kindOf(editor);
@@ -168,6 +171,11 @@ export function SlideEditor(props: SlideEditorProps) {
       return;
     }
     editor.add([newPicture(picture.id, size, editor.nextId(), at)]);
+  };
+
+  const setBackground = async (file: File) => {
+    const picture = await onAddPicture(file);
+    if (picture) editor.changeChosenSlides((one) => ({ ...one, background: behindWords(picture) }));
   };
 
   /** Each picture becomes a slide, such as those that PowerPoint saved. */
@@ -269,6 +277,7 @@ export function SlideEditor(props: SlideEditorProps) {
     },
     drawing,
     askPicture,
+    askBackground: () => backgroundPicker.current?.click(),
     askPictures: () => slidePicker.current?.click(),
     togglePane: (next) => setPane((before) => (before === next ? null : next)),
     pane,
@@ -360,6 +369,7 @@ export function SlideEditor(props: SlideEditorProps) {
   const position = doc.slides.findIndex(({ id }) => id === state.slide) + 1;
   const names = slide ? editor.chosen.map((object) => objectName(object, slide)) : [];
   const tools = { editor, style, actions };
+  const look = { themes, churchTheme, pictures: props.pictures };
   const stopPlaying = useCallback(() => setPlaying(0), []);
 
   return (
@@ -373,8 +383,9 @@ export function SlideEditor(props: SlideEditorProps) {
       onDragStart={(event) => event.preventDefault()}
     >
       <header className="editor-title">
-        <button type="button" className="quiet to-home" onClick={props.onDone}>
-          {en.done}
+        <button type="button" className="to-back" title={say.backHint} onClick={props.onDone}>
+          <Icon name="before" />
+          {en.back}
         </button>
         <Tool
           icon="undo"
@@ -467,11 +478,9 @@ export function SlideEditor(props: SlideEditorProps) {
                 onDelete={props.onDelete}
               />
             )}
-            {shownTab === "home" && <HomeTab {...tools} />}
+            {shownTab === "home" && <HomeTab {...tools} look={look} />}
             {shownTab === "insert" && <InsertTab {...tools} />}
-            {shownTab === "design" && (
-              <DesignTab {...tools} {...{ themes, churchTheme }} pictures={props.pictures} />
-            )}
+            {shownTab === "design" && <DesignTab {...tools} look={look} />}
             {shownTab === "transitions" && (
               <TransitionsTab {...tools} onPlay={() => setPlaying((times) => times + 1)} />
             )}
@@ -578,6 +587,17 @@ export function SlideEditor(props: SlideEditorProps) {
           const file = event.target.files?.[0];
           event.target.value = "";
           if (file) void insertPicture(file, pickFor.current);
+        }}
+      />
+      <input
+        ref={backgroundPicker}
+        type="file"
+        hidden
+        accept={stillPictures}
+        onChange={(event) => {
+          const file = event.target.files?.[0];
+          event.target.value = "";
+          if (file) void setBackground(file);
         }}
       />
       <input

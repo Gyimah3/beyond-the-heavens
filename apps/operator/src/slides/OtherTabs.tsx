@@ -1,20 +1,8 @@
 import { useState } from "react";
-import {
-  backgroundOf,
-  builtInDesigns,
-  classicSize,
-  designOf,
-  drawPage,
-  newSlide,
-  resizePresentation,
-  starterPictures,
-  transitions,
-  wideSize,
-} from "@bth/core";
-import type { Design, Picture, SlideBackground, Theme, Transition } from "@bth/core";
-import { en, PageScreen, pictureUrl } from "@bth/ui";
+import { classicSize, resizePresentation, transitions, wideSize } from "@bth/core";
+import type { Transition } from "@bth/core";
+import { en } from "@bth/ui";
 import { setEffect, setFlag } from "./builds";
-import { ColorChoices } from "./ColorMenu";
 import {
   editorWords as say,
   Group,
@@ -31,6 +19,8 @@ import { LayoutMenu, ShapesMenu } from "./HomeTab";
 import type { TabProps } from "./HomeTab";
 import { TransitionIcon } from "./icons";
 import { newTable } from "./insert";
+import { BackgroundMenu, DesignChoices } from "./Look";
+import type { Look } from "./Look";
 
 interface FileTabProps {
   onNew: () => void;
@@ -135,154 +125,19 @@ export function InsertTab({ editor, actions }: TabProps) {
   );
 }
 
-export function DesignSample({ design, label }: { design: Design; label?: string }) {
-  const slide = newSlide("title", () => crypto.randomUUID());
-  const words = (text: string) => [{ runs: [{ text }] }];
-  slide.objects = slide.objects.map((object, index) => {
-    return { ...object, words: words(index === 0 ? (label ?? design.name) : "") } as typeof object;
-  });
-  return (
-    <span className="frame" aria-hidden="true">
-      <PageScreen
-        still
-        look={backgroundOf(slide, design)}
-        page={drawPage(slide, design, wideSize)}
-      />
-    </span>
-  );
-}
-
-interface DesignTabProps extends TabProps {
-  themes: Theme[];
-  churchTheme: string;
-  pictures: Picture[];
-}
-
-export function DesignTab({ editor, themes, churchTheme, pictures }: DesignTabProps) {
-  const { doc, design, slide } = editor;
-  const { design: own } = doc;
-  const church = themes.find(({ id }) => id === churchTheme) ?? themes[0]!;
-  const choices = [
-    ...(own ? [own] : []),
-    { ...designOf(church), id: "" },
-    ...builtInDesigns,
-    ...themes.filter(({ id }) => id !== church.id).map(designOf),
-  ];
-  // A design that came with the file wins over the church's look, so that one needs its name.
-  const chosen = doc.theme ?? own?.id ?? "";
-  const choose = (id: string) =>
-    editor.change((before) => {
-      const { theme: _old, ...rest } = before.doc;
-      const theme = id || (own ? church.id : undefined);
-      return { ...before, doc: theme ? { ...rest, theme } : rest };
-    });
-  const { size } = editor;
+export function DesignTab({ look, ...tools }: TabProps & { look: Look }) {
+  const { editor } = tools;
+  const { size, slide } = editor;
   const isWide = size.width / size.height > 1.6;
-  const setBackground = (background: SlideBackground | undefined) =>
-    editor.changeChosenSlides(({ background: _old, ...rest }) =>
-      background ? { ...rest, background } : rest,
-    );
-  const now = slide?.background;
-  const known = [
-    ...pictures,
-    ...starterPictures.filter((one) => !pictures.some(({ id }) => id === one.id)),
-  ];
   return (
     <>
       <Group label={say.groups.designs}>
         <div className="design-strip">
-          {choices.map((one) => {
-            const name = one.id === "" ? say.churchLook : one === own ? say.fileDesign : one.name;
-            const isChosen = chosen === one.id || (chosen === church.id && one.id === "");
-            return (
-              <button
-                key={one.id}
-                type="button"
-                className="design"
-                aria-label={name}
-                title={name}
-                aria-pressed={isChosen}
-                onClick={() => choose(one.id)}
-                {...keepFocus}
-              >
-                <DesignSample design={one} label={name} />
-              </button>
-            );
-          })}
+          <DesignChoices {...{ editor, look }} />
         </div>
       </Group>
       <Group label={say.groups.customize}>
-        <Menu large icon="background" label={say.background} className="background-menu">
-          {(close) => (
-            <>
-              <Item
-                icon="close"
-                label={say.backgroundOfDesign}
-                on={!now}
-                onPress={() => {
-                  setBackground(undefined);
-                  close();
-                }}
-              />
-              <h3>{say.groups.pictures}</h3>
-              <div className="background-pictures">
-                {known
-                  .filter(({ id }) => !/\.(mp4|webm)$/.test(id))
-                  .map(({ id, name, brightest }) => (
-                    <button
-                      key={id}
-                      type="button"
-                      aria-label={name}
-                      title={name}
-                      aria-pressed={now?.picture === id}
-                      onClick={() =>
-                        // Words are light in most designs, so a bright picture is covered a little.
-                        setBackground({
-                          color: "back",
-                          picture: id,
-                          dim: brightest > 0.2 ? 45 : 15,
-                        })
-                      }
-                      {...keepFocus}
-                    >
-                      <img src={pictureUrl(id)} alt="" loading="lazy" />
-                    </button>
-                  ))}
-              </div>
-              {now?.picture && (
-                <label className="slider">
-                  <span>{en.dim}</span>
-                  <input
-                    type="range"
-                    min="0"
-                    max="90"
-                    step="5"
-                    value={now.dim ?? 0}
-                    onChange={(event) => setBackground({ ...now, dim: Number(event.target.value) })}
-                  />
-                </label>
-              )}
-              <ColorChoices
-                colors={design.colors}
-                value={now?.picture ? undefined : now?.color}
-                onChange={(color) => color && setBackground({ color })}
-              />
-              <div className="menu-end">
-                <button
-                  type="button"
-                  onClick={() => {
-                    editor.changeAllSlides(({ background: _old, ...rest }) =>
-                      now ? { ...rest, background: now } : rest,
-                    );
-                    close();
-                  }}
-                >
-                  {say.applyToAll}
-                </button>
-              </div>
-            </>
-          )}
-        </Menu>
+        <BackgroundMenu {...tools} look={look} />
         <Tool
           large
           icon="textBox"

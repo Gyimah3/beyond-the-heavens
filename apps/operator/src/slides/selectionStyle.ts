@@ -37,7 +37,7 @@ export function selectionStyle({ state, page, drawnWords, pending }: Editor): Se
     paragraphs = selectedParagraphs(drawn, typing.selection) as unknown as DrawnParagraph[];
   } else {
     paragraphs = (page?.objects ?? [])
-      .filter(({ id }) => objects.includes(id))
+      .filter(({ id }) => objects.length === 0 || objects.includes(id))
       .flatMap((object) => {
         if (object.kind === "box") return object.text ? [object.text] : [];
         return object.kind === "table"

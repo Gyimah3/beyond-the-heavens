@@ -22,6 +22,7 @@ import type {
 import { PageScreen } from "@bth/ui";
 import { en } from "@bth/ui/en";
 import { Tool } from "./controls";
+import { Icon } from "./icons";
 import { isPowerPoint } from "./pictureFiles";
 
 const say = en.slideEditor.gallery;
@@ -84,7 +85,8 @@ export function Gallery(props: GalleryProps) {
       }}
     >
       <header>
-        <button type="button" className="quiet to-home" onClick={props.onCancel}>
+        <button type="button" className="to-back" onClick={props.onCancel}>
+          <Icon name="before" />
           {en.back}
         </button>
         <h1>{en.newSlides}</h1>

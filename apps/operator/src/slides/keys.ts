@@ -1,5 +1,4 @@
 import type { Editor } from "./useEditor";
-import { nextSize } from "./commands";
 import type { SelectionStyle } from "./selectionStyle";
 
 /** Where the keyboard is. */
@@ -98,16 +97,15 @@ function withModifier(event: KeyboardEvent, tools: KeyTools): boolean {
   }
   if (letter === "a") return done(zone === "words" ? editor.selectWords : editor.selectAll);
   if (zone === "canvas" && arrows[key]) return done(() => move(event, editor, FINE));
-  if (!style.hasWords) return false;
+  // A key pressed by mistake must not change a whole slide.
+  if (!style.hasWords || editor.state.objects.length === 0) return false;
   if (letter === "b") return done(() => editor.styleLetters({ bold: !style.bold }));
   if (letter === "i") return done(() => editor.styleLetters({ italic: !style.italic }));
   if (letter === "u") return done(() => editor.styleLetters({ underline: !style.underline }));
   const align = ({ l: "left", e: "center", r: "right", j: "justify" } as const)[letter];
   if (align) return done(() => editor.styleLines({ align }));
   const grows = shift && (code === "Period" ? 1 : code === "Comma" ? -1 : 0);
-  if (grows) {
-    return done(() => editor.styleLetters({ size: nextSize(style.size ?? 28, grows) }, "size"));
-  }
+  if (grows) return done(() => editor.growLetters(grows));
   return false;
 }
 
