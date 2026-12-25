@@ -1,0 +1,17 @@
+{
+  "name": "@bth/desktop",
+  "productName": "Beyond Worship",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Songs, Scripture and slides on a church screen",
+  "license": "Apache-2.0",
+  "author": "Beyond the Heavens contributors",
+  "homepage": "https://beyondtheheavens.org",
+  "type": "module",
+  "main": "out/main/index.js",
+  "devDependencies": {
+    "@bth/content": "workspace:*",
+    "@bth/core": "workspace:*",
+    "@bth/protocol": "workspace:*"
+  }
+}
