@@ -48,6 +48,7 @@ import type { Task } from "./Home";
 import { Library } from "./Library";
 import type { Only } from "./Library";
 import { liveStatus } from "./liveStatus";
+import type { KeepPicture } from "./lessonMedia";
 import { LookEditor, withPicture } from "./LookEditor";
 import { LooksPanel } from "./LooksPanel";
 import type { Scope } from "./LooksPanel";
@@ -60,10 +61,12 @@ import { partName, ServicePanel } from "./ServicePanel";
 import { Children, firstChildrenState } from "./Children";
 import { SettingsPanel } from "./SettingsPanel";
 import { commandForKey, createBounceFilter } from "./shortcuts";
+import type { ShortcutCommand } from "./shortcuts";
 import { newSlide, SlidesEditor } from "./SlidesEditor";
 import { SongEditor } from "./SongEditor";
 import { songNumbers } from "./songNumbers";
 import { textToSlides } from "./textToSlides";
+import { useOwnLessons } from "./useOwnLessons";
 import { useLook } from "./useLook";
 import { useReducedMotion } from "./useReducedMotion";
 import { useSaving } from "./useSaving";
@@ -225,7 +228,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       () => setProblem(en.couldNotShow),
     );
   };
-  const press = (type: Exclude<LiveCommand["type"], "goLive" | "update">) => {
+  const press = (type: ShortcutCommand) => {
     send(type === "logo" && settings.logo ? { type, picture: settings.logo } : { type });
   };
   const goLive = (from = index) => {
@@ -433,6 +436,11 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     (id) => changeSettings({ service: id }),
     () => setStorageProblem("notSaving"),
   );
+  const ours = useOwnLessons(
+    bridge,
+    () => setStorageProblem("notSaving"),
+    fail(en.couldNotOpenLessons),
+  );
   const currentItem = service?.items.find(({ id }) => id === current);
   const isItemOpen = ({ id, content }: ServiceItem) =>
     view === "service" &&
@@ -639,13 +647,21 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       await saveTheme({ id: "", name: picture.name, look });
     }
   };
-  /** For a logo or a slide. It is not a background, so it does not belong in that list. */
+  /** A picture that is not a background does not belong in that list. */
+  const unlistNew = async (picture: Picture) => {
+    if (pictures.some(({ id }) => id === picture.id)) return;
+    await bridge.removePicture(picture.id);
+    setPictures(await bridge.getPictures());
+  };
+  /** For a logo or a slide. */
   const addOtherPicture = async (file: File) => {
     const picture = await addPicture(file);
-    if (picture && !pictures.some(({ id }) => id === picture.id)) {
-      await bridge.removePicture(picture.id);
-      setPictures(await bridge.getPictures());
-    }
+    if (picture) await unlistNew(picture);
+    return picture;
+  };
+  const keepLessonPicture: KeepPicture = async (about, source) => {
+    const picture = await bridge.addPicture(about, source);
+    await unlistNew(picture);
     return picture;
   };
   const addLogo = async (file: File) => {
@@ -936,7 +952,10 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
           {alerts}
           <div className="children-place">
             <Children
-              {...{ bridge, live, reaching, still, send, covers }}
+              {...{ bridge, ours, pictures, bibles, live, reaching, still, send, covers }}
+              bible={settings.bible}
+              onKeepPicture={keepLessonPicture}
+              onNotice={setNotice}
               status={liveStatus(live, projector)}
               profile={profiles.find(({ id }) => id === settings.profile) ?? profiles[0]!}
               state={children}
