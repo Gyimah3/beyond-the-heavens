@@ -1,6 +1,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import type { OperatorBridge } from "@bth/protocol";
+import { loadFont } from "@bth/ui";
 import { App } from "./App";
 import "./style.css";
 
@@ -18,6 +19,7 @@ const [savedDraft, savedProjector, storageProblem, savedSettings, profiles, them
     bridge.getPictures(),
   ]);
 
+await loadFont();
 createRoot(document.querySelector("#root")!).render(
   <StrictMode>
     <App

@@ -15,9 +15,9 @@ const LARGEST_TEXT = 0.14;
 /** Lines stay whole when their letters can be at least this share of the size with breaks. */
 const KEEP_LINES_FROM = 0.7;
 
-/** Fonts that Windows and macOS have. Linux uses its nearest one. */
+/** Inter comes with the app. Windows and macOS have the others, and Linux uses its nearest one. */
 const fonts: Record<string, string> = {
-  clear: '"Avenir Next", "Segoe UI", system-ui, sans-serif',
+  clear: 'Inter, "Avenir Next", "Segoe UI", system-ui, sans-serif',
   serif: 'Georgia, "Times New Roman", serif',
   wide: 'Verdana, "DejaVu Sans", sans-serif',
 };

@@ -2,7 +2,7 @@ import { StrictMode, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { currentSlide } from "@bth/core";
 import type { OutputBridge } from "@bth/protocol";
-import { Screen, useLiveState } from "@bth/ui";
+import { loadFont, Screen, useLiveState } from "@bth/ui";
 import "./style.css";
 
 const bridge = (window as unknown as { bth: OutputBridge }).bth;
@@ -18,6 +18,7 @@ function Output() {
   return <Screen slide={currentSlide(state)} {...{ cover, textHidden, logo }} />;
 }
 
+await loadFont();
 createRoot(document.querySelector("#root")!).render(
   <StrictMode>
     <Output />

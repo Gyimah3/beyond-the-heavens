@@ -20,6 +20,10 @@ Two words from it guide the work: **sapphire**, our colour, and **clearness**, o
 
 Red is not a brand colour. It is kept for problems.
 
+## Letters
+
+[Inter](https://github.com/rsms/inter), bold for titles. It ships with the app, so every computer shows the same. A church can choose any other font for its songs.
+
 ## Mark
 
 A white dove rising above a golden horizon, in a sapphire circle. The gold here is part of the logo, not a sign that something is live.
