@@ -48,7 +48,7 @@ Other activities need no part of their own: a choir is a group, a communion serv
 ## Order
 
 1. Finish Worship: Bible, order of service, slides.
-2. Children in class: lessons, quizzes and songs. No accounts yet. Ten lessons are ready; lessons that a church writes itself come next.
+2. Children in class: lessons, quizzes and songs. No accounts yet. Ten lessons are ready, and teachers make their own from templates, with pictures, videos, sounds and a quiz. Next: sharing lessons between churches, and recording a voice in the app.
 3. Church management without giving, together with logins, sync and the web version.
 4. Bible & Prayer, and the member page.
 5. Giving. Online payments need a payment company and differ in each country.
