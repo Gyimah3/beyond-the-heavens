@@ -70,7 +70,8 @@ interface SlideEditorProps {
   onOpenFile: (file?: File) => void;
   onSaveFile: (presentation: Presentation) => void;
   onDelete: () => void;
-  onDone: () => void;
+  /** With the slides as they are, because not everything may be saved yet. */
+  onDone: (presentation: Presentation) => void;
 }
 
 const tabs = [
@@ -249,6 +250,11 @@ export function SlideEditor(props: SlideEditorProps) {
     );
     props.onPresent(now.doc, Math.max(at, 0));
   };
+  const done = () => {
+    editor.stopTyping();
+    saving.flush();
+    props.onDone(editor.now().doc);
+  };
   const askPicture = (object?: string) => {
     pickFor.current = object;
     picker.current?.click();
@@ -383,7 +389,7 @@ export function SlideEditor(props: SlideEditorProps) {
       onDragStart={(event) => event.preventDefault()}
     >
       <header className="editor-title">
-        <button type="button" className="to-back" title={say.backHint} onClick={props.onDone}>
+        <button type="button" className="to-back" title={say.backHint} onClick={done}>
           <Icon name="before" />
           {en.back}
         </button>

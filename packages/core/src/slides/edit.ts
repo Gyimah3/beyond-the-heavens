@@ -25,6 +25,16 @@ export const isBlankObject = (object: SlideObject): boolean =>
   ((object.kind === "box" && isEmpty(object.words)) ||
     (object.kind === "picture" && !object.picture));
 
+/** Nobody has put anything into these slides, so nobody misses them. */
+export const isUnused = ({ title, slides }: Presentation): boolean =>
+  title.trim() === "" &&
+  slides.every(
+    ({ objects, notes, background }) =>
+      notes.trim() === "" &&
+      !background &&
+      objects.every((object) => object.prompt === undefined && isBlankObject(object)),
+  );
+
 export function placeholder(
   slot: string,
   kind: Slot["kind"],

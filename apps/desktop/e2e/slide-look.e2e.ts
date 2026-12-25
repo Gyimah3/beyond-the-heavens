@@ -7,6 +7,7 @@ import {
   button,
   objects,
   pictureFile,
+  saved,
   setSize,
   slideItems,
   write,
@@ -141,4 +142,43 @@ test("Back is always in sight, and the work is there afterwards", async ({ launc
     .click();
   await button(again, "Edit slides").click();
   await expect(slideItems(again).nth(1)).toContainText("Bring a friend");
+});
+
+test("empty slides that nobody used are gone after Back", async ({ launch }) => {
+  const { operator } = await launch();
+  const search = operator.getByLabel("Search songs and the Bible");
+  await search.fill("blessed assurance");
+  await search.press("Enter");
+  const preview = operator.getByTestId("preview");
+  await expect(preview).toContainText("Blessed assurance");
+  await search.fill("");
+  await button(operator, "New slides").click();
+  await button(operator, "Back").click();
+  await expect(preview).toContainText("Blessed assurance");
+
+  await button(operator, "New slides").click();
+  await operator.getByRole("button", { name: /^Blank/ }).click();
+  await button(operator, "Back").click();
+  await expect(preview).toContainText("Blessed assurance");
+
+  // Also when something was written and taken away again.
+  await button(operator, "New slides").click();
+  await operator.getByRole("button", { name: /^Blank/ }).click();
+  await write(operator, "Click to add a title", "W");
+  await saved(operator);
+  await operator.keyboard.press("Backspace");
+  await button(operator, "Back").click();
+  await expect(preview).toContainText("Blessed assurance");
+  await button(operator, "Only slides").click();
+  await expect(slideItems(operator)).toHaveCount(0);
+});
+
+test("a template is kept as soon as it is chosen", async ({ launch }) => {
+  const { operator } = await launch();
+  await button(operator, "New slides").click();
+  await operator.getByRole("button", { name: /^Baptism/ }).click();
+  await button(operator, "Use this template").click();
+  await button(operator, "Back").click();
+  await button(operator, "Only slides").click();
+  await expect(slideItems(operator)).toHaveCount(1);
 });

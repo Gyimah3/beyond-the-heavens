@@ -9,6 +9,7 @@ import {
   group,
   insertSlides,
   isBlankObject,
+  isUnused,
   moveSlides,
   newSlide,
   place,
@@ -186,4 +187,19 @@ describe("objects", () => {
 
 test("the words of a box are the words that were typed", () => {
   expect(plainText(box("a", "One\nTwo").words)).toBe("One\nTwo");
+});
+
+test("slides are unused until something is in them", () => {
+  const next = counter();
+  const empty = { id: "a", title: " ", slides: [newSlide("title", next), newSlide("two", next)] };
+  expect(isUnused(empty)).toBe(true);
+  const [first, ...rest] = empty.slides;
+  const changed = (part: Partial<PresentationSlide>) =>
+    isUnused({ ...empty, slides: [{ ...first!, ...part }, ...rest] });
+  expect(isUnused({ ...empty, title: "Camp" })).toBe(false);
+  expect(changed({ notes: "Greet" })).toBe(false);
+  expect(changed({ background: { color: "back" } })).toBe(false);
+  expect(changed({ objects: [box("b")] })).toBe(false);
+  const asked = first!.objects.map((object) => ({ ...object, prompt: "The date" }));
+  expect(changed({ objects: asked })).toBe(false);
 });

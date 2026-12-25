@@ -9,6 +9,7 @@ import {
   designOf,
   findDesign,
   findTheme,
+  isUnused,
   itemAfter,
   plainLook,
   presentationItemId,
@@ -177,6 +178,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const [leftOut, setLeftOut] = useState<Missing[]>([]);
   /** Goes back to where someone was before the gallery. */
   const leaveGallery = useRef(() => {});
+  /** The slides that were begun last, and what was open before them. */
+  const begun = useRef<{ id: string; before: Opened | null } | null>(null);
   /** The slides as the church got them last. */
   const [shown, setShown] = useState<Presentation | null>(null);
 
@@ -351,7 +354,6 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       });
       setPlace("worship");
       beginSlides(next);
-      slidesSaving.keep(next);
       setLeftOut(missing);
     } catch (error) {
       console.error("Could not open a PowerPoint file", error);
@@ -361,9 +363,18 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     }
   };
   const beginSlides = (next: Presentation) => {
+    dropUnused();
+    begun.current = { id: next.id, before: opened };
+    if (!isUnused(next)) slidesSaving.keep(next);
     lastOpened.current = next.id;
     showSlides(next);
     setView("slides");
+  };
+  /** Slides that someone only looked into must not stay behind, neither listed nor in the preview. */
+  const dropUnused = (now = presentation) => {
+    if (!now || now.id !== begun.current?.id || !isUnused(now)) return;
+    setOpened(begun.current.before);
+    bridge.deletePresentation(now.id).catch(fail(en.couldNotOpenSlides));
   };
   const deleteAllSlides = () => {
     if (!presentation) return;
@@ -999,7 +1010,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             onOpenFile={(file) => void openFile(file)}
             onSaveFile={() => {}}
             onDelete={deleteAllSlides}
-            onDone={() => {
+            onDone={(last) => {
+              dropUnused(last);
               setSongsVersion((version) => version + 1);
               setView("songs");
             }}
