@@ -17,6 +17,9 @@ import { createOperatorWindow, lockDownPages, showIconInDock } from "./windows";
 const testFolder = process.env["BTH_USER_DATA"];
 if (!app.isPackaged && testFolder) app.setPath("userData", testFolder);
 
+/** Saved while something is live, so that the app can open ready to go on after a power cut. */
+const LIVE_NOTE = "live";
+
 allowPictureAddresses();
 
 const x11 = x11Arguments(process.platform, process.env, process.argv);
@@ -58,6 +61,8 @@ function start(): void {
     operator?.webContents.send(channels.storageProblem, problem);
   });
   const { settings } = storage;
+  // Only a normal end takes this note away.
+  const wasInterrupted = settings.get(LIVE_NOTE) === true;
   servePictures(storage.looks);
   const savedChoice = projectorChoiceSchema.nullable().safeParse(settings.get("projector"));
 
@@ -102,6 +107,9 @@ function start(): void {
       const next = applyCommand(live, command);
       if (next === live) return;
       live = next;
+      if (command.type === "goLive" && settings.get(LIVE_NOTE) !== true) {
+        settings.set(LIVE_NOTE, true);
+      }
       if (command.type === "goLive" && command.deck.kind === "song") {
         markUsed(command.deck.itemId);
       }
@@ -114,6 +122,7 @@ function start(): void {
       return typeof draft === "string" ? draft : "";
     },
     saveDraft: (text) => settings.set("draft", text),
+    wasInterrupted,
     getStorageProblem: storage.problem,
     songs: createSongDesk(storage, () => operator, today),
     looks: createLookDesk(storage, () => operator),
@@ -151,7 +160,10 @@ function start(): void {
     app.quit();
   });
   app.on("before-quit", guard);
-  app.on("will-quit", storage.close);
+  app.on("will-quit", () => {
+    settings.set(LIVE_NOTE, false);
+    storage.close();
+  });
   app.on("second-instance", () => {
     if (operator?.isMinimized()) operator.restore();
     operator?.focus();

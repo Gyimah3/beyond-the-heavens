@@ -13,6 +13,53 @@ export const en = {
   projectorTitle: "Beyond Worship: Projector",
   suiteName: "Beyond the Heavens",
 
+  home: "Home",
+  greetings: { morning: "Good morning", afternoon: "Good afternoon", evening: "Good evening" },
+  worship: "Worship",
+  worshipAbout: "Songs, words and pictures for the service.",
+  start: "Start",
+  backToWorship: "Back to worship",
+  onScreenNow: "On the screen now",
+  usedLately: "Used lately",
+  noneUsedYet: "Songs you show to the church will be here next time.",
+  quickStart: "Go straight to",
+  tasks: { text: "Show a message", song: "Add a song", looks: "Choose a look" },
+  finishFirst: "Save or cancel this first. Then you can start something else.",
+  comingLater: "Coming later",
+  laterParts: {
+    children: { name: "Children", about: "Games and quizzes" },
+    slides: { name: "Slides", about: "Prepare a sermon or a lesson" },
+    management: { name: "Church management", about: "Members, groups and events" },
+  },
+  howToStart: "How to start",
+  threeSteps: [
+    ["Choose a song", "Search on the left by title, words or number."],
+    ["Look at it in the Preview", "Only you see it there."],
+    ["Press Go Live", "Now the church sees it. The arrow keys change slides."],
+  ],
+
+  step: (number: number, count: number) => `${number} of ${count}`,
+  welcomeSteps: {
+    church: {
+      title: "Which church is this for?",
+      about: "This decides which hymnal comes first. You can change everything later in Settings.",
+    },
+    name: {
+      title: "What is your church called?",
+      about: "Home greets you by name. The Logo button shows your logo to the church.",
+    },
+    look: {
+      title: "Pick a look you like",
+      about: "Your songs will look like this. Each song can also have its own.",
+    },
+  },
+  churchName: "Name of your church",
+  churchWillSee: "What the church will see",
+  skip: "Skip",
+  back: "Back",
+  continue: "Next",
+  finish: "Finish",
+
   search: "Search songs",
   searchHint: "Title, words or number",
   songs: "Songs",

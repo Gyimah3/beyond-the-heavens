@@ -3,6 +3,7 @@ import type { ChildProcess } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { AxeBuilder } from "@axe-core/playwright";
 import { _electron, test as base } from "@playwright/test";
 import type { ElectronApplication, Locator, Page } from "@playwright/test";
 
@@ -15,7 +16,22 @@ export interface RunningApp {
 
 interface Fixtures {
   folder: string;
-  launch: () => Promise<RunningApp>;
+  /** Opens the app and goes to the worship screen, unless told to stay where it opens. */
+  launch: (stay?: "stay") => Promise<RunningApp>;
+}
+
+/** From wherever the app opens to the worship screen. */
+export async function enterWorship(operator: Page): Promise<void> {
+  const skip = operator.getByRole("button", { name: "Skip", exact: true });
+  const start = operator.getByRole("button", { name: "Start", exact: true });
+  const search = operator.getByLabel("Search songs");
+  await skip.or(start).or(search).waitFor();
+  if (await skip.isVisible()) {
+    await skip.click();
+    await start.waitFor();
+  }
+  if (await start.isVisible()) await start.click();
+  await search.waitFor();
 }
 
 export const test = base.extend<Fixtures>({
@@ -27,14 +43,14 @@ export const test = base.extend<Fixtures>({
   },
   launch: async ({ folder }, provide) => {
     const running: ChildProcess[] = [];
-    await provide(async () => {
+    await provide(async (stay) => {
       const electron = await _electron.launch({
         args: [appFolder],
         env: { ...process.env, BTH_USER_DATA: folder } as Record<string, string>,
       });
       running.push(electron.process());
       const operator = await electron.firstWindow();
-      await operator.getByLabel("Search songs").waitFor();
+      if (!stay) await enterWorship(operator);
       return { electron, operator };
     });
     await Promise.all(running.map((child) => kill(child)));
@@ -122,4 +138,14 @@ export function crash(electron: ElectronApplication, title: string): Promise<voi
 /** The words on a screen. While slides melt into each other, the old ones are still there too. */
 export function words(on: Page | Locator): Locator {
   return on.locator('.layer[aria-hidden="false"]').getByTestId("slide-text");
+}
+
+export async function accessibilityProblems(page: Page) {
+  // Buttons fade between looks. Halfway through, their contrast is not what people get.
+  await page.evaluate(() =>
+    Promise.all(document.getAnimations().map(({ finished }) => finished.catch(() => {}))),
+  );
+  // Legacy mode, because Electron cannot open the extra page Axe normally uses.
+  const { violations } = await new AxeBuilder({ page }).setLegacyMode().analyze();
+  return violations.map(({ id, nodes }) => `${id}: ${nodes.map(({ html }) => html).join(" ")}`);
 }

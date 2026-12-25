@@ -14,6 +14,7 @@ const bridge: OperatorBridge = {
   getDraft: () => ipcRenderer.invoke(channels.getDraft),
   saveDraft: (text) => ipcRenderer.invoke(channels.saveDraft, text),
   searchSongs: (query) => ipcRenderer.invoke(channels.searchSongs, query),
+  getRecentSongs: () => ipcRenderer.invoke(channels.getRecentSongs),
   getSong: (id) => ipcRenderer.invoke(channels.getSong, id),
   saveSong: (song) => ipcRenderer.invoke(channels.saveSong, song),
   deleteSong: (id) => ipcRenderer.invoke(channels.deleteSong, id),
@@ -35,6 +36,7 @@ const bridge: OperatorBridge = {
     return ipcRenderer.invoke(channels.addPicture, { ...about, ...from });
   },
   removePicture: (id) => ipcRenderer.invoke(channels.removePicture, id),
+  wasInterrupted: () => ipcRenderer.invoke(channels.wasInterrupted),
   getStorageProblem: () => ipcRenderer.invoke(channels.getStorageProblem),
   onStorageProblem: (listener) => listen(channels.storageProblem, listener),
 };

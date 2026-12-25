@@ -8,8 +8,11 @@ import type {
   SongSettings,
   StorageProblem,
 } from "@bth/protocol";
+import { flushSync } from "react-dom";
 import { en, Mark, Screen, useLiveState } from "@bth/ui";
 import { emptySong } from "./editSong";
+import { Home } from "./Home";
+import type { Task } from "./Home";
 import { Library } from "./Library";
 import { liveStatus } from "./liveStatus";
 import { LookEditor, withPicture } from "./LookEditor";
@@ -17,6 +20,7 @@ import { LooksPanel } from "./LooksPanel";
 import type { Scope } from "./LooksPanel";
 import { ProjectorPicker } from "./ProjectorPicker";
 import { readPicture } from "./readPicture";
+import { RecentSongs } from "./RecentSongs";
 import { SettingsPanel } from "./SettingsPanel";
 import { commandForKey, createBounceFilter } from "./shortcuts";
 import { SongEditor } from "./SongEditor";
@@ -24,6 +28,7 @@ import { songNumbers } from "./songNumbers";
 import { textToSlides } from "./textToSlides";
 import { useLook } from "./useLook";
 import { useReducedMotion } from "./useReducedMotion";
+import { Welcome } from "./Welcome";
 
 const storageMessages: Record<StorageProblem, string> = {
   damaged: en.storageDamaged,
@@ -43,9 +48,16 @@ interface AppProps {
   savedThemes: Theme[];
   savedPictures: Picture[];
   savedStorageProblem: StorageProblem | null;
+  /** Something is live, or was when the app ended by accident. Nothing may stand in the way. */
+  opensInService: boolean;
 }
 
+type Place = "welcome" | "home" | "settings" | "worship";
+
 type View = "songs" | "text" | "edit" | "looks" | "settings";
+
+/** A second quick press of Enter must not show something to the church by surprise. */
+const SETTLE_TIME = 700;
 
 interface Notice {
   text: string;
@@ -54,6 +66,12 @@ interface Notice {
 
 export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const live = useLiveState(bridge);
+  const [place, setPlace] = useState<Place>(() => {
+    if (saved.opensInService) return "worship";
+    // Answers cannot be kept while the data file is not usable, so do not ask each time.
+    return saved.savedSettings.welcomed || saved.savedStorageProblem ? "home" : "welcome";
+  });
+  const enterAtHome = useRef(-Infinity);
   const [projector, setProjector] = useState(saved.savedProjector);
   const [storageProblem, setStorageProblem] = useState(saved.savedStorageProblem);
   const [draft, setDraft] = useState(savedDraft);
@@ -65,8 +83,11 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const [isText, setIsText] = useState(view === "text");
   const [song, setSong] = useState<Song | null>(null);
   const [edited, setEdited] = useState<Song | null>(null);
+  /** The song as it was before editing. */
+  const editedFrom = useRef<Song | null>(null);
   const [songsVersion, setSongsVersion] = useState(0);
   const [settings, setSettings] = useState(saved.savedSettings);
+  const latestSettings = useRef(settings);
   const [notice, setNotice] = useState<Notice | null>(null);
   const [query, setQuery] = useState("");
   const [themes, setThemes] = useState(saved.savedThemes);
@@ -130,9 +151,39 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
     }, fail(en.couldNotOpenSong));
   };
   const edit = (start: Song) => {
+    editedFrom.current = start;
     setEdited(start);
     setSelected(0);
     setView("edit");
+  };
+  const showText = () => {
+    setView("text");
+    setIsText(true);
+    setSelected(0);
+  };
+  const enterWorship = () => {
+    setPlace("worship");
+  };
+  /** Work that is not saved comes first: it is shown again instead of being thrown away. */
+  const startFromHome = (begin: () => void) => {
+    enterWorship();
+    const isChanged = view === "edit" && edited !== editedFrom.current;
+    if (isChanged || (styled && !themes.includes(styled))) {
+      setNotice({ text: en.finishFirst });
+      return;
+    }
+    setEdited(null);
+    setStyled(null);
+    begin();
+  };
+  const startTask = (task: Task) => {
+    if (task === "worship") return enterWorship();
+    const begin = { text: showText, song: () => edit(emptySong), looks: () => setView("looks") };
+    startFromHome(begin[task]);
+  };
+  const openRecent = (id: string) => {
+    setView("songs");
+    openSong(id);
   };
   const leaveEditor = (next: Song | null) => {
     setSong(next);
@@ -157,7 +208,10 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       setNotice({ text: en.songDeleted(gone.title), undo });
     }, fail(en.couldNotOpenSong));
   };
-  const changeSettings = (next: SongSettings) => {
+  const changeSettings = (part: Partial<SongSettings>) => {
+    // Adding a logo takes a moment. Anything typed meanwhile must not be lost.
+    const next = { ...latestSettings.current, ...part };
+    latestSettings.current = next;
     setSettings(next);
     bridge.saveSongSettings(next).then(
       () => setSongsVersion((version) => version + 1),
@@ -167,7 +221,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const chooseTheme = (id: string | null) => {
     setProblem(null);
     if (lookScope === "church" || !song) {
-      if (id) changeSettings({ ...settings, theme: id });
+      if (id) changeSettings({ theme: id });
       return;
     }
     const { theme: _old, ...plain } = song;
@@ -248,7 +302,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const addLogo = async (file: File) => {
     const picture = await addPicture(file);
     if (!picture) return;
-    changeSettings({ ...settings, logo: picture.id });
+    changeSettings({ logo: picture.id });
     // A logo is not a background, so it does not belong in that list.
     await bridge.removePicture(picture.id);
     setPictures(await bridge.getPictures());
@@ -274,6 +328,8 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
+      if (place === "welcome") return;
+      if (place === "home" && event.key === "Enter") enterAtHome.current = event.timeStamp;
       const target = event.target instanceof Element ? event.target : null;
       const isTextField = target?.closest("textarea, input, select:open") != null;
       const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
@@ -282,10 +338,14 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
         : event.key === "/" && !isTextField;
       if (wantsSearch && view !== "edit") {
         event.preventDefault();
-        if (view === "settings" || view === "looks") {
-          setStyled(null);
-          setView("songs");
-        }
+        // At once, because the search box must be there before it can be selected.
+        flushSync(() => {
+          setPlace("worship");
+          if (view === "settings" || view === "looks") {
+            setStyled(null);
+            setView("songs");
+          }
+        });
         searchBox.current?.select();
         return;
       }
@@ -296,6 +356,9 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
           event.preventDefault();
         }
       }
+      if (place !== "worship" && target?.closest("button") && [" ", "Enter"].includes(event.key)) {
+        return;
+      }
       const type = commandForKey(event.key, { isTextField, hasModifier });
       if (type) {
         // Also stops Space from pressing the button that was clicked last.
@@ -303,8 +366,10 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
         // A held key must not flash the screen or race through slides.
         if (!isBounce(event.key, event.timeStamp) && !event.repeat) press(type);
       } else if (event.key === "Enter" && !isTextField && !hasModifier) {
+        if (place === "home" && !event.repeat) enterWorship();
+        if (place !== "worship" || event.timeStamp - enterAtHome.current < SETTLE_TIME) return;
         const button = target?.closest("button");
-        const isChosenSlide = button?.matches("ol [aria-pressed=true]");
+        const isChosenSlide = button?.matches(".slides [aria-pressed=true]");
         if (button && !isChosenSlide && !event.repeat) return;
         event.preventDefault();
         if (!event.repeat) goLive();
@@ -322,7 +387,8 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       const file = event.dataTransfer?.files[0];
       if (!file) return;
       event.preventDefault();
-      if (adding || view === "edit") return;
+      if (adding || view === "edit" || place === "welcome") return;
+      setPlace("worship");
       setView("looks");
       void addBackground(file);
     };
@@ -351,38 +417,122 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
     { type: "logo", label: en.logo, shortcut: "L", on: live?.cover === "logo" },
   ] as const;
 
-  return (
-    <div className="app">
-      <header>
-        <Mark small />
-        <h1>{en.appName}</h1>
-        <button type="button" className="quiet" onClick={() => setAppLook(otherLook)}>
-          {otherLook === "daylight" ? en.daylightLook : en.serviceLook}
-        </button>
-        <ProjectorPicker status={projector} onChoose={choose} />
-      </header>
+  const alerts = (
+    <div className="alerts">
+      {storageProblem && <p role="alert">{storageMessages[storageProblem]}</p>}
+      {projector.output === "disconnected" && <p role="alert">{en.projectorDisconnected}</p>}
+      {projector.output === "blocked" && <p role="alert">{en.projectorBlocked}</p>}
+      {isPictureLost && <p role="alert">{en.pictureMissing}</p>}
+      {problem && <p role="alert">{problem}</p>}
+      {notice && (
+        <div className="notice">
+          <output>{notice.text}</output>
+          {notice.undo && (
+            <button type="button" onClick={notice.undo}>
+              {en.undo}
+            </button>
+          )}
+          <button type="button" className="quiet" onClick={() => setNotice(null)}>
+            {en.close}
+          </button>
+        </div>
+      )}
+    </div>
+  );
 
-      <main>
-        <div className="alerts">
-          {storageProblem && <p role="alert">{storageMessages[storageProblem]}</p>}
-          {projector.output === "disconnected" && <p role="alert">{en.projectorDisconnected}</p>}
-          {projector.output === "blocked" && <p role="alert">{en.projectorBlocked}</p>}
-          {isPictureLost && <p role="alert">{en.pictureMissing}</p>}
-          {problem && <p role="alert">{problem}</p>}
-          {notice && (
-            <div className="notice">
-              <output>{notice.text}</output>
-              {notice.undo && (
-                <button type="button" onClick={notice.undo}>
-                  {en.undo}
-                </button>
-              )}
-              <button type="button" className="quiet" onClick={() => setNotice(null)}>
-                {en.close}
-              </button>
-            </div>
+  if (place === "welcome") {
+    const finish = () => {
+      changeSettings({ welcomed: true });
+      setPlace("home");
+    };
+    return (
+      // Its own key, or React would turn the Skip button, with its focus, into another button.
+      <div className="app" key="welcome">
+        <header>
+          <Mark small />
+          <strong>{en.suiteName}</strong>
+          <button type="button" className="quiet" onClick={finish}>
+            {en.skip}
+          </button>
+        </header>
+        <div className="below">
+          {alerts}
+          <Welcome
+            {...{ settings, profiles, themes, adding, still }}
+            onChange={changeSettings}
+            onLogo={(file) => void addLogo(file)}
+            onDone={finish}
+          />
+        </div>
+      </div>
+    );
+  }
+
+  const settingsPanel = (
+    <SettingsPanel
+      settings={settings}
+      profiles={profiles}
+      onChange={changeSettings}
+      adding={adding}
+      onLogo={(file) => void addLogo(file)}
+      onImport={importSongs}
+      onExport={exportSongs}
+    />
+  );
+  const header = (
+    <header>
+      {place === "home" ? (
+        <>
+          <Mark small />
+          <strong>{en.suiteName}</strong>
+        </>
+      ) : (
+        <>
+          <button type="button" className="quiet to-home" onClick={() => setPlace("home")}>
+            <Mark small />
+            {en.home}
+          </button>
+          <h1>{place === "settings" ? en.settings : en.appName}</h1>
+        </>
+      )}
+      <button type="button" className="quiet" onClick={() => setAppLook(otherLook)}>
+        {otherLook === "daylight" ? en.daylightLook : en.serviceLook}
+      </button>
+      {place === "home" && (
+        <button type="button" className="quiet" onClick={() => setPlace("settings")}>
+          {en.settings}
+        </button>
+      )}
+      <ProjectorPicker status={projector} onChoose={choose} />
+    </header>
+  );
+
+  if (place !== "worship") {
+    return (
+      <div className="app">
+        {header}
+        <div className="below">
+          {alerts}
+          {place === "home" ? (
+            <Home
+              {...{ bridge, settings, themes, still, live, onScreen, reaching }}
+              onTask={startTask}
+              onOpenSong={(id) => startFromHome(() => openRecent(id))}
+            />
+          ) : (
+            <main className="library page">{settingsPanel}</main>
           )}
         </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="app">
+      {header}
+
+      <main>
+        {alerts}
 
         <section className="library">
           {view === "edit" && edited ? (
@@ -454,17 +604,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
                   onImport={importTheme}
                 />
               )}
-              {view === "settings" && (
-                <SettingsPanel
-                  settings={settings}
-                  profiles={profiles}
-                  onChange={changeSettings}
-                  adding={adding}
-                  onLogo={(file) => void addLogo(file)}
-                  onImport={importSongs}
-                  onExport={exportSongs}
-                />
-              )}
+              {view === "settings" && settingsPanel}
               <nav>
                 {(view === "songs" || view === "text") && (
                   <button type="button" className="new" onClick={() => edit(emptySong)}>
@@ -477,11 +617,8 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
                     type="button"
                     aria-pressed={view === name}
                     onClick={() => {
-                      setView(name);
-                      if (name === "text") {
-                        setIsText(true);
-                        setSelected(0);
-                      }
+                      if (name === "text") showText();
+                      else setView(name);
                     }}
                   >
                     {
@@ -553,30 +690,46 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
             </div>
           )}
 
-          <ol aria-label={en.slides}>
-            {slides.map((slide, position) => {
-              const isLive =
-                isDeckLive && onScreen?.id === slide.id && onScreen.text === slide.text;
-              return (
-                <li key={slide.id}>
-                  <button
-                    type="button"
-                    aria-pressed={position === index}
-                    data-live={isLive}
-                    onClick={() => setSelected(position)}
-                    onDoubleClick={() => goLive(position)}
-                  >
-                    <b aria-hidden="true">{position + 1}</b>
-                    <i className="spoken">{en.slide(position + 1, isLive)}</i>
-                    <span>
-                      {slide.section && <em>{en.section(slide.section)}</em>}
-                      {slide.text}
-                    </span>
-                  </button>
-                </li>
-              );
-            })}
-          </ol>
+          {slides.length === 0 && !isText && view !== "edit" && (
+            // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- lets the keyboard scroll it
+            <div className="begin" tabIndex={0}>
+              <ol aria-label={en.howToStart}>
+                {en.threeSteps.map(([name, about]) => (
+                  <li key={name}>
+                    <b>{name}</b>
+                    <span>{about}</span>
+                  </li>
+                ))}
+              </ol>
+              <RecentSongs bridge={bridge} onOpen={openRecent} />
+            </div>
+          )}
+          {slides.length > 0 && (
+            <ol className="slides" aria-label={en.slides}>
+              {slides.map((slide, position) => {
+                const isLive =
+                  isDeckLive && onScreen?.id === slide.id && onScreen.text === slide.text;
+                return (
+                  <li key={slide.id}>
+                    <button
+                      type="button"
+                      aria-pressed={position === index}
+                      data-live={isLive}
+                      onClick={() => setSelected(position)}
+                      onDoubleClick={() => goLive(position)}
+                    >
+                      <b aria-hidden="true">{position + 1}</b>
+                      <i className="spoken">{en.slide(position + 1, isLive)}</i>
+                      <span>
+                        {slide.section && <em>{en.section(slide.section)}</em>}
+                        {slide.text}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </section>
       </main>
 

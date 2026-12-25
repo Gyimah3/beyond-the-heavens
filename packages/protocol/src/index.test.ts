@@ -73,10 +73,12 @@ test("a song needs a title and words, and known section names", () => {
   expect(valid({ order: ["<b>"] })).toBe(false);
 });
 
-test("song settings from before there was a logo still work", () => {
-  const { logo: _logo, ...older } = defaultSongSettings;
+test("song settings from before there was a logo or a welcome still work", () => {
+  const { logo: _logo, churchName: _name, welcomed: _welcomed, ...older } = defaultSongSettings;
   expect(songSettingsSchema.parse(older)).toEqual(defaultSongSettings);
   expect(songSettingsSchema.safeParse({ ...older, lines: 0 }).success).toBe(false);
+  const churchName = "a".repeat(201);
+  expect(songSettingsSchema.safeParse({ ...older, churchName }).success).toBe(false);
 });
 
 test("a look can hold nothing that reaches outside the app", () => {

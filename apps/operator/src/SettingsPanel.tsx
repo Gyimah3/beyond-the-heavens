@@ -7,7 +7,7 @@ const lineChoices = [2, 3, 4, 5, 6, 8];
 interface SettingsPanelProps {
   settings: SongSettings;
   profiles: { id: string; name: string }[];
-  onChange: (settings: SongSettings) => void;
+  onChange: (part: Partial<SongSettings>) => void;
   adding: boolean;
   onLogo: (file: File) => void;
   onImport: () => void;
@@ -24,7 +24,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
           id="church"
           aria-describedby="church-hint"
           value={settings.profile}
-          onChange={(event) => onChange({ ...settings, profile: event.target.value })}
+          onChange={(event) => onChange({ profile: event.target.value })}
         >
           {profiles.map(({ id, name }) => (
             <option key={id} value={id}>
@@ -33,6 +33,17 @@ export function SettingsPanel(props: SettingsPanelProps) {
           ))}
         </select>
         <small id="church-hint">{en.churchHint}</small>
+      </p>
+      <p>
+        <label htmlFor="church-name">{en.churchName}</label>
+        <input
+          id="church-name"
+          type="text"
+          maxLength={200}
+          autoComplete="off"
+          value={settings.churchName}
+          onChange={(event) => onChange({ churchName: event.target.value })}
+        />
       </p>
       <fieldset>
         <legend>{en.churchLogo}</legend>
@@ -46,11 +57,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
           onAdd={props.onLogo}
         />
         {settings.logo && (
-          <button
-            type="button"
-            className="quiet"
-            onClick={() => onChange({ ...settings, logo: null })}
-          >
+          <button type="button" className="quiet" onClick={() => onChange({ logo: null })}>
             {en.doveLogo}
           </button>
         )}
@@ -61,7 +68,7 @@ export function SettingsPanel(props: SettingsPanelProps) {
         <select
           id="lines"
           value={settings.lines}
-          onChange={(event) => onChange({ ...settings, lines: Number(event.target.value) })}
+          onChange={(event) => onChange({ lines: Number(event.target.value) })}
         >
           {lineChoices.map((count) => (
             <option key={count}>{count}</option>

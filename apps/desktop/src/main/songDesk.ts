@@ -8,6 +8,9 @@ import type { SongDesk } from "./ipc";
 import { readSongFiles, writeSongFiles } from "./songFiles";
 import type { Storage } from "./storage";
 
+/** As many as fit on the home screen of a small laptop. */
+const RECENT_SONGS = 4;
+
 /** Everything the operator can do with songs. */
 export function createSongDesk(
   { settings, songs }: Storage,
@@ -29,6 +32,7 @@ export function createSongDesk(
       const church = profiles.find(({ id }) => id === readSettings().profile);
       return songs.search(query, church?.hymnals ?? []);
     },
+    recent: () => songs.recent(RECENT_SONGS),
     get: songs.get,
     save: (song) => {
       const saved = song.id === "" ? { ...song, id: randomUUID() } : song;

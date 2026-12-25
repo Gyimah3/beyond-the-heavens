@@ -15,6 +15,8 @@ export interface SongResult {
 export interface Songs {
   /** The best matches first. An empty query gives the songs used last, then all by title. */
   search: (query: string, hymnals: string[]) => SongResult[];
+  /** Only songs that were used, the last one first. */
+  recent: (most: number) => SongResult[];
   get: (id: string) => Song | null;
   all: () => Song[];
   save: (song: Song) => void;
@@ -37,6 +39,10 @@ export function createSongs(db: DatabaseSync): Songs {
   const recent = db.prepare(
     `SELECT * FROM songs WHERE deleted_at IS NULL
      ORDER BY last_used_at DESC NULLS LAST, sort_title, number LIMIT ${MOST_RESULTS}`,
+  );
+  const used = db.prepare(
+    `SELECT * FROM songs WHERE deleted_at IS NULL AND last_used_at IS NOT NULL
+     ORDER BY last_used_at DESC LIMIT ?`,
   );
   const byNumber = db.prepare(
     `SELECT songs.*, song_numbers.hymnal AS found_in FROM song_numbers
@@ -186,6 +192,7 @@ export function createSongs(db: DatabaseSync): Songs {
   };
 
   return {
+    recent: (most) => used.all(most).map((row) => toResult(row, [])),
     get,
     all,
     save: (song) => together(() => save(song)),
