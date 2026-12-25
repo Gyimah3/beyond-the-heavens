@@ -48,6 +48,6 @@ Installers are not signed yet, so Windows and macOS warn before opening them. On
 
 ## License
 
-[Apache-2.0](LICENSE). Hymns, Bible text and media may have their own terms, listed with each item.
+[Apache-2.0](LICENSE). Hymns, Bible text and media may have their own terms, listed with each item. The app uses the [Inter](https://github.com/rsms/inter) font, under the [SIL Open Font License](packages/ui/src/fonts/Inter-LICENSE.txt).
 
 This project is independent. It is not affiliated with EasyWorship or an official product of the Seventh-day Adventist Church.

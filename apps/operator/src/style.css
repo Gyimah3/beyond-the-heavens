@@ -14,7 +14,7 @@
   --gold-text: #f4bd3f;
   --problem: #5c1620;
   --problem-text: #ffe3e4;
-  font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  font-family: Inter, "Avenir Next", "Segoe UI", system-ui, sans-serif;
   font-size: 15px;
   background: var(--back);
   color: var(--text);
@@ -811,7 +811,6 @@ header strong {
 .hero h2 {
   font-size: 3.6rem;
   line-height: 1;
-  letter-spacing: -0.02em;
 }
 
 .hero p {

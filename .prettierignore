@@ -8,3 +8,4 @@ coverage
 docs/superpowers
 .superpowers
 packages/content/src/books
+packages/ui/src/fonts/*.txt
