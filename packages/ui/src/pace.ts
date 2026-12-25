@@ -2,7 +2,10 @@
 const FRAME = 30;
 /** Slower than this on average is not smooth, and leaves too little time for changing slides. */
 const TOO_SLOW = 60;
+/** Judged after this many frames, or after a second when frames are slow, but never by one. */
 const FRAMES_TO_JUDGE = 30;
+const FEWEST_FRAMES = 3;
+const TIME_TO_JUDGE = 1000;
 const SMALLEST_WIDTH = 320;
 
 export interface Pace {
@@ -22,9 +25,11 @@ export function createPace(largestWidth: number): Pace {
       if (now - last < FRAME) return false;
       if (last !== -Infinity) gaps.push(now - last);
       last = now;
-      if (gaps.length === FRAMES_TO_JUDGE) {
+      const time = gaps.reduce((sum, gap) => sum + gap, 0);
+      const isLong = gaps.length >= FEWEST_FRAMES && time >= TIME_TO_JUDGE;
+      if (gaps.length === FRAMES_TO_JUDGE || isLong) {
         // The middle one, because a window that was hidden or moved leaves one large gap.
-        const middle = gaps.toSorted((a, b) => a - b)[FRAMES_TO_JUDGE / 2]!;
+        const middle = gaps.toSorted((a, b) => a - b)[Math.floor(gaps.length / 2)]!;
         if (middle > TOO_SLOW) pace.width = pace.width > SMALLEST_WIDTH ? pace.width / 2 : 0;
         gaps = [];
       }

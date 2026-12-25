@@ -61,12 +61,19 @@ test("a moving background reaches the church only with Go Live, and keeps moving
   await show(operator, "Shall we gather");
   await looks(operator).click();
   await look(operator, "River").click();
-  await expect(operator.getByTestId("preview").locator("canvas")).toBeVisible();
-  await expect(output.locator("canvas")).toHaveCount(0);
+  await expect(operator.getByTestId("preview").locator(".backdrop img")).toBeVisible();
+  await expect(output.locator(".backdrop img")).toHaveCount(0);
 
   await goLive(operator);
-  await expect(output.locator("canvas")).toBeVisible();
+  await expect(output.locator(".backdrop img")).toBeVisible();
   await expect(words(output)).toHaveCount(1);
+  const canMove = await output.evaluate(() => {
+    const options = { failIfMajorPerformanceCaveat: true };
+    return document.createElement("canvas").getContext("webgl2", options) !== null;
+  });
+  // Without a graphics card the still picture stays.
+  await expect(output.locator("canvas")).toBeVisible({ visible: canMove });
+  if (!canMove) return;
   const before = await shot(output);
   await expect.poll(() => shot(output)).not.toBe(before);
 });
@@ -199,16 +206,23 @@ test("smaller words get smaller, also in a long verse", async ({ launch }) => {
 
 test("the fonts of this computer can be chosen", async ({ launch }) => {
   const { operator } = await launch();
+  const problems: string[] = [];
+  operator.on("console", (message) => problems.push(message.text()));
   await looks(operator).click();
   await operator.getByRole("button", { name: "Customize" }).click();
+  // Windows can take a while to list them for the first time.
   await expect
-    .poll(() => operator.locator("#look-font optgroup option").count())
+    .poll(() => operator.locator("#look-font optgroup option").count(), {
+      timeout: 20_000,
+      message: `Fonts are listed. ${problems.join(" ")}`,
+    })
     .toBeGreaterThan(3);
+  expect(problems).toEqual([]);
 });
 
 test("one song has its own look", async ({ launch }) => {
   const { operator } = await launch();
-  const canvas = operator.getByTestId("preview").locator("canvas");
+  const picture = operator.getByTestId("preview").locator(".backdrop img");
   const open = async (title: string) => {
     await operator.getByLabel("Search songs").fill(title);
     await operator.getByRole("option", { name: title }).first().click();
@@ -218,14 +232,14 @@ test("one song has its own look", async ({ launch }) => {
   await looks(operator).click();
   await operator.getByRole("button", { name: "This song" }).click();
   await look(operator, "Aurora").click();
-  await expect(canvas).toBeVisible();
+  await expect(picture).toBeVisible();
   await open("Holy, Holy, Holy");
-  await expect(canvas).toHaveCount(0);
+  await expect(picture).toHaveCount(0);
   await open("Amazing Grace");
-  await expect(canvas).toBeVisible();
+  await expect(picture).toBeVisible();
   await looks(operator).click();
   await operator.getByRole("button", { name: "Same as every song" }).click();
-  await expect(canvas).toHaveCount(0);
+  await expect(picture).toHaveCount(0);
 });
 
 test("the Logo button shows the church's own logo", async ({ launch, folder }) => {

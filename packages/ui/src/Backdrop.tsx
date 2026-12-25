@@ -8,7 +8,7 @@ import { pictureUrl } from "./pictureUrl";
 
 /** The background is soft, so more would only cost time. */
 const LARGEST_WIDTH = 1280;
-/** A moment at which every scene looks good. */
+/** The moment that the still pictures show, so that a scene starts to move without a jump. */
 const STILL_MOMENT = 104;
 
 interface BackdropProps {
@@ -42,9 +42,6 @@ interface MovingProps extends Omit<BackdropProps, "look"> {
 }
 
 function Moving({ picture, still, drift, onMissing }: MovingProps) {
-  if (picture.startsWith("scene:")) {
-    return <Scene name={picture.slice("scene:".length)} still={still} />;
-  }
   const url = pictureUrl(picture);
   const hideLost = (event: { currentTarget: HTMLElement }) => {
     event.currentTarget.hidden = true;
@@ -55,10 +52,17 @@ function Moving({ picture, still, drift, onMissing }: MovingProps) {
       <video src={url} autoPlay={!still} loop muted playsInline preload="auto" onError={hideLost} />
     );
   }
-  return <img src={url} alt="" draggable={false} data-drift={drift} onError={hideLost} />;
+  const isScene = picture.startsWith("scene:");
+  return (
+    <>
+      <img src={url} alt="" draggable={false} data-drift={drift && !isScene} onError={hideLost} />
+      {isScene && !still && <Scene name={picture.slice("scene:".length)} />}
+    </>
+  );
 }
 
-function Scene({ name, still }: { name: string; still: boolean }) {
+/** Lies over the still picture of the scene, and stays hidden when this computer is too weak. */
+function Scene({ name }: { name: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -66,29 +70,24 @@ function Scene({ name, still }: { name: string; still: boolean }) {
     if (!canvas) return undefined;
     const pace = createPace(LARGEST_WIDTH);
     let next = 0;
-    const draw = (seconds: number) => {
-      const { clientWidth, clientHeight } = canvas;
-      if (clientWidth === 0) return;
-      const width = Math.round(Math.min(clientWidth * devicePixelRatio, pace.width));
-      const height = Math.round((width * clientHeight) / clientWidth);
-      if (canvas.width !== width || canvas.height !== height)
-        Object.assign(canvas, { width, height });
-      canvas.hidden = !drawScene(name, canvas, seconds);
-    };
-    if (still) {
-      draw(STILL_MOMENT);
-      const observer = new ResizeObserver(() => draw(STILL_MOMENT));
-      observer.observe(canvas);
-      return () => observer.disconnect();
-    }
     const play = (now: number) => {
-      // Counted from the start of the window, so Preview and Live show the same moment.
-      if (pace.isDue(now)) draw(STILL_MOMENT + now / 1000);
-      if (pace.width > 0) next = requestAnimationFrame(play);
+      const { clientWidth, clientHeight } = canvas.parentElement!;
+      if (pace.isDue(now) && clientWidth > 0) {
+        const width = Math.round(Math.min(clientWidth * devicePixelRatio, pace.width));
+        const height = Math.round((width * clientHeight) / clientWidth);
+        if (canvas.width !== width || canvas.height !== height) {
+          Object.assign(canvas, { width, height });
+        }
+        // Counted from the start of the window, so Preview and Live show the same moment.
+        const isDrawn = width > 0 && drawScene(name, canvas, STILL_MOMENT + now / 1000);
+        canvas.hidden = !isDrawn;
+        if (!isDrawn) return;
+      }
+      next = requestAnimationFrame(play);
     };
     next = requestAnimationFrame(play);
     return () => cancelAnimationFrame(next);
-  }, [name, still]);
+  }, [name]);
 
-  return <canvas ref={ref} />;
+  return <canvas ref={ref} hidden />;
 }

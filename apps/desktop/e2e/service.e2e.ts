@@ -54,8 +54,10 @@ test("hiding the app does not uncover the desktop on the projector", async ({ la
     const hidden = new Promise<void>((resolve) => {
       window.once("hide", () => resolve());
     });
-    main.hide();
+    // macOS ignores it while the app is still coming to the front, so ask until it happens.
+    const asking = setInterval(() => main.hide(), 250);
     await hidden;
+    clearInterval(asking);
   }, outputTitle);
   await expect.poll(() => projectorIsVisible(app.electron)).toBe(true);
 });

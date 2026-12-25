@@ -29,7 +29,11 @@ test("a weak computer gets a smaller picture until it keeps up", () => {
 });
 
 test("a computer that never keeps up gets a picture that stands still", () => {
-  expect(play(() => 300, 60).width).toBe(0);
+  expect(play(() => 300, 6).width).toBe(0);
+});
+
+test("a very slow computer is noticed within seconds", () => {
+  expect(play(() => 1000, 13).width).toBe(0);
 });
 
 test("one short pause changes nothing", () => {

@@ -12,12 +12,14 @@ interface Painter {
   programs: Map<string, Program>;
 }
 
-/** One for the whole window, because browsers allow only a few and thumbnails need many. */
-let painter: Painter | null = null;
+/** One for the whole window. Null before the first scene, and false when there cannot be one. */
+let painter: Painter | false | null = null;
 
-/** Fills the canvas with a moment of a scene. False when this computer cannot draw it. */
+/** Fills the canvas with a moment of a scene. False when this computer cannot draw it well. */
 export function drawScene(name: string, target: HTMLCanvasElement, seconds: number): boolean {
-  if (!painter || painter.gl.isContextLost()) painter = createPainter();
+  if (painter === null || (painter && painter.gl.isContextLost())) {
+    painter = createPainter() ?? false;
+  }
   const context = target.getContext("2d", { alpha: false });
   if (!painter || !context) return false;
   const { canvas, gl, programs } = painter;
@@ -44,7 +46,13 @@ export function drawScene(name: string, target: HTMLCanvasElement, seconds: numb
 
 function createPainter(): Painter | null {
   const canvas = document.createElement("canvas");
-  const gl = canvas.getContext("webgl2", { alpha: false, antialias: false, depth: false });
+  const gl = canvas.getContext("webgl2", {
+    alpha: false,
+    antialias: false,
+    depth: false,
+    // Without a graphics card the processor would draw it, and then the words would wait.
+    failIfMajorPerformanceCaveat: true,
+  });
   if (!gl) return null;
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
   // One triangle that is larger than the screen.

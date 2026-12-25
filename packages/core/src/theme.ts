@@ -60,14 +60,14 @@ export const plainLook: Look = {
   fade: true,
 };
 
-/** Scenes are drawn by packages/ui/src/scenes.ts, pictures by scripts/backgrounds/draw.py. */
+/** The scripts in scripts/backgrounds draw the pictures and print how bright they are. */
 export const starterPictures: Picture[] = [
-  { id: "scene:river", name: "River", darkest: 0.004, brightest: 0.294 },
-  { id: "scene:sea", name: "Sea", darkest: 0.007, brightest: 0.422 },
-  { id: "scene:heavens", name: "Heavens", darkest: 0.002, brightest: 0.057 },
-  { id: "scene:aurora", name: "Aurora", darkest: 0.001, brightest: 0.267 },
-  { id: "scene:rays", name: "Light", darkest: 0.005, brightest: 0.165 },
-  { id: "scene:candlelight", name: "Candlelight", darkest: 0.003, brightest: 0.14 },
+  { id: "scene:river", name: "River", darkest: 0.004, brightest: 0.278 },
+  { id: "scene:sea", name: "Sea", darkest: 0.007, brightest: 0.387 },
+  { id: "scene:heavens", name: "Heavens", darkest: 0.001, brightest: 0.052 },
+  { id: "scene:aurora", name: "Aurora", darkest: 0.001, brightest: 0.255 },
+  { id: "scene:rays", name: "Light", darkest: 0.005, brightest: 0.153 },
+  { id: "scene:candlelight", name: "Candlelight", darkest: 0.003, brightest: 0.13 },
   { id: "starter:sunrise", name: "Sunrise", darkest: 0.012, brightest: 0.462 },
   { id: "starter:mountains", name: "Mountains", darkest: 0.011, brightest: 0.203 },
   { id: "starter:parchment", name: "Parchment", darkest: 0.466, brightest: 0.733 },
