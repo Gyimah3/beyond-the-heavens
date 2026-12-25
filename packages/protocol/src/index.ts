@@ -1,4 +1,4 @@
-import { alignments, layouts, places } from "@bth/core";
+import { layouts } from "@bth/core";
 import type {
   Age,
   BibleChapter,
@@ -7,7 +7,6 @@ import type {
   LiveCommand,
   LiveState,
   Lesson,
-  Look,
   Picture,
   Presentation,
   PresentationResult,
@@ -20,32 +19,18 @@ import type {
   Theme,
 } from "@bth/core";
 import { z } from "zod";
+import { lookSchema, pictureIdSchema } from "./look";
+import { pageSchema } from "./slides";
 
-const colorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
-const pictureIdSchema = z
-  .string()
-  .regex(
-    /^((scene|starter):[a-z]{1,30}|lesson:[a-z0-9-]{1,60}|[0-9a-f]{64}\.(webp|gif|mp4|webm))$/,
-  );
-
-export const lookSchema = z.object({
-  background: colorSchema,
-  glow: colorSchema.exactOptional(),
-  picture: pictureIdSchema.exactOptional(),
-  dim: z.number().min(0).max(90),
-  color: colorSchema,
-  // Used inside a style. Real font names have none of these characters.
-  font: z.string().regex(/^[^"'\\;{}<>\n]{1,200}$/),
-  size: z.number().min(40).max(160),
-  bold: z.boolean(),
-  capitals: z.boolean(),
-  align: z.enum(alignments),
-  place: z.enum(places),
-  shadow: z.boolean(),
-  outline: z.boolean(),
-  drift: z.boolean(),
-  fade: z.boolean(),
-}) satisfies z.ZodType<Look>;
+export { lookSchema } from "./look";
+export {
+  designSchema,
+  presentationSchema,
+  presentationSlideSchema,
+  slideClipSchema,
+  slideObjectsSchema,
+} from "./slides";
+export type { SlideClip } from "./slides";
 
 export const themeSchema: z.ZodType<Theme> = z.object({
   id: z.string().max(100),
@@ -119,6 +104,8 @@ const slideSchema = z.object({
   heading: z.string().max(2000).exactOptional(),
   image: pictureIdSchema.exactOptional(),
   board: boardSchema.exactOptional(),
+  page: pageSchema.exactOptional(),
+  skipped: z.literal(true).exactOptional(),
 });
 
 const deckSchema = z.object({
@@ -171,23 +158,6 @@ const contentSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("slides"), slides: z.string().max(90), title: partText }),
   z.object({ kind: z.literal("text"), text: z.string().max(100_000), title: partText }),
 ]);
-
-export const presentationSchema: z.ZodType<Presentation> = z.object({
-  id: z.string().min(1).max(90),
-  title: z.string().max(500),
-  slides: z
-    .array(
-      z.object({
-        id: z.string().min(1).max(100),
-        layout: z.enum(layouts),
-        heading: z.string().max(2000),
-        text: z.string().max(20_000),
-        picture: pictureIdSchema.exactOptional(),
-      }),
-    )
-    .max(500),
-  theme: z.string().max(100).exactOptional(),
-});
 
 export const serviceSchema: z.ZodType<Service> = z.object({
   id: z.string().min(1).max(100),

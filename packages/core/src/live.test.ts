@@ -1,7 +1,7 @@
 import * as fc from "fast-check";
-import { expect, test } from "vitest";
+import { describe, expect, test } from "vitest";
 import { applyCommand, currentSlide, initialLiveState } from "./live";
-import type { Deck, LiveCommand } from "./live";
+import type { Deck, LiveCommand, LiveState } from "./live";
 import { plainLook } from "./theme";
 
 const deck: Deck = {
@@ -124,4 +124,57 @@ test("an update changes only what is live, and never uncovers the screen", () =>
   expect(currentSlide(next)?.text).toBe("new");
   expect(applyCommand(live, { type: "update", deck: { ...changed, itemId: "b" } })).toBe(live);
   expect(applyCommand(initialLiveState, { type: "update", deck: changed })).toBe(initialLiveState);
+});
+
+describe("steps of a slide", () => {
+  const page = (steps: number) => ({ width: 960, height: 540, objects: [], steps });
+  const stepped: Deck = {
+    itemId: "s",
+    kind: "slides",
+    title: "",
+    slides: [
+      { id: "a", text: "", look: plainLook, page: page(2) },
+      { id: "b", text: "", look: plainLook, page: page(0), skipped: true },
+      { id: "c", text: "", look: plainLook, page: page(1) },
+    ],
+  };
+  const from = (index = 0) =>
+    applyCommand(initialLiveState, { type: "goLive", deck: stepped, index });
+  const press = (state: LiveState, ...types: ("next" | "previous")[]) =>
+    types.reduce((now, type) => applyCommand(now, { type }), state);
+  const place = ({ index, step }: LiveState) => [index, step];
+
+  test("Next shows the steps first, then the next slide, and passes hidden slides by", () => {
+    expect(place(from())).toEqual([0, 0]);
+    expect(place(press(from(), "next", "next"))).toEqual([0, 2]);
+    expect(place(press(from(), "next", "next", "next"))).toEqual([2, 0]);
+    const end = press(from(2), "next");
+    expect(press(end, "next")).toBe(end);
+  });
+
+  test("Previous takes steps back, and comes to the whole slide before", () => {
+    expect(place(press(from(2), "next", "previous"))).toEqual([2, 0]);
+    expect(place(press(from(2), "previous"))).toEqual([0, 2]);
+    expect(press(from(), "previous")).toEqual(from());
+  });
+
+  test("a hidden slide can still be chosen", () => {
+    expect(place(from(1))).toEqual([1, 0]);
+    expect(place(press(from(1), "next"))).toEqual([2, 0]);
+  });
+
+  test("an update keeps the step that is shown, if it is still there", () => {
+    const shown = press(from(), "next", "next");
+    const shorter = { ...stepped, slides: [{ ...stepped.slides[0]!, page: page(1) }] };
+    expect(place(applyCommand(shown, { type: "update", deck: stepped }))).toEqual([0, 2]);
+    expect(place(applyCommand(shown, { type: "update", deck: shorter }))).toEqual([0, 1]);
+  });
+
+  test("changed slides stay at the slide that the church sees, wherever it is now", () => {
+    const [a, b, c] = stepped.slides;
+    const changed = { ...stepped, slides: [a!, { ...b!, id: "new" }, b!, { ...c!, text: "!" }] };
+    const next = applyCommand(press(from(2), "next"), { type: "update", deck: changed });
+    expect(place(next)).toEqual([3, 1]);
+    expect(currentSlide(next)?.text).toBe("!");
+  });
 });

@@ -1,5 +1,6 @@
 import type { Layout } from "./presentation";
 import type { QuizBoard } from "./quiz";
+import type { Page } from "./slides/page";
 import type { Look } from "./theme";
 
 export interface Slide {
@@ -14,13 +15,17 @@ export interface Slide {
   reference?: string;
   /** The number of the verse, or 22–23 when two are one. */
   verse?: string;
-  /** Only slides that a church made and lessons have these. */
+  /** Only lessons have these. */
   layout?: Layout | "cover" | "story";
   heading?: string;
   /** A picture that belongs to the message, not to the background. */
   image?: string;
   /** A quiz, which draws the whole screen itself. */
   board?: QuizBoard;
+  /** A slide that a church made, with everything in its place. */
+  page?: Page;
+  /** Next and Previous pass it by. It is shown when someone chooses it. */
+  skipped?: true;
 }
 
 export interface Deck {
@@ -33,6 +38,8 @@ export interface Deck {
 export interface LiveState {
   deck: Deck | null;
   index: number;
+  /** How many steps of the slide are shown, such as one point after the other. */
+  step: number;
   cover: "none" | "black" | "logo";
   textHidden: boolean;
   /** The church's own logo, or null for ours. */
@@ -54,6 +61,7 @@ export type LiveCommand =
 export const initialLiveState: LiveState = {
   deck: null,
   index: 0,
+  step: 0,
   cover: "none",
   textHidden: false,
   logo: null,
@@ -75,20 +83,32 @@ export function applyCommand(state: LiveState, command: LiveCommand): LiveState 
       const deck = structuredClone(command.deck);
       const last = deck.slides.length - 1;
       const index = Math.min(Math.max(Math.trunc(command.index) || 0, 0), last);
-      return change({ deck, index, cover: "none", textHidden: false });
+      return change({ deck, index, step: 0, cover: "none", textHidden: false });
     }
     case "update": {
       const { deck } = command;
       if (state.deck?.itemId !== deck.itemId || deck.slides.length === 0) return state;
-      const index = Math.min(state.index, deck.slides.length - 1);
-      return change({ deck: structuredClone(deck), index });
+      const shown = currentSlide(state);
+      // Slides that a church makes can move. Someone may also have deleted the one that is live.
+      const moved = shown?.page ? deck.slides.findIndex(({ id }) => id === shown.id) : -1;
+      const index = moved === -1 ? Math.min(state.index, deck.slides.length - 1) : moved;
+      const step =
+        moved !== -1 || index === state.index
+          ? Math.min(state.step, stepsOf(deck.slides[index]))
+          : 0;
+      return change({ deck: structuredClone(deck), index, step });
     }
-    case "next":
-      return state.deck !== null && state.index < state.deck.slides.length - 1
-        ? change({ index: state.index + 1 })
-        : state;
-    case "previous":
-      return state.index > 0 ? change({ index: state.index - 1 }) : state;
+    case "next": {
+      if (state.step < stepsOf(currentSlide(state))) return change({ step: state.step + 1 });
+      const index = nextIndex(state, 1);
+      return index === null ? state : change({ index, step: 0 });
+    }
+    case "previous": {
+      if (state.step > 0) return change({ step: state.step - 1 });
+      const index = nextIndex(state, -1);
+      // The slide before was complete when the church last saw it.
+      return index === null ? state : change({ index, step: stepsOf(state.deck!.slides[index]) });
+    }
     case "black":
       return change({ cover: state.cover === "black" ? "none" : "black" });
     case "logo":
@@ -103,4 +123,14 @@ export function applyCommand(state: LiveState, command: LiveCommand): LiveState 
 
 export function currentSlide(state: LiveState): Slide | null {
   return state.deck?.slides[state.index] ?? null;
+}
+
+const stepsOf = (slide: Slide | null | undefined) => slide?.page?.steps ?? 0;
+
+/** The slide that Next or Previous leads to, or null at the end. */
+export function nextIndex({ deck, index }: Pick<LiveState, "deck" | "index">, by: 1 | -1) {
+  const slides = deck?.slides ?? [];
+  let next = index + by;
+  while (slides[next]?.skipped) next += by;
+  return slides[next] ? next : null;
 }

@@ -6,6 +6,7 @@ export * from "./presentation";
 export * from "./quiz";
 export * from "./reference";
 export * from "./service";
+export * from "./slides";
 export * from "./song";
 export * from "./text";
 export * from "./theme";
