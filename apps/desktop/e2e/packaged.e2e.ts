@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { _electron, expect } from "@playwright/test";
-import { openOutput, show, stop, test } from "./app";
+import { openOutput, show, stop, test, words } from "./app";
 
 const builds = join(import.meta.dirname, "../dist-dev");
 
@@ -30,7 +30,7 @@ test("the packaged app starts, saves and projects", async ({ folder }) => {
     expect(await electron.evaluate(({ app: main }) => main.isPackaged)).toBe(true);
     const output = await openOutput(app);
     await show(operator, "Amazing grace");
-    await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+    await expect(words(output)).toHaveText("Amazing grace");
     await operator.getByRole("button", { name: "Logo", exact: true }).click();
     const drawn = () =>
       output.locator("img").evaluate((image) => (image as HTMLImageElement).naturalWidth);

@@ -5,7 +5,9 @@ import { channels, projectorChoiceSchema } from "@bth/protocol";
 import type { DisplayInfo } from "@bth/protocol";
 import { en } from "@bth/ui/en";
 import { handleMessages } from "./ipc";
+import { createLookDesk } from "./lookDesk";
 import { Output } from "./output";
+import { allowPictureAddresses, servePictures } from "./pictures";
 import { operatorDisplay } from "./projector";
 import { createSongDesk } from "./songDesk";
 import { openStorage } from "./storage";
@@ -14,6 +16,8 @@ import { createOperatorWindow, lockDownPages } from "./windows";
 
 const testFolder = process.env["BTH_USER_DATA"];
 if (!app.isPackaged && testFolder) app.setPath("userData", testFolder);
+
+allowPictureAddresses();
 
 const x11 = x11Arguments(process.platform, process.env, process.argv);
 if (x11) {
@@ -53,6 +57,7 @@ function start(): void {
     operator?.webContents.send(channels.storageProblem, problem);
   });
   const { settings } = storage;
+  servePictures(storage.looks);
   const savedChoice = projectorChoiceSchema.nullable().safeParse(settings.get("projector"));
 
   const getDisplays = (): DisplayInfo[] => {
@@ -110,6 +115,7 @@ function start(): void {
     saveDraft: (text) => settings.set("draft", text),
     getStorageProblem: storage.problem,
     songs: createSongDesk(storage, () => operator, today),
+    looks: createLookDesk(storage, () => operator),
   });
 
   const askToQuit = async () => {

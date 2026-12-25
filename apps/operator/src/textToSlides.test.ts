@@ -1,8 +1,8 @@
 import { expect, test } from "vitest";
-import { themes } from "@bth/core";
+import { plainLook } from "@bth/core";
 import { textToSlides } from "./textToSlides";
 
-const texts = (text: string) => textToSlides(text, themes.black).map((slide) => slide.text);
+const texts = (text: string) => textToSlides(text, plainLook).map((slide) => slide.text);
 
 test("blank lines separate slides", () => {
   expect(texts("one\nmore\n\ntwo")).toEqual(["one\nmore", "two"]);
@@ -17,9 +17,9 @@ test("empty text has no slides", () => {
 });
 
 test("each slide has its own id", () => {
-  expect(new Set(textToSlides("a\n\na\n\na", themes.black).map((slide) => slide.id)).size).toBe(3);
+  expect(new Set(textToSlides("a\n\na\n\na", plainLook).map((slide) => slide.id)).size).toBe(3);
 });
 
-test("slides wear the theme", () => {
-  expect(textToSlides("a", themes.black)).toEqual([{ id: "1", text: "a", ...themes.black }]);
+test("slides wear the look", () => {
+  expect(textToSlides("a", plainLook)).toEqual([{ id: "1", text: "a", look: plainLook }]);
 });

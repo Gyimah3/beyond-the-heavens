@@ -1,18 +1,19 @@
 import { expect, test } from "vitest";
+import { builtInThemes, plainLook } from "@bth/core";
 import {
   defaultSongSettings,
   liveCommandSchema,
   projectorChoiceSchema,
   songSchema,
   songSettingsSchema,
+  themeSchema,
 } from "./index";
 
 function goLive(slide: { text: string; background: string }, count = 1) {
   const slides = Array.from({ length: count }, (_, i) => ({
     id: `${i}`,
-    color: "#ffffff",
-    font: "clear",
-    ...slide,
+    text: slide.text,
+    look: { ...plainLook, background: slide.background },
   }));
   return { type: "goLive", index: 0, deck: { itemId: "a", kind: "text", title: "", slides } };
 }
@@ -72,11 +73,20 @@ test("a song needs a title and words, and known section names", () => {
   expect(valid({ order: ["<b>"] })).toBe(false);
 });
 
-test("song settings accept only looks that exist", () => {
+test("song settings from before there was a logo still work", () => {
+  const { logo: _logo, ...older } = defaultSongSettings;
+  expect(songSettingsSchema.parse(older)).toEqual(defaultSongSettings);
+  expect(songSettingsSchema.safeParse({ ...older, lines: 0 }).success).toBe(false);
+});
+
+test("a look can hold nothing that reaches outside the app", () => {
   const valid = (part: object) =>
-    songSettingsSchema.safeParse({ ...defaultSongSettings, ...part }).success;
-  expect(valid({})).toBe(true);
-  expect(valid({ theme: "wine", font: "serif", lines: 2 })).toBe(true);
-  expect(valid({ theme: "neon" })).toBe(false);
-  expect(valid({ lines: 0 })).toBe(false);
+    themeSchema.safeParse({ id: "a", name: "A", look: { ...plainLook, ...part } }).success;
+  for (const theme of builtInThemes) expect(themeSchema.safeParse(theme).success).toBe(true);
+  expect(valid({ font: "Gill Sans MT", picture: `${"a".repeat(64)}.webp` })).toBe(true);
+  expect(valid({ font: 'x"; background: url(http://x)' })).toBe(false);
+  expect(valid({ picture: "../../secret" })).toBe(false);
+  expect(valid({ picture: "https://example.com/a.webp" })).toBe(false);
+  expect(valid({ color: "red" })).toBe(false);
+  expect(valid({ dim: 100 })).toBe(false);
 });

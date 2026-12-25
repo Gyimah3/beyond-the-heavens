@@ -5,7 +5,7 @@ import type { AddressInfo } from "node:net";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { chromium, expect, test } from "@playwright/test";
-import { quickText } from "./app";
+import { quickText, words } from "./app";
 
 /** Drives the released program as a person gets it. Set BTH_PROGRAM to its full path. */
 const program = process.env["BTH_PROGRAM"];
@@ -36,7 +36,7 @@ test("the installed app starts and projects", async () => {
     await operator.getByLabel("Projector").selectOption("window");
     const output = await opening;
     await operator.getByRole("button", { name: "Go Live" }).click();
-    await expect(output.getByTestId("slide-text")).toHaveText("Amazing grace");
+    await expect(words(output)).toHaveText("Amazing grace");
     await browser!.close();
   } finally {
     const exited = new Promise((resolve) => {

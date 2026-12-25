@@ -243,7 +243,7 @@ legend {
 
 nav {
   display: grid;
-  grid-template-columns: repeat(3, auto);
+  grid-template-columns: repeat(4, auto);
   gap: 0.4rem;
 }
 
@@ -275,23 +275,154 @@ nav .new {
   border: 0;
 }
 
+.settings select {
+  width: 100%;
+  min-width: 0;
+}
+
 .settings legend {
   margin-bottom: 0.35rem;
 }
 
-.settings fieldset button {
+.looks {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  gap: 0.8rem;
+  min-height: 0;
+}
+
+.library .choice {
+  grid-template-columns: 1fr 1fr;
+}
+
+.library .three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.choice button {
+  padding: 0 0.3rem;
+}
+
+legend {
+  padding: 0;
+  margin-bottom: 0.35rem;
+}
+
+.thumbnails,
+.pictures {
+  display: grid;
+  grid-auto-rows: max-content;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
+  gap: 0.6rem;
+  margin: 0 -0.5rem;
+  padding: 0.3rem 0.5rem;
+  overflow: auto;
+}
+
+.pictures {
+  grid-template-columns: repeat(4, 1fr);
+  gap: 0.4rem;
+  max-height: 9.5rem;
+}
+
+.thumbnail {
+  display: block;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 5px;
+  pointer-events: none;
+}
+
+:is(.thumbnails > button, .pictures button) {
+  min-width: 0;
+  min-height: 0;
+  padding: 0.25rem;
+  line-height: 1.3;
+}
+
+.thumbnails > button > span:last-child {
+  display: block;
+  padding: 0.25rem 0.1rem 0;
+  overflow: hidden;
+  font-size: 0.9rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.thumbnails > :is(fieldset, small, .quiet) {
+  grid-column: 1 / -1;
+}
+
+.pictures .same {
+  font-size: 0.8rem;
+}
+
+:is(.thumbnails > button, .pictures button)[aria-pressed="true"] {
+  outline: 2px solid var(--focus);
+}
+
+:is(.thumbnails, .pictures) button:focus-visible {
+  outline: 3px solid var(--focus);
+}
+
+.look-actions {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.colors,
+.checks {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem 0.8rem;
+}
+
+.colors label,
+.check {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
+  min-height: 2.2rem;
+  font-weight: 400;
 }
 
-.settings i {
-  width: 1.9rem;
-  height: 1.1rem;
-  border: 1px solid var(--line);
-  border-radius: 3px;
+.library input[type="color"] {
+  flex: none;
+  width: 3rem;
+  min-height: 2.2rem;
+  padding: 0.15rem;
 }
 
+.library input[type="checkbox"] {
+  flex: none;
+  width: 1.15rem;
+  min-height: 1.15rem;
+  margin: 0;
+  accent-color: var(--selected);
+}
+
+.library input[type="range"] {
+  min-height: 1.8rem;
+  padding: 0;
+  accent-color: var(--focus);
+}
+
+.warning {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--gold-text);
+  font-weight: 600;
+}
+
+.look-editor .fields {
+  grid-template-rows: none;
+  align-content: start;
+}
+
+.look-editor,
 .song-editor {
   display: grid;
   grid-row: 1 / -1;
@@ -325,6 +456,11 @@ details[open] {
 summary {
   padding: 0.3rem 0;
   cursor: pointer;
+}
+
+.actions button {
+  padding: 0 0.3rem;
+  white-space: nowrap;
 }
 
 .actions {
@@ -584,7 +720,19 @@ kbd {
 }
 
 @media (width < 1000px), (height < 620px) {
+  nav {
+    grid-template-columns: 1fr 1fr;
+  }
+
   nav button {
+    font-size: 0.9rem;
+  }
+
+  .pictures {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .actions button {
     font-size: 0.9rem;
   }
 

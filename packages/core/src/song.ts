@@ -1,5 +1,5 @@
 import type { Slide } from "./live";
-import type { Theme } from "./theme";
+import type { Look } from "./theme";
 
 export interface SongSection {
   /** As in OpenLyrics: v1 for verse 1, c for chorus, then p, b, i, e and o. */
@@ -23,6 +23,8 @@ export interface Song {
   /** Section names in the order they are sung. Empty means the usual order. */
   order: string[];
   numbers: SongNumber[];
+  /** The id of its own theme. Without one it follows the church's theme. */
+  theme?: string;
 }
 
 /** The first word is the one we write. */
@@ -146,15 +148,15 @@ export function playOrder({ sections, order }: Pick<Song, "sections" | "order">)
   });
 }
 
-export function songSlides(song: Song, look: { theme: Theme; lines: number }): Slide[] {
-  const { theme, lines } = look;
+export function songSlides(song: Song, options: { look: Look; lines: number }): Slide[] {
+  const { look, lines } = options;
   const slides = playOrder(song).flatMap((name, position) => {
     const text = song.sections.find((section) => section.name === name)?.text ?? "";
     return splitEvenly(text.split("\n"), Math.max(1, lines)).map((part, index): Slide => ({
       id: `${position + 1}.${index + 1}`,
       section: name,
       text: part.join("\n"),
-      ...theme,
+      look,
     }));
   });
   const footer = rights(song);

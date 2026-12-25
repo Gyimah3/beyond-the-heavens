@@ -2,14 +2,15 @@ import * as fc from "fast-check";
 import { expect, test } from "vitest";
 import { applyCommand, currentSlide, initialLiveState } from "./live";
 import type { Deck, LiveCommand } from "./live";
+import { plainLook } from "./theme";
 
 const deck: Deck = {
   itemId: "a",
   kind: "text",
   title: "T",
   slides: [
-    { id: "1", text: "one", background: "#000000", color: "#ffffff", font: "clear" },
-    { id: "2", text: "two", background: "#000000", color: "#ffffff", font: "clear" },
+    { id: "1", text: "one", look: plainLook },
+    { id: "2", text: "two", look: plainLook },
   ],
 };
 const live = applyCommand(initialLiveState, { type: "goLive", deck, index: 0 });
@@ -66,6 +67,14 @@ test("clear toggles text only", () => {
   expect(cleared.textHidden).toBe(true);
   expect(currentSlide(cleared)?.text).toBe("one");
   expect(applyCommand(cleared, { type: "clear" }).textHidden).toBe(false);
+});
+
+test("logo shows the church's own logo, or ours", () => {
+  const own = applyCommand(live, { type: "logo", picture: "mine.webp" });
+  expect(own).toMatchObject({ cover: "logo", logo: "mine.webp" });
+  const off = applyCommand(own, { type: "logo" });
+  expect(off.cover).toBe("none");
+  expect(applyCommand(off, { type: "logo" })).toMatchObject({ cover: "logo", logo: null });
 });
 
 test("goLive removes black, logo and clear", () => {

@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "@playwright/test";
 import type { ElectronApplication, Page } from "@playwright/test";
-import { openOutput, show, stop, test } from "./app";
+import { openOutput, show, stop, test, words } from "./app";
 
 const search = (page: Page) => page.getByLabel("Search songs");
 const option = (page: Page, name: string | RegExp) =>
@@ -20,7 +20,7 @@ test("a hymn goes from search to the projector with only the keyboard", async ({
   const app = await launch();
   const { operator } = app;
   const output = await openOutput(app);
-  const text = output.getByTestId("slide-text");
+  const text = words(output);
 
   await operator.locator("body").press("/");
   await expect(search(operator)).toBeFocused();
@@ -49,9 +49,9 @@ test("a clicker still moves the slides while the cursor is in the search box", a
   await show(app.operator, "one\n\ntwo");
   await search(app.operator).fill("grace");
   await search(app.operator).press("PageDown");
-  await expect(output.getByTestId("slide-text")).toHaveText("two");
+  await expect(words(output)).toHaveText("two");
   await expect(option(app.operator, /Grace/)).toBeVisible();
-  await expect(output.getByTestId("slide-text")).toHaveText("two");
+  await expect(words(output)).toHaveText("two");
 });
 
 test("a new song is previewed while typing, saved, found and still there next time", async ({
@@ -66,7 +66,7 @@ test("a new song is previewed while typing, saved, found and still there next ti
   await operator.getByLabel("Title").fill("River of Light");
   await button(operator, "Save").click();
   await button(operator, "Go Live").click();
-  await expect(output.getByTestId("slide-text")).toHaveText("River one");
+  await expect(words(output)).toHaveText("River one");
   await stop(first.electron);
 
   const second = await launch();
@@ -82,7 +82,7 @@ test("editing a live song does not change the projector", async ({ launch }) => 
   await search(operator).fill("amazing grace");
   await option(operator, "Amazing Grace").click();
   await button(operator, "Go Live").click();
-  await expect(output.getByTestId("slide-text")).toContainText("Amazing grace!");
+  await expect(words(output)).toContainText("Amazing grace!");
 
   await button(operator, "Edit song").click();
   await operator.getByLabel("Words").fill("Changed words");
@@ -94,7 +94,7 @@ test("editing a live song does not change the projector", async ({ launch }) => 
   await operator.getByLabel("Words").fill("Changed words");
   await button(operator, "Save").click();
   await expect(operator.getByTestId("preview")).toContainText("Changed words");
-  await expect(output.getByTestId("slide-text")).toContainText("Amazing grace!");
+  await expect(words(output)).toContainText("Amazing grace!");
 });
 
 test("a deleted song can be brought back", async ({ launch }) => {
@@ -132,11 +132,12 @@ test("a look and the lines on a slide change the next song, not the live one", a
   await search(operator).fill("205");
   await option(operator, /Blessed Assurance/).click();
   await button(operator, "Go Live").click();
-  const slide = output.getByTestId("slide");
+  const slide = output.locator(".backdrop").last();
   await expect(slide).toHaveCSS("background-color", "rgb(10, 22, 50)");
 
-  await button(operator, "Settings").click();
+  await operator.getByRole("button", { name: "Look", exact: true }).click();
   await button(operator, "Plain black").click();
+  await button(operator, "Settings").click();
   await operator.getByLabel("Most lines on a slide").selectOption("2");
   await expect(operator.getByRole("list", { name: "Slides" }).getByRole("listitem")).toHaveCount(
     12,

@@ -118,3 +118,8 @@ export function crash(electron: ElectronApplication, title: string): Promise<voi
     await gone;
   }, title);
 }
+
+/** The words on a screen. While slides melt into each other, the old ones are still there too. */
+export function words(on: Page | Locator): Locator {
+  return on.locator('.layer[aria-hidden="false"]').getByTestId("slide-text");
+}

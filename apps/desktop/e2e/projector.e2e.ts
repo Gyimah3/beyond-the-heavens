@@ -1,6 +1,6 @@
 import { expect } from "@playwright/test";
 import type { ElectronApplication } from "@playwright/test";
-import { openOutput, show, test } from "./app";
+import { openOutput, show, test, words } from "./app";
 import { pretend } from "./screens";
 
 const outputTitle = "Beyond Worship: Projector";
@@ -83,9 +83,9 @@ test("words that were hidden never flash up again", async ({ launch }) => {
   const output = await openOutput(app);
   const press = (name: string) => app.operator.getByRole("button", { name, exact: true }).click();
   await show(app.operator, "old verse\n\nnew verse");
-  await expect(output.getByTestId("slide-text")).toHaveText("old verse");
+  await expect(words(output)).toHaveText("old verse");
   await press("Black");
-  await expect(output.getByTestId("slide-text")).toHaveCount(0);
+  await expect(words(output)).toHaveCount(0);
   await output.evaluate(() => {
     const seen = globalThis as unknown as { seen: string[] };
     seen.seen = [];
@@ -97,7 +97,7 @@ test("words that were hidden never flash up again", async ({ launch }) => {
   await press("Black");
   await app.operator.getByRole("button", { name: /^Slide 2/ }).click();
   await press("Go Live");
-  await expect(output.getByTestId("slide-text")).toHaveText("new verse");
+  await expect(words(output)).toHaveText("new verse");
   const seen = await output.evaluate(() => (globalThis as unknown as { seen: string[] }).seen);
   expect(seen.length).toBeGreaterThan(0);
   expect(seen.join("|")).not.toContain("old verse");

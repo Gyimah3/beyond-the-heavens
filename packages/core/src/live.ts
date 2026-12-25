@@ -1,8 +1,9 @@
-import type { Theme } from "./theme";
+import type { Look } from "./theme";
 
-export interface Slide extends Theme {
+export interface Slide {
   id: string;
   text: string;
+  look: Look;
   /** The part of a song it belongs to, such as v1. */
   section?: string;
   /** A small line at the bottom, for the rights of a song. */
@@ -21,6 +22,8 @@ export interface LiveState {
   index: number;
   cover: "none" | "black" | "logo";
   textHidden: boolean;
+  /** The church's own logo, or null for ours. */
+  logo: string | null;
   /** Rises with every change, so a screen can ignore state older than what it shows. */
   revision: number;
 }
@@ -31,13 +34,14 @@ export type LiveCommand =
   | { type: "previous" }
   | { type: "black" }
   | { type: "clear" }
-  | { type: "logo" };
+  | { type: "logo"; picture?: string };
 
 export const initialLiveState: LiveState = {
   deck: null,
   index: 0,
   cover: "none",
   textHidden: false,
+  logo: null,
   revision: 0,
 };
 
@@ -65,8 +69,12 @@ export function applyCommand(state: LiveState, command: LiveCommand): LiveState 
     case "previous":
       return state.index > 0 ? change({ index: state.index - 1 }) : state;
     case "black":
+      return change({ cover: state.cover === "black" ? "none" : "black" });
     case "logo":
-      return change({ cover: state.cover === command.type ? "none" : command.type });
+      // Turning it off keeps the picture, so the logo does not change on its way out.
+      return state.cover === "logo"
+        ? change({ cover: "none" })
+        : change({ cover: "logo", logo: command.picture ?? null });
     case "clear":
       return change({ textHidden: !state.textHidden });
   }

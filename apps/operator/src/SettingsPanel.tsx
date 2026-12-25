@@ -1,7 +1,6 @@
-import { fontNames, themes } from "@bth/core";
-import type { FontName, ThemeName } from "@bth/core";
 import type { SongSettings } from "@bth/protocol";
-import { en } from "@bth/ui";
+import { en, Screen } from "@bth/ui";
+import { AddPicture } from "./LooksPanel";
 
 const lineChoices = [2, 3, 4, 5, 6, 8];
 
@@ -9,6 +8,8 @@ interface SettingsPanelProps {
   settings: SongSettings;
   profiles: { id: string; name: string }[];
   onChange: (settings: SongSettings) => void;
+  adding: boolean;
+  onLogo: (file: File) => void;
   onImport: () => void;
   onExport: () => void;
 }
@@ -34,36 +35,27 @@ export function SettingsPanel(props: SettingsPanelProps) {
         <small id="church-hint">{en.churchHint}</small>
       </p>
       <fieldset>
-        <legend>{en.theme}</legend>
-        {(Object.keys(themes) as ThemeName[]).map((name) => (
+        <legend>{en.churchLogo}</legend>
+        <span className="thumbnail">
+          <Screen slide={null} cover="logo" logo={settings.logo} still />
+        </span>
+        <AddPicture
+          busy={props.adding}
+          label={en.chooseLogo}
+          accept="image/*"
+          onAdd={props.onLogo}
+        />
+        {settings.logo && (
           <button
-            key={name}
             type="button"
-            aria-pressed={settings.theme === name}
-            onClick={() => onChange({ ...settings, theme: name })}
+            className="quiet"
+            onClick={() => onChange({ ...settings, logo: null })}
           >
-            <i aria-hidden="true" style={{ background: themes[name].background }} />
-            {en.themeNames[name]}
+            {en.doveLogo}
           </button>
-        ))}
+        )}
+        <small>{en.churchLogoHint}</small>
       </fieldset>
-      <p>
-        <label htmlFor="font">{en.font}</label>
-        <select
-          id="font"
-          value={settings.font ?? ""}
-          onChange={(event) => {
-            onChange({ ...settings, font: (event.target.value || null) as FontName | null });
-          }}
-        >
-          <option value="">{en.fontOfTheme}</option>
-          {fontNames.map((name) => (
-            <option key={name} value={name}>
-              {en.fontNames[name]}
-            </option>
-          ))}
-        </select>
-      </p>
       <p>
         <label htmlFor="lines">{en.lines}</label>
         <select
