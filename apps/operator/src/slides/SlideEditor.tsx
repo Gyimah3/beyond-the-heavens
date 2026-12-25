@@ -616,8 +616,8 @@ function useThrottled(onChange: (doc: Presentation) => void) {
   }, []);
   const keep = useCallback(
     (doc: Presentation) => {
+      if (!waiting.current) setIsKept(false);
       waiting.current = doc;
-      setIsKept(false);
       timer.current ??= setTimeout(flush, SAVE_EVERY);
     },
     [flush],

@@ -81,6 +81,14 @@ test("typing goes on where the caret is, and Backspace works over lines", async 
   await expect(title).toHaveText(["Real love never, ever fails"]);
 });
 
+test("no letter is lost, however fast someone types", async ({ launch }) => {
+  const { operator } = await launch();
+  await beginSlides(operator, "Fast");
+  const words = "The words keep coming very quickly here ".repeat(8).trim();
+  await write(operator, "Click to add a title", words);
+  await expect(objects(operator).first()).toHaveText(words);
+});
+
 test("a shape is drawn, moved, resized, turned and copied, and all of it can be undone", async ({
   launch,
 }) => {

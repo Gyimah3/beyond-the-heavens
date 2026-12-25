@@ -87,6 +87,7 @@ interface EditorOptions {
   onChange: (presentation: Presentation) => void;
 }
 
+const noStyle: RunChange = {};
 const nextId = () => crypto.randomUUID();
 
 const clean = (state: EditorState): EditorState => {
@@ -165,7 +166,8 @@ export function useEditor(options: EditorOptions) {
   );
   const chosen = slide?.objects.filter(({ id }) => state.objects.includes(id)) ?? [];
 
-  const [pending, setPending] = useState<RunChange>({});
+  const [pending, setPending] = useState(noStyle);
+  const forgetPending = useCallback(() => setPending(noStyle), []);
 
   const onSlide = useCallback(
     (how: (slide: PresentationSlide) => PresentationSlide, what?: string) =>
@@ -185,7 +187,7 @@ export function useEditor(options: EditorOptions) {
   /** Ends typing. A text box without words goes away with it. */
   const stopTyping = useCallback(
     (then: (before: EditorState) => EditorState = (before) => before) => {
-      setPending({});
+      forgetPending();
       change((before) => {
         const { typing: ended } = before;
         if (!ended) return then(before);
@@ -201,7 +203,7 @@ export function useEditor(options: EditorOptions) {
         return then({ ...next, doc: without });
       });
     },
-    [change],
+    [change, forgetPending],
   );
 
   const select = (objects: string[]) => stopTyping((before) => ({ ...before, objects }));
@@ -250,11 +252,11 @@ export function useEditor(options: EditorOptions) {
     pending,
     isList: (index) => drawnWords?.paragraphs[index]?.marker !== undefined,
     onChange: (next, selection, what) => {
-      setPending({});
+      forgetPending();
       writeWords(next, selection, what);
     },
     onSelect: (selection) => {
-      setPending({});
+      forgetPending();
       change((before) =>
         before.typing ? { ...before, typing: { ...before.typing, selection } } : before,
       );
@@ -403,7 +405,7 @@ export function useEditor(options: EditorOptions) {
     addSlides,
     released,
     undo: () => {
-      setPending({});
+      forgetPending();
       put(undo(latest.current));
     },
     redo: () => put(redo(latest.current)),
