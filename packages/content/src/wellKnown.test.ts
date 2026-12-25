@@ -14,6 +14,15 @@ describe("the hymns that many churches share", () => {
     "There Is a Green Hill Far Away",
     "Breathe on Me, Breath of God",
     "Jesus Shall Reign Where'er the Sun",
+    "Joyful, Joyful, We Adore Thee",
+    "And Can It Be?",
+    "Be Still, My Soul",
+    "Christ, Whose Glory Fills the Skies",
+    "Like a River Glorious",
+    "Be Thou My Vision",
+    "Were You There?",
+    "Lord of the Sabbath and Its Light",
+    "Hear Our Prayer, O Lord",
   ])("%s is there", (title) => {
     expect(book.songs.map((song) => song.title)).toContain(title);
   });
@@ -44,6 +53,19 @@ describe("the hymns that many churches share", () => {
       [],
     );
     expect(sections.filter(({ text }) => lines(text).length < 2)).toEqual([]);
+  });
+
+  // Some words in these are younger than the hymn, or nobody could show us how old they are.
+  test.each([
+    "And Have the Bright Immensities",
+    "Draw Us in the Spirit's Tether",
+    "O God of Light",
+    "This Little Light of Mine",
+    "If You But Trust in God to Guide You",
+    "Jesus, Guide Our Way",
+    "Eternal Love, We Have No Good",
+  ])("%s stays out until its rights are clear", (title) => {
+    expect(book.songs.map((song) => song.title)).not.toContain(title);
   });
 
   test("a chorus follows every verse", () => {
