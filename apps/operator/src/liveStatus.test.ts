@@ -22,6 +22,7 @@ test("a missing projector matters more than a black screen", () => {
   expect(liveStatus(black, { ...projector, output: "disconnected" })).toBe(
     "Projector is not connected",
   );
+  expect(liveStatus(black, { ...projector, output: "blocked" })).toBe("Projector is waiting");
 });
 
 test("names the logo and hidden words", () => {

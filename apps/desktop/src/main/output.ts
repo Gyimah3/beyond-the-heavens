@@ -1,4 +1,4 @@
-import { powerSaveBlocker, screen } from "electron";
+import { app, powerSaveBlocker, screen } from "electron";
 import type { BrowserWindow } from "electron";
 import type { DisplayInfo, ProjectorChoice, ProjectorStatus } from "@bth/protocol";
 import { canChoose, placeOutput } from "./projector";
@@ -44,7 +44,9 @@ export class Output {
 
   /** Call after screens change. */
   update(): void {
-    const placement = placeOutput(this.#options.getDisplays(), this.#choice);
+    const displays = this.#options.getDisplays();
+    const placement = placeOutput(displays, this.#choice);
+    if ("displayId" in placement) this.#follow(displays, placement.displayId);
     const placed = placement.mode === "fullscreen" ? `${placement.displayId}` : placement.mode;
     if (placed !== this.#placed) {
       this.#placed = placed;
@@ -65,9 +67,21 @@ export class Output {
     this.#fill();
   }
 
+  /** A replugged projector can have a new id, so remember it as it is now. */
+  #follow(displays: DisplayInfo[], displayId: number): void {
+    const display = displays.find(({ id }) => id === displayId);
+    if (!display) return;
+    const { id, label, width, height } = display;
+    this.#choice = { type: "display", id, label, width, height };
+  }
+
   #open(fullscreen: boolean): void {
     const window = createOutputWindow(fullscreen ? this.#bounds() : null);
     this.#window = window;
+    // macOS hides every window of an app at once, which would show the desktop to the church.
+    window.on("hide", () => {
+      if (process.platform === "darwin" && this.#window === window) app.show();
+    });
     window.on("closed", () => {
       // Closed by the operator, not by us: treat it as turning the projector off.
       if (this.#window !== window) return;

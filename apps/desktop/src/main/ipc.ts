@@ -13,7 +13,7 @@ interface IpcOptions {
   send: (command: LiveCommand) => void;
   getDraft: () => string;
   saveDraft: (text: string) => void;
-  storageProblem: StorageProblem | null;
+  getStorageProblem: () => StorageProblem | null;
 }
 
 const draftSchema = z.string().max(1_000_000);
@@ -51,5 +51,5 @@ export function handleMessages(options: IpcOptions): void {
   );
   handle(channels.getDraft, operatorOnly, options.getDraft);
   handle(channels.saveDraft, operatorOnly, (value) => options.saveDraft(draftSchema.parse(value)));
-  handle(channels.storageProblem, operatorOnly, () => options.storageProblem);
+  handle(channels.getStorageProblem, operatorOnly, options.getStorageProblem);
 }

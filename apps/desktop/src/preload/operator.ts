@@ -13,7 +13,8 @@ const bridge: OperatorBridge = {
   chooseProjector: (choice) => ipcRenderer.invoke(channels.chooseProjector, choice),
   getDraft: () => ipcRenderer.invoke(channels.getDraft),
   saveDraft: (text) => ipcRenderer.invoke(channels.saveDraft, text),
-  getStorageProblem: () => ipcRenderer.invoke(channels.storageProblem),
+  getStorageProblem: () => ipcRenderer.invoke(channels.getStorageProblem),
+  onStorageProblem: (listener) => listen(channels.storageProblem, listener),
 };
 
 contextBridge.exposeInMainWorld("bth", bridge);

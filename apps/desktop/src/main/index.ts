@@ -1,5 +1,5 @@
 import { app, dialog, Menu, screen } from "electron";
-import type { BrowserWindow } from "electron";
+import type { BrowserWindow, MenuItemConstructorOptions } from "electron";
 import { applyCommand, initialLiveState } from "@bth/core";
 import { channels, projectorChoiceSchema } from "@bth/protocol";
 import type { DisplayInfo } from "@bth/protocol";
@@ -22,22 +22,30 @@ if (app.requestSingleInstanceLock()) {
 
 function start(): void {
   lockDownPages();
+  // The usual menu has Hide (Cmd+H), which would also hide the projector.
+  const macMenu: MenuItemConstructorOptions = {
+    label: app.name,
+    submenu: [{ role: "about" }, { type: "separator" }, { role: "quit" }],
+  };
   Menu.setApplicationMenu(
     Menu.buildFromTemplate([
-      ...(process.platform === "darwin" ? [{ role: "appMenu" as const }] : []),
+      ...(process.platform === "darwin" ? [macMenu] : []),
       { role: "editMenu" },
       { role: "windowMenu" },
     ]),
   );
 
-  const today = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD, local time
-  const { settings, problem, close } = openStorage(app.getPath("userData"), today);
-  const savedChoice = projectorChoiceSchema.nullable().safeParse(settings.get("projector"));
-
   let live = initialLiveState;
   let operator: BrowserWindow | null = null;
   let mayQuit = false;
   let asking = false;
+
+  const today = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD, local time
+  const storage = openStorage(app.getPath("userData"), today, (problem) => {
+    operator?.webContents.send(channels.storageProblem, problem);
+  });
+  const { settings } = storage;
+  const savedChoice = projectorChoiceSchema.nullable().safeParse(settings.get("projector"));
 
   const getDisplays = (): DisplayInfo[] => {
     const operatorAt = operator && screen.getDisplayMatching(operator.getBounds()).id;
@@ -55,7 +63,10 @@ function start(): void {
     getDisplays,
     onChange: (status) => {
       // A window on this screen is for practice. Only a real projector comes back by itself.
-      settings.set("projector", status.choice?.type === "display" ? status.choice : null);
+      // Quitting closes the projector window too, but that is not a choice to forget.
+      if (!mayQuit) {
+        settings.set("projector", status.choice?.type === "display" ? status.choice : null);
+      }
       operator?.webContents.send(channels.projector, status);
     },
   });
@@ -77,7 +88,7 @@ function start(): void {
       return typeof draft === "string" ? draft : "";
     },
     saveDraft: (text) => settings.set("draft", text),
-    storageProblem: problem,
+    getStorageProblem: storage.problem,
   });
 
   const askToQuit = async () => {
@@ -112,13 +123,21 @@ function start(): void {
     app.quit();
   });
   app.on("before-quit", guard);
-  app.on("will-quit", close);
+  app.on("will-quit", storage.close);
   app.on("second-instance", () => {
     if (operator?.isMinimized()) operator.restore();
     operator?.focus();
   });
 
   const update = () => output.update();
+  let settling: NodeJS.Timeout | undefined;
+  const afterMove = () => {
+    clearTimeout(settling);
+    settling = setTimeout(update, 300);
+  };
+  operator.on("move", afterMove);
+  operator.on("resize", afterMove);
+  operator.on("closed", () => clearTimeout(settling));
   screen.on("display-added", update);
   screen.on("display-removed", update);
   screen.on("display-metrics-changed", update);

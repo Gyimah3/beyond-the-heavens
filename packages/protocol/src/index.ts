@@ -49,10 +49,10 @@ export interface DisplayInfo {
 export interface ProjectorStatus {
   displays: DisplayInfo[];
   choice: ProjectorChoice | null;
-  output: "on" | "off" | "disconnected";
+  output: "on" | "off" | "disconnected" | "blocked";
 }
 
-export type StorageProblem = "damaged" | "newer" | "unavailable";
+export type StorageProblem = "damaged" | "newer" | "unavailable" | "notSaving";
 
 /** Raise `version` and keep old methods when this changes, so mixed versions can still talk. */
 export interface LiveBridge {
@@ -74,6 +74,7 @@ export interface OperatorBridge extends LiveBridge {
   getDraft: () => Promise<string>;
   saveDraft: (text: string) => Promise<void>;
   getStorageProblem: () => Promise<StorageProblem | null>;
+  onStorageProblem: (listener: (problem: StorageProblem | null) => void) => () => void;
 }
 
 export { channels } from "./channels";

@@ -16,6 +16,7 @@ export const en = {
   windowSees: "Showing in a window",
   projectorIsOff: "Projector is off",
   projectorIsMissing: "Projector is not connected",
+  projectorIsBlocked: "Projector is waiting",
   screenIsBlack: "Screen is black",
   screenIsLogo: "Showing the logo",
   textIsHidden: "Words are hidden",
@@ -38,6 +39,8 @@ export const en = {
   notConnected: "not connected",
   projectorDisconnected:
     "The projector is not connected. Check its cable and power. Your slide returns by itself.",
+  projectorBlocked:
+    "This window is on the projector screen. Move it to your own screen and your slide returns by itself.",
   couldNotChoose: "That screen could not be used. Choose another one.",
   couldNotShow: "That text is too long to show. Split it into smaller parts and try again.",
 
@@ -47,6 +50,9 @@ export const en = {
     "Your saved data comes from a newer version of this app. Update the app to use it. You can still project, but changes will not be saved.",
   storageUnavailable:
     "Your saved data could not be opened. You can still project, but changes will not be saved.",
+
+  storageNotSaving:
+    "Your changes are not being saved. Your disk may be full. You can still project.",
 
   quitWhileLive: "The projector is on. Quit and turn it off?",
   keepProjecting: "Keep Projecting",

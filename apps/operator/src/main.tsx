@@ -18,7 +18,7 @@ createRoot(document.querySelector("#root")!).render(
       bridge={bridge}
       savedDraft={savedDraft}
       savedProjector={savedProjector}
-      storageProblem={storageProblem}
+      savedStorageProblem={storageProblem}
     />
   </StrictMode>,
 );

@@ -9,5 +9,6 @@ export const channels = {
   chooseProjector: "projector:choose",
   getDraft: "draft:get",
   saveDraft: "draft:save",
+  getStorageProblem: "storage:get-problem",
   storageProblem: "storage:problem",
 } as const;

@@ -9,6 +9,7 @@ module.exports = {
   ...release,
   appId: `${release.appId}.dev`,
   productName: `${release.productName} Dev`,
+  linux: { ...release.linux, executableName: "beyond-worship-dev" },
   directories: { output: "dist-dev" },
   electronFuses: { ...release.electronFuses, enableNodeCliInspectArguments: true },
 };

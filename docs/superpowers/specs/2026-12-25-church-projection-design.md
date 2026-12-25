@@ -111,12 +111,27 @@ Version 1 builds only rules 1 to 4. Nothing else in this table is built early.
 │ 3 Scripture      ├────────────────┴────────────────┤
 │ 4 Sermon slides  │  GO LIVE   BLACK   CLEAR   LOGO │
 ├──────────────────┴─────────────────────────────────┤
-│ Songs │ Bible │ Media │ Slides      Search: ____   │
+│ Search everything: ______________________________  │
+│ All │ Songs │ Bible │ Media │ Slides               │
 └────────────────────────────────────────────────────┘
 ```
 
 - Selecting an item changes Preview only. Go Live or Enter sends it.
 - Right, Down, Space or Page Down: next. Left, Up or Page Up: previous. B: black. C: clear text, keep background. L: logo. Shortcuts are ignored while typing. Presentation clickers send Page Up and Page Down.
+- **One search box for everything** (added 2026-12-25). The operator never picks a section first. The tabs only narrow the results.
+
+  | Typed | First result |
+  |---|---|
+  | `john 3 16` | The verse, ready to preview |
+  | `295` | Hymn 295 in the church's first hymnal, then other hymnals |
+  | `amazing gr` | Songs by title, then by lyrics |
+  | `for god so loved` | Verses and songs holding those words |
+
+- Search works offline, shows results while typing, ignores accents, and forgives small spelling mistakes.
+- `/` or Ctrl+F (Cmd+F) jumps to search. Up and Down move through results, Enter previews, Enter again goes live. Escape returns the keys to the live slides.
+- Switching tabs, searching or browsing never changes the projector, and never loses the operator's place in the service.
+- Recent items stay one click away, and any result can be added to the service order.
+- Every later module that shows something on screen joins the same search and the same Preview and Go Live steps.
 - Editing an item that is live does not change the projector until it is sent again.
 
 ### Church profile

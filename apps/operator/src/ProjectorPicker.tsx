@@ -26,7 +26,14 @@ export function ProjectorPicker({ status, onChoose }: ProjectorPickerProps) {
   return (
     <label className="picker">
       {en.projector}
-      <select value={selectedValue(status)} onChange={(event) => choose(event.target.value)}>
+      <select
+        value={selectedValue(status)}
+        onChange={(event) => {
+          choose(event.target.value);
+          // Gives the keyboard back to the slides.
+          event.target.blur();
+        }}
+      >
         <option value="off">{en.projectorOff}</option>
         {displays.map((display) => (
           <option key={display.id} value={display.id} disabled={display.hasOperator}>

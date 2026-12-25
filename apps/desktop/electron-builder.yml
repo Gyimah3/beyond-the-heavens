@@ -42,6 +42,7 @@ nsis:
   oneClick: true
   perMachine: false
 linux:
+  executableName: beyond-worship
   category: AudioVideo
   maintainer: Beyond the Heavens contributors
   target: [AppImage, deb]

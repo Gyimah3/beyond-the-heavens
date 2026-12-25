@@ -3,7 +3,8 @@ import type { DisplayInfo, ProjectorChoice } from "@bth/protocol";
 export type Placement =
   | { mode: "fullscreen"; displayId: number }
   | { mode: "window" }
-  | { mode: "hidden"; reason: "off" | "disconnected" };
+  | { mode: "hidden"; reason: "off" | "disconnected" }
+  | { mode: "hidden"; reason: "blocked"; displayId: number };
 
 type DisplayChoice = Extract<ProjectorChoice, { type: "display" }>;
 
@@ -14,8 +15,11 @@ export function placeOutput(displays: DisplayInfo[], choice: ProjectorChoice | n
     displays.filter((candidate) => !candidate.hasOperator),
     choice,
   );
-  return display
-    ? { mode: "fullscreen", displayId: display.id }
+  if (display) return { mode: "fullscreen", displayId: display.id };
+  // The operator window sits on the projector. Covering it would leave nobody in control.
+  const covered = findDisplay(displays, choice);
+  return covered
+    ? { mode: "hidden", reason: "blocked", displayId: covered.id }
     : { mode: "hidden", reason: "disconnected" };
 }
 

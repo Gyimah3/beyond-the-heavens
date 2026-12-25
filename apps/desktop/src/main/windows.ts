@@ -70,6 +70,8 @@ export function lockDownPages(): void {
     });
   });
   const { defaultSession } = session;
+  // Spelling dictionaries would be downloaded from the internet.
+  defaultSession.setSpellCheckerEnabled(false);
   defaultSession.setPermissionCheckHandler(() => false);
   defaultSession.setPermissionRequestHandler((_contents, _permission, decide) => decide(false));
   defaultSession.webRequest.onBeforeRequest(({ url }, decide) => {

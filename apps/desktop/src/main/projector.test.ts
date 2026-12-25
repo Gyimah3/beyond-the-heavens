@@ -45,8 +45,12 @@ test("keeps the projector when only its resolution changes", () => {
   expect(placeOutput([laptop, resized], epson)).toEqual({ mode: "fullscreen", displayId: 2 });
 });
 
-test("never matches the operator display under a new id", () => {
-  expect(placeOutput([{ ...beamer, id: 7, hasOperator: true }], epson)).toEqual(disconnected);
+test("never covers the operator window", () => {
+  expect(placeOutput([laptop, { ...beamer, id: 7, hasOperator: true }], epson)).toEqual({
+    mode: "hidden",
+    reason: "blocked",
+    displayId: 7,
+  });
 });
 
 test("window choice works with one display", () => {

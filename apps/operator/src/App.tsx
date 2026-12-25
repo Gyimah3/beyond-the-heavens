@@ -18,18 +18,20 @@ const storageMessages: Record<StorageProblem, string> = {
   damaged: en.storageDamaged,
   newer: en.storageNewer,
   unavailable: en.storageUnavailable,
+  notSaving: en.storageNotSaving,
 };
 
 interface AppProps {
   bridge: OperatorBridge;
   savedDraft: string;
   savedProjector: ProjectorStatus;
-  storageProblem: StorageProblem | null;
+  savedStorageProblem: StorageProblem | null;
 }
 
-export function App({ bridge, savedDraft, savedProjector, storageProblem }: AppProps) {
+export function App({ bridge, savedDraft, savedProjector, savedStorageProblem }: AppProps) {
   const live = useLiveState(bridge);
   const [projector, setProjector] = useState(savedProjector);
+  const [storageProblem, setStorageProblem] = useState(savedStorageProblem);
   const [draft, setDraft] = useState(savedDraft);
   const [selected, setSelected] = useState(0);
   const [look, setLook] = useLook();
@@ -39,6 +41,7 @@ export function App({ bridge, savedDraft, savedProjector, storageProblem }: AppP
   const index = Math.min(selected, Math.max(slides.length - 1, 0));
 
   useEffect(() => bridge.onProjector(setProjector), [bridge]);
+  useEffect(() => bridge.onStorageProblem(setStorageProblem), [bridge]);
 
   const send = (command: LiveCommand) => {
     bridge.send(command).then(
@@ -60,16 +63,27 @@ export function App({ bridge, savedDraft, savedProjector, storageProblem }: AppP
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null;
-      const isTextField = target?.closest("textarea, input, select") != null;
+      const isTextField = target?.closest("textarea, input, select:open") != null;
       const hasModifier = event.ctrlKey || event.metaKey || event.altKey;
+      if (target?.closest("select") && !isTextField && !hasModifier) {
+        // On a closed list these open it or leave it. Any other key would change the projector.
+        if ([" ", "Enter", "Tab"].includes(event.key)) return;
+        if (event.key.length === 1 || event.key === "Home" || event.key === "End") {
+          event.preventDefault();
+        }
+      }
       const type = commandForKey(event.key, { isTextField, hasModifier });
       if (type) {
         // Also stops Space from pressing the button that was clicked last.
         event.preventDefault();
         // A held key must not flash the screen or race through slides.
         if (!event.repeat) send({ type });
-      } else if (event.key === "Enter" && !isTextField && !hasModifier && !event.repeat) {
-        if (!target?.closest("button")) goLive();
+      } else if (event.key === "Enter" && !isTextField && !hasModifier) {
+        const button = target?.closest("button");
+        const isChosenSlide = button?.matches("ol [aria-pressed=true]");
+        if (button && !isChosenSlide && !event.repeat) return;
+        event.preventDefault();
+        if (!event.repeat) goLive();
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -100,6 +114,7 @@ export function App({ bridge, savedDraft, savedProjector, storageProblem }: AppP
         <div className="alerts">
           {storageProblem && <p role="alert">{storageMessages[storageProblem]}</p>}
           {projector.output === "disconnected" && <p role="alert">{en.projectorDisconnected}</p>}
+          {projector.output === "blocked" && <p role="alert">{en.projectorBlocked}</p>}
           {problem && <p role="alert">{problem}</p>}
         </div>
 
@@ -111,7 +126,7 @@ export function App({ bridge, savedDraft, savedProjector, storageProblem }: AppP
             value={draft}
             onChange={(event) => {
               setDraft(event.target.value);
-              void bridge.saveDraft(event.target.value);
+              bridge.saveDraft(event.target.value).catch(() => setStorageProblem("notSaving"));
             }}
           />
           <small id="draft-hint">{en.textHint}</small>
