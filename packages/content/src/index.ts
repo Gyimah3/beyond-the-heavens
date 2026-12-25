@@ -5,6 +5,8 @@ export type { Migration, OpenResult } from "./database";
 export { childrenHymns, lessons } from "./lessons";
 export { createLooks } from "./looks";
 export type { Looks } from "./looks";
+export { createOwnLessons } from "./ownLessons";
+export type { OwnLessons } from "./ownLessons";
 export { createPresentations } from "./presentations";
 export type { Presentations } from "./presentations";
 export { createServices } from "./services";

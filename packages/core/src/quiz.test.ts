@@ -1,5 +1,16 @@
-import { expect, test } from "vitest";
-import { placeOf, playQuiz, quizBoard, resumeQuiz, startQuiz } from "./quiz";
+import * as fc from "fast-check";
+import { describe, expect, test } from "vitest";
+import {
+  partOf,
+  placeOf,
+  playQuiz,
+  questionNeeds,
+  quizBoard,
+  readyQuestions,
+  resumeQuiz,
+  spotOf,
+  startQuiz,
+} from "./quiz";
 import type { QuizAction, QuizGame, QuizOptions, QuizQuestion } from "./quiz";
 
 const about = { why: "Because", verse: "Matthew 14:29" };
@@ -195,4 +206,70 @@ test("going back gives the clock its time again", () => {
 test("equal scores share a place", () => {
   const teams = [{ score: 5 }, { score: 9 }, { score: 9 }];
   expect(teams.map(({ score }) => placeOf(teams, score))).toEqual([3, 1, 1]);
+});
+
+describe("questions that a teacher writes", () => {
+  const base = { id: "q", ages: ["young" as const], ask: "Who?", why: "", verse: "" };
+  const ruth = { ...base, kind: "choice" as const, options: ["Ruth", "Naomi"] };
+
+  test("tells what is still missing", () => {
+    const missing = (question: QuizQuestion) => questionNeeds(question);
+    expect(missing(ruth)).toBeNull();
+    expect(missing({ ...ruth, ask: " " })).toBe("ask");
+    expect(missing({ ...ruth, ages: [] })).toBe("ages");
+    expect(missing({ ...ruth, options: ["", "Naomi", "Boaz"] })).toBe("answers");
+    expect(missing({ ...ruth, options: ["Ruth", " "] })).toBe("answers");
+    expect(missing({ ...ruth, options: ["Ruth", "ruth "] })).toBe("same");
+    expect(missing({ ...base, kind: "truth", isTrue: true })).toBeNull();
+    const asClues = { ...ruth, kind: "clues" as const };
+    expect(missing({ ...asClues, clues: ["", " "] })).toBe("clues");
+    expect(missing({ ...asClues, clues: ["I am from Moab"] })).toBeNull();
+    const picture = { ...ruth, kind: "picture" as const, spot: { x: 1, y: 1, zoom: 2 } };
+    expect(missing({ ...picture, picture: "" })).toBe("picture");
+    expect(missing({ ...picture, picture: "lesson:water-1" })).toBeNull();
+    const asOrder = { ...base, kind: "order" as const };
+    expect(missing({ ...asOrder, events: ["One", "", ""] })).toBe("events");
+    expect(missing({ ...asOrder, events: ["One", "one"] })).toBe("same");
+    expect(missing({ ...asOrder, events: ["One", "Two"] })).toBeNull();
+  });
+
+  test("only finished questions are played, without their empty lines", () => {
+    const played = readyQuestions([
+      { ...ruth, options: [" Ruth ", "", "Naomi"] },
+      { ...ruth, ask: "" },
+      { ...base, kind: "clues", clues: ["", "Moab"], options: ["Ruth", "Naomi"] },
+      { ...base, kind: "order", events: ["One", "", "Two"] },
+      { ...base, kind: "truth", isTrue: false },
+    ]);
+    expect(played).toMatchObject([
+      { options: ["Ruth", "Naomi"] },
+      { clues: ["Moab"] },
+      { events: ["One", "Two"] },
+      { isTrue: false },
+    ]);
+  });
+});
+
+test("a part of a picture becomes a place and a size, and back", () => {
+  const spot = spotOf({ left: 0.25, top: 0.5, width: 0.25 });
+  expect(spot.zoom).toBe(4);
+  expect(partOf(spot)).toEqual({ left: 0.25, top: 0.5, width: 0.25 });
+  // Never outside the picture, never so small that it is only colour, never all of it.
+  expect(partOf(spotOf({ left: -1, top: 9, width: 0.01 }))).toEqual({
+    left: 0,
+    top: 0.9,
+    width: 0.1,
+  });
+  expect(partOf(spotOf({ left: 0.5, top: 0.5, width: 1 })).width).toBe(0.8);
+  fc.assert(
+    fc.property(
+      fc.record({ left: fc.nat(100), top: fc.nat(100), width: fc.nat(100) }),
+      ({ left, top, width }) => {
+        const part = partOf(spotOf({ left: left / 100, top: top / 100, width: width / 100 }));
+        expect(part.left).toBeGreaterThanOrEqual(0);
+        expect(part.left + part.width).toBeLessThanOrEqual(1.001);
+        expect(part.top + part.width).toBeLessThanOrEqual(1.001);
+      },
+    ),
+  );
 });

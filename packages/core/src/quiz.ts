@@ -34,6 +34,68 @@ export interface Spot {
   zoom: number;
 }
 
+/** What a question lacks before children can play it. */
+export type QuestionNeed =
+  "ask" | "ages" | "answers" | "clues" | "picture" | "events" | "same" | null;
+
+const written = (lines: string[]) => lines.map((line) => line.trim()).filter(Boolean);
+
+export function questionNeeds(question: QuizQuestion): QuestionNeed {
+  if (question.ask.trim() === "") return "ask";
+  if (question.ages.length === 0) return "ages";
+  if (question.kind === "truth") return null;
+  if (question.kind === "clues" && written(question.clues).length === 0) return "clues";
+  if (question.kind === "picture" && question.picture === "") return "picture";
+  const lines = question.kind === "order" ? question.events : question.options;
+  const filled = written(lines);
+  if (question.kind === "order" ? filled.length < 2 : filled.length < 2 || !lines[0]?.trim()) {
+    return question.kind === "order" ? "events" : "answers";
+  }
+  const isTwice = new Set(filled.map((line) => line.toLowerCase())).size < filled.length;
+  return isTwice ? "same" : null;
+}
+
+/** The finished questions, without lines that were left empty. */
+export function readyQuestions(questions: QuizQuestion[]): QuizQuestion[] {
+  return questions
+    .filter((question) => questionNeeds(question) === null)
+    .map((question) => {
+      if (question.kind === "truth") return question;
+      if (question.kind === "order") return { ...question, events: written(question.events) };
+      const options = written(question.options);
+      if (question.kind !== "clues") return { ...question, options };
+      return { ...question, options, clues: written(question.clues) };
+    });
+}
+
+/** A part of a picture, from 0 to 1. It has the shape of the picture, so one size is enough. */
+export interface PicturePart {
+  left: number;
+  top: number;
+  width: number;
+}
+
+const SMALLEST_PART = 0.1;
+const LARGEST_PART = 0.8;
+
+const rounded = (value: number, steps: number) => Math.round(value * steps) / steps;
+const between = (least: number, value: number, most: number) =>
+  Math.min(Math.max(value, least), most);
+
+/** Keeps the part inside the picture. */
+export function spotOf({ left, top, width }: PicturePart): Spot {
+  const size = between(SMALLEST_PART, width, LARGEST_PART);
+  const room = 1 - size;
+  const place = (from: number) => rounded((between(0, from, room) / room) * 100, 10);
+  return { x: place(left), y: place(top), zoom: rounded(1 / size, 100) };
+}
+
+export function partOf({ x, y, zoom }: Spot): PicturePart {
+  const width = 1 / zoom;
+  const place = (at: number) => rounded((at / 100) * (1 - width), 1000);
+  return { left: place(x), top: place(y), width: rounded(width, 1000) };
+}
+
 export interface Team {
   name: string;
   score: number;

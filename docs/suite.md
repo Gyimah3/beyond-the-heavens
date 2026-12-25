@@ -76,7 +76,7 @@ Limits: pictures, short videos, PDF pages and plain text, each with a largest si
 ## Order
 
 1. Finish Worship: Bible, order of service, slides.
-2. Children in class: lessons, quizzes and songs. No accounts yet. Ten lessons are ready; lessons that a church writes itself come next.
+2. Children in class: lessons, quizzes and songs. No accounts yet. Ten lessons are ready, and teachers make their own from templates, with pictures, videos, sounds and a quiz. Next: sharing lessons between churches, and recording a voice in the app.
 3. A trial in a real church: a rehearsal, a meeting in the week, then a service.
 4. Send to the operator, first on the computer, then with the phone remote.
 5. Church management without giving, together with logins, sync and the web version.
