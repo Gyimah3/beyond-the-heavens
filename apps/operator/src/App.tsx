@@ -513,6 +513,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     () => setStorageProblem("notSaving"),
     fail(en.couldNotOpenLessons),
   );
+  const ownHymnal = profiles.find(({ id }) => id === settings.profile)?.hymnals[0];
   const currentItem = service?.items.find(({ id }) => id === current);
   const isItemOpen = ({ id, content }: ServiceItem) =>
     view === "service" &&
@@ -1212,6 +1213,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                 onQuery={setQuery}
                 only={only}
                 onOnly={setOnly}
+                ownHymnal={ownHymnal}
                 bibles={bibles}
                 bible={settings.bible}
                 onBible={chooseBible}
@@ -1243,6 +1245,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                       }))
                     }
                     bible={settings.bible}
+                    ownHymnal={ownHymnal}
                     version={songsVersion}
                     isLive={onScreen !== null}
                     onOpen={openItem}

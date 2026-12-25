@@ -7,7 +7,7 @@ import type { PartSearchProps } from "./PartSearch";
 
 interface ServicePanelProps extends Pick<
   PartSearchProps,
-  "bridge" | "bible" | "version" | "onMoveSlide" | "onProblem"
+  "bridge" | "bible" | "ownHymnal" | "version" | "onMoveSlide" | "onProblem"
 > {
   service: Service;
   current: string | null;
@@ -116,6 +116,7 @@ export function ServicePanel(props: ServicePanelProps) {
                 <PartSearch
                   key={item.id}
                   {...{ bridge, bible, version, onMoveSlide, onProblem }}
+                  ownHymnal={props.ownHymnal}
                   name={partName(item)}
                   isFilled={item.content !== null}
                   clicks={clicked.part === item.id ? clicked.times : 0}

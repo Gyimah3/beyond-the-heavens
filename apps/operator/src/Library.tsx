@@ -6,7 +6,7 @@ import type { BibleInfo, BibleResult } from "@bth/core";
 import type { OperatorBridge } from "@bth/protocol";
 import { en } from "@bth/ui";
 import type { Found } from "./mergeResults";
-import { songNumbers } from "./songNumbers";
+import { sayNumberNote, songNumbers } from "./songNumbers";
 import { useFound } from "./useFound";
 import type { Only } from "./useFound";
 
@@ -19,6 +19,8 @@ interface SearchProps {
   onQuery: (query: string) => void;
   only: Only;
   onOnly: (only: Only) => void;
+  /** The hymnal that this church sings from. */
+  ownHymnal: string | undefined;
   bibles: BibleInfo[];
   bible: string;
   onBible: (id: string) => void;
@@ -78,15 +80,7 @@ export function Library(props: SearchProps) {
     bible: query.trim() === "" ? en.bibleHint : en.noVerses,
   }[only];
 
-  // The same number is another hymn in another hymnal, so say which one this is.
-  const typedNumber = /^\d+[a-z]?$/i.test(query.trim());
-  const hymnals = new Set(
-    typedNumber
-      ? results?.flatMap((found) =>
-          found.kind === "song" ? found.numbers.map(({ hymnal }) => hymnal) : [],
-        )
-      : [],
-  );
+  const note = results && sayNumberNote(query, results, props.ownHymnal);
 
   return (
     <>
@@ -164,7 +158,7 @@ export function Library(props: SearchProps) {
         // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- lets the keyboard scroll it
         <div className="results" tabIndex={0}>
           {results?.length === 0 && <output>{none}</output>}
-          {hymnals.size > 0 && <p>{en.numbersFrom([...hymnals].join(", "))}</p>}
+          {note && <p>{note}</p>}
           <ul id="results" ref={list} role="listbox" aria-label={en.onlyShort[only]}>
             {results?.map((found, position) => (
               <li

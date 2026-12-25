@@ -338,6 +338,8 @@ export interface ChildrenWords {
 export interface ChurchProfile {
   id: string;
   name: string;
+  /** The hymnals it sings from, the usual one first. */
+  hymnals: string[];
   templates: ServiceTemplate[];
   children: ChildrenWords;
   /** Slides to begin with, those that this church needs most first. */

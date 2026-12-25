@@ -1,7 +1,7 @@
 import type { Song } from "@bth/core";
 import { parseLyrics } from "@bth/core";
 import { beforeEach, describe, expect, test, vi } from "vitest";
-import { books, profiles } from "./library";
+import { books, numberings, profiles } from "./library";
 import { openDatabase } from "./database";
 import { createSongs } from "./songs";
 import type { Songs } from "./songs";
@@ -226,7 +226,7 @@ describe("bundled hymns", () => {
 test("every church profile is complete", () => {
   expect(profiles[0]?.id).toBe("general");
   expect(new Set(profiles.map(({ id }) => id)).size).toBe(profiles.length);
-  const known = books.map(({ hymnal }) => hymnal);
+  const known = [...books, ...numberings].map(({ hymnal }) => hymnal);
   for (const { name, hymnals } of profiles) {
     expect(name).not.toBe("");
     for (const hymnal of hymnals) expect(known).toContain(hymnal);
@@ -260,3 +260,68 @@ test("finds a song among 10,000 in less than a tenth of a second", () => {
     expect({ query, fast: Math.min(...times) < 100 }).toEqual({ query, fast: true });
   }
 }, 60_000);
+
+describe("numbers of other hymnals", () => {
+  const list = { id: "blue-1990", hymnal: "Blue Book", songs: { "7": "a", "8": "a", "9": "gone" } };
+
+  test("are added once, and keep what the church changed", () => {
+    songs.save(make("a", "A", "x", { numbers: [{ hymnal: "Red Book", number: "1" }] }));
+    songs.addNumbers([list]);
+    expect(songs.get("a")!.numbers).toEqual([
+      { hymnal: "Red Book", number: "1" },
+      { hymnal: "Blue Book", number: "7" },
+      { hymnal: "Blue Book", number: "8" },
+    ]);
+    expect(find("blue 7")).toEqual(["a"]);
+    songs.save({ ...songs.get("a")!, numbers: [] });
+    songs.addNumbers([list]);
+    expect(songs.get("a")!.numbers).toEqual([]);
+  });
+
+  test("the number of the church's own hymnal is named first", () => {
+    songs.save(make("a", "Light", "x", { numbers: [{ hymnal: "Red Book", number: "1" }] }));
+    songs.addNumbers([list]);
+    const numbers = songs.search("light", ["Blue Book"])[0]!.numbers;
+    expect(numbers.map(({ hymnal }) => hymnal)).toEqual(["Blue Book", "Blue Book", "Red Book"]);
+  });
+
+  test("every number leads to a hymn that comes with the app", () => {
+    songs.addBooks(books);
+    for (const { songs: known } of numberings) {
+      for (const id of Object.values(known)) expect([id, songs.get(id)?.id]).toEqual([id, id]);
+    }
+  });
+
+  test.each([
+    ["1", "Praise to the Lord"],
+    ["sdah 73", "Holy, Holy"],
+    ["93", "God Made Them"],
+    ["462", "Blessed Assurance"],
+  ])("an Adventist church finds %s", (typed, title) => {
+    songs.addBooks(books);
+    songs.addNumbers(numberings);
+    const own = profiles.find(({ id }) => id === "seventh-day-adventist")!.hymnals;
+    expect(songs.search(typed, own)[0]!.title).toContain(title);
+  });
+});
+
+describe("numbers with letters", () => {
+  test("the parts of a hymnal that count for themselves are found by letters and number", () => {
+    const at = (number: string) => ({ numbers: [{ hymnal: "Twi Hymnal", number }] });
+    songs.save(make("plain", "One", "x", at("5")));
+    songs.save(make("n", "Two", "x", at("N 5")));
+    songs.save(make("ng", "Three", "x", at("NG 5")));
+    expect(find("ng 5")).toEqual(["ng"]);
+    expect(find("NG05")).toEqual(["ng"]);
+    expect(find("n5")).toEqual(["n"]);
+    expect(find("5")).toEqual(["plain"]);
+    expect(find("twi ng 5")).toEqual(["ng"]);
+  });
+
+  test("ng finds the letter that many keyboards do not have", () => {
+    songs.save(make("a", "Ŋutifafa", "Ŋutifafa na mi"));
+    expect(find("ngutifafa")).toEqual(["a"]);
+    expect(find("nutifafa")).toEqual(["a"]);
+    expect(find("ŋutifafa")).toEqual(["a"]);
+  });
+});

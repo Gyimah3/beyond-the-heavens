@@ -425,15 +425,17 @@ export const en = {
   searchHint: "Song or john 3 16",
   only: {
     all: "All results",
-    songs: "Only songs",
+    songs: "Only hymns & songs",
     bible: "Only the Bible",
     slides: "Only slides",
   },
-  onlyShort: { all: "All", songs: "Songs", bible: "Bible", slides: "Slides" },
+  onlyShort: { all: "All", songs: "Hymns & songs", bible: "Bible", slides: "Slides" },
   bibleVersion: "Bible version",
   version: (short: string, name: string) => (name.startsWith(short) ? name : `${short}, ${name}`),
   numbersFrom: (hymnals: string) =>
     `Numbers here are from ${hymnals}. Other hymnals count in their own way.`,
+  numberMissing: (number: string, hasOthers: boolean) =>
+    `${number} is not in the app yet. You can add it with New song.${hasOthers ? " These hymns are from other books." : ""}`,
   nothingFound: "Nothing has those words. Try fewer words.",
   noVerses: "No verse has those words. Try fewer words, or another version.",
   bibleHint: "Type a place, such as john 3 16, or words that you remember.",

@@ -3,6 +3,7 @@ import type { DatabaseSync } from "node:sqlite";
 import {
   backUpDaily,
   books,
+  numberings,
   createLooks,
   createOwnLessons,
   createPresentations,
@@ -93,6 +94,7 @@ function openSongs(db: DatabaseSync): Songs {
   const songs = createSongs(db);
   try {
     songs.addBooks(books);
+    songs.addNumbers(numberings);
   } catch (error) {
     // The disk may be full. The next start tries again.
     console.error("Could not add the hymns that come with the app", error);

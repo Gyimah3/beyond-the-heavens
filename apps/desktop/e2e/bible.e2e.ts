@@ -37,7 +37,7 @@ test("one search finds songs and verses, and can be narrowed", async ({ launch }
   await button(operator, "Only the Bible").click();
   await expect(results(operator).first()).toContainText("KJV");
   await expect(results(operator).filter({ hasNotText: "KJV" })).toHaveCount(0);
-  await button(operator, "Only songs").click();
+  await button(operator, "Only hymns & songs").click();
   await expect(results(operator).filter({ hasText: "KJV" })).toHaveCount(0);
   await expect(results(operator).first()).toBeVisible();
   await button(operator, "All results").click();
@@ -54,7 +54,7 @@ test("a place is listed once, and leaves with the Bible", async ({ launch }) => 
   await expect(results(operator).first()).toContainText("Jonah 1");
   await expect(results(operator).filter({ hasText: "Now the word of the LORD" })).toHaveCount(1);
 
-  await button(operator, "Only songs").click();
+  await button(operator, "Only hymns & songs").click();
   await expect(results(operator).filter({ hasText: "Christ in Song" }).first()).toBeVisible();
   await expect(results(operator).filter({ hasText: "KJV" })).toHaveCount(0);
   await expect(version(operator)).toHaveCount(0);
