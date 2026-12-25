@@ -39,6 +39,15 @@
       "young": "Kindergarten",
       "middle": "Primary",
       "older": "Junior"
-    }
+    },
+    "pages": [
+      {
+        "after": { "story": "today", "topic": "can" },
+        "layout": "points",
+        "name": "Grace, character, mission",
+        "given": "Grace, character, mission",
+        "hint": "Three short points. Grace: what does God do for us? Character: who do I become with him? Mission: whom can I help this week?"
+      }
+    ]
   }
 }

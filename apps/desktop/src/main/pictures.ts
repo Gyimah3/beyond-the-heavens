@@ -13,6 +13,10 @@ const types: Record<string, string> = {
   ".gif": "image/gif",
   ".mp4": "video/mp4",
   ".webm": "video/webm",
+  ".mp3": "audio/mpeg",
+  ".m4a": "audio/mp4",
+  ".ogg": "audio/ogg",
+  ".wav": "audio/wav",
 };
 
 /** Call before the app is ready. */
@@ -22,7 +26,7 @@ export function allowPictureAddresses(): void {
   ]);
 }
 
-/** Pages ask for bth-picture://own/<id>. Nothing else on the computer can be read this way. */
+/** Pages ask for bth-picture://own/<id>, also for a sound. Nothing else on the computer can be read this way. */
 export function servePictures(looks: Looks, lessonFolder: string): void {
   protocol.handle(SCHEME, async ({ url, headers }) => {
     const id = new URL(url).pathname.slice(1);

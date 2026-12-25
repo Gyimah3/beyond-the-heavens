@@ -11,7 +11,7 @@ export type OpenResult =
   { ok: true; db: DatabaseSync } | { ok: false; reason: "damaged" | "newer" };
 
 /** Never edit a released migration. Add a new one. */
-const appMigrations: Migration[] = [
+export const appMigrations: Migration[] = [
   {
     version: 1,
     sql: `CREATE TABLE settings (
@@ -89,6 +89,18 @@ const appMigrations: Migration[] = [
       title TEXT NOT NULL,
       theme TEXT,
       slides TEXT NOT NULL,
+      updated_at TEXT NOT NULL,
+      deleted_at TEXT
+    ) STRICT`,
+  },
+  {
+    version: 6,
+    sql: `CREATE TABLE lessons (
+      number INTEGER PRIMARY KEY,
+      id TEXT NOT NULL UNIQUE,
+      title TEXT NOT NULL,
+      pages TEXT NOT NULL,
+      questions TEXT NOT NULL,
       updated_at TEXT NOT NULL,
       deleted_at TEXT
     ) STRICT`,

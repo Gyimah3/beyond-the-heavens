@@ -1,17 +1,20 @@
-import { alignments, layouts, places } from "@bth/core";
+import { ages, alignments, layouts, pageLayouts, places } from "@bth/core";
 import type {
   Age,
   BibleChapter,
   BibleInfo,
   BibleResult,
+  ChurchPage,
   LiveCommand,
   LiveState,
   Lesson,
   Look,
+  OwnLesson,
   Picture,
   Presentation,
   PresentationResult,
   QuizBoard,
+  QuizQuestion,
   Service,
   ServiceSummary,
   ServiceTemplate,
@@ -27,6 +30,9 @@ const pictureIdSchema = z
   .regex(
     /^((scene|starter):[a-z]{1,30}|lesson:[a-z0-9-]{1,60}|[0-9a-f]{64}\.(webp|gif|mp4|webm))$/,
   );
+
+const videoIdSchema = z.string().regex(/^[0-9a-f]{64}\.(mp4|webm)$/);
+const soundIdSchema = z.string().regex(/^[0-9a-f]{64}\.(mp3|m4a|ogg|wav)$/);
 
 export const lookSchema = z.object({
   background: colorSchema,
@@ -61,6 +67,14 @@ export const pictureSchema = z.object({
 
 const LARGEST_PICTURE = 20_000_000;
 
+/** The largest files that a teacher or operator can add, in bytes. docs/media.md says why. */
+export const mediaLimits = {
+  picture: 50_000_000,
+  gif: 50_000_000,
+  video: 300_000_000,
+  sound: 50_000_000,
+};
+
 export type AboutPicture = Omit<Picture, "id">;
 
 /** A still picture, made by the page. A video or GIF is only named, because it can be large. */
@@ -73,7 +87,17 @@ export const newPictureSchema: z.ZodType<NewPicture> = z.union([
   pictureSchema.extend({ path: z.string().min(1).max(5000) }),
 ]);
 
+/** A sound file that the teacher chose. */
+export const newSoundSchema: z.ZodType<{ path: string }> = z.object({
+  path: z.string().min(1).max(5000),
+});
+
 const teamNumber = z.int().min(0).max(3);
+const spotSchema = z.object({
+  x: z.number().min(0).max(100),
+  y: z.number().min(0).max(100),
+  zoom: z.number().min(1).max(20),
+});
 const boardSchema: z.ZodType<QuizBoard> = z.object({
   phase: z.enum(["start", "reading", "asking", "answering", "told", "over"]),
   title: z.string().max(500),
@@ -86,13 +110,7 @@ const boardSchema: z.ZodType<QuizBoard> = z.object({
     .max(4),
   clues: z.array(z.string().max(300)).max(10),
   picture: pictureIdSchema.exactOptional(),
-  spot: z
-    .object({
-      x: z.number().min(0).max(100),
-      y: z.number().min(0).max(100),
-      zoom: z.number().min(1).max(20),
-    })
-    .exactOptional(),
+  spot: spotSchema.exactOptional(),
   why: z.string().max(500),
   verse: z.string().max(300),
   teams: z
@@ -118,6 +136,8 @@ const slideSchema = z.object({
   layout: z.enum([...layouts, "cover", "story"]).exactOptional(),
   heading: z.string().max(2000).exactOptional(),
   image: pictureIdSchema.exactOptional(),
+  video: videoIdSchema.exactOptional(),
+  sound: soundIdSchema.exactOptional(),
   board: boardSchema.exactOptional(),
 });
 
@@ -136,6 +156,9 @@ export const liveCommandSchema: z.ZodType<LiveCommand> = z.discriminatedUnion("t
   z.object({ type: z.literal("black") }),
   z.object({ type: z.literal("clear") }),
   z.object({ type: z.literal("logo"), picture: pictureIdSchema.exactOptional() }),
+  z.object({ type: z.literal("play"), now: z.number() }),
+  z.object({ type: z.literal("pause"), now: z.number() }),
+  z.object({ type: z.literal("stop") }),
 ]);
 
 const shortText = z.string().max(1000);
@@ -187,6 +210,64 @@ export const presentationSchema: z.ZodType<Presentation> = z.object({
     )
     .max(500),
   theme: z.string().max(100).exactOptional(),
+});
+
+const ageWordsSchema = (longest: number) => {
+  const words = z.string().max(longest);
+  return z.union([words, z.object({ young: words, middle: words, older: words })]);
+};
+
+const lessonLine = z.string().max(300);
+const question = {
+  id: z.string().min(1).max(100),
+  ages: z.array(z.enum(ages)).max(ages.length),
+  ask: lessonLine,
+  why: lessonLine,
+  verse: lessonLine,
+};
+/** Four, because each has a letter from A to D. */
+const quizLines = z.array(lessonLine).max(4);
+/** An unfinished question is kept too. It is left out when children play. */
+const questionSchema: z.ZodType<QuizQuestion> = z.discriminatedUnion("kind", [
+  z.object({ ...question, kind: z.literal("choice"), options: quizLines }),
+  z.object({ ...question, kind: z.literal("truth"), isTrue: z.boolean() }),
+  z.object({
+    ...question,
+    kind: z.literal("clues"),
+    options: quizLines,
+    clues: z.array(lessonLine).max(10),
+  }),
+  z.object({
+    ...question,
+    kind: z.literal("picture"),
+    options: quizLines,
+    picture: pictureIdSchema.or(z.literal("")),
+    spot: spotSchema,
+  }),
+  z.object({ ...question, kind: z.literal("order"), events: quizLines }),
+]);
+
+export const ownLessonSchema: z.ZodType<OwnLesson> = z.object({
+  id: z.string().min(1).max(80),
+  title: z.string().max(200),
+  pages: z
+    .array(
+      z.object({
+        id: z.string().min(1).max(80),
+        layout: z.enum(pageLayouts),
+        heading: ageWordsSchema(500),
+        text: ageWordsSchema(5000),
+        teacher: z.string().max(10_000),
+        reference: z.string().max(300),
+        learn: z.boolean(),
+        picture: pictureIdSchema.exactOptional(),
+        sound: z.object({ id: soundIdSchema, name: lessonLine }).exactOptional(),
+        guide: z.object({ name: lessonLine, hint: shortText, given: lessonLine }).exactOptional(),
+      }),
+    )
+    // With a verse in four steps on each page, a deck still holds them all.
+    .max(120),
+  questions: z.array(questionSchema).max(200),
 });
 
 export const serviceSchema: z.ZodType<Service> = z.object({
@@ -257,6 +338,8 @@ export interface SongResult {
 export interface ChildrenWords {
   group: string;
   ages: Partial<Record<Age, string>>;
+  /** What it adds to the templates for new lessons. */
+  pages: ChurchPage[];
 }
 
 export interface ChurchProfile {
@@ -343,6 +426,13 @@ export interface OperatorBridge extends LiveBridge {
   /** Asks for a folder. Returns how many songs were written, or null when the user cancels. */
   exportSongs: () => Promise<number | null>;
   getChildrenShelf: () => Promise<ChildrenShelf>;
+  /** The lesson that was changed last comes first. */
+  getOwnLessons: () => Promise<OwnLesson[]>;
+  saveOwnLesson: (lesson: OwnLesson) => Promise<void>;
+  deleteOwnLesson: (id: string) => Promise<void>;
+  restoreOwnLesson: (id: string) => Promise<void>;
+  /** Keeps a copy of a sound file that the user chose. Returns its id. */
+  addSound: (file: File) => Promise<string>;
   getProfiles: () => Promise<ChurchProfile[]>;
   getSongSettings: () => Promise<SongSettings>;
   saveSongSettings: (settings: SongSettings) => Promise<void>;

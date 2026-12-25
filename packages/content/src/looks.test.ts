@@ -72,6 +72,27 @@ test("keeps videos and moving pictures as they are", () => {
   }
 });
 
+test("keeps sounds beside the pictures, but never as a picture", () => {
+  const files = {
+    mp3: Buffer.from("ID3\u0003........."),
+    wav: Buffer.from("RIFF0000WAVEfmt "),
+    ogg: Buffer.from("OggS........"),
+    m4a: Buffer.from("....ftypM4A "),
+  };
+  for (const [kind, bytes] of Object.entries(files)) {
+    const id = looks.addSound(bytes);
+    expect(id).toMatch(new RegExp(`^[0-9a-f]{64}\\.${kind}$`));
+    expect(readFileSync(looks.pictureFile(id)!)).toEqual(bytes);
+  }
+  expect(looks.addSound(Buffer.from([0xff, 0xfb, 0x90, 0, 0, 0, 0, 0, 0, 0, 0, 0]))).toMatch(
+    /mp3$/,
+  );
+  expect(looks.pictures()).toEqual(starterPictures);
+  expect(() => looks.addPicture(picture, files.mp3)).toThrow("not a picture");
+  expect(() => looks.addSound(webp("one"))).toThrow("not a sound");
+  expect(() => looks.addSound(Buffer.from("#!/bin/sh"))).toThrow("not a sound");
+});
+
 test("a removed picture leaves the list, but slides that use it still have it", () => {
   const { id } = looks.addPicture(picture, webp("one"));
   looks.removePicture(id);
