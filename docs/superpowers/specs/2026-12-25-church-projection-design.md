@@ -10,11 +10,12 @@ Date: 2026-12-25. Status: approved 2026-12-25. Suite: Beyond the Heavens. First 
 - Decided: it grows into a suite: children's ministry (games, teaching help, quiz management), church management, and preparing and presenting slides.
 - Decided: a complete EasyWorship-style app comes first. The intelligent version comes after.
 - Decided: use the Neutral project as a reference for desktop, Mac and Android. The foundation must leave room for later modules.
+- Decided (added 2026-12-25): the app works for every church. On first start the user picks **General** or a denomination. Seventh-day Adventist is the first denomination.
 - Not known: how the owner's church runs projection today. Assumptions about the service below need checking with a real operator.
 
 ## Goals for version 1
 
-One volunteer runs a full Sabbath service from this app, offline, without opening another program.
+One volunteer runs a full service from this app, offline, without opening another program. It suits any church, with an Adventist Sabbath service as the first one tested in full.
 
 ## Non-goals for version 1
 
@@ -95,7 +96,7 @@ packages/ui          Shared components
 | Church management | Desktop shell, UI, storage pattern | **Separate encrypted database**, logins, roles, audit log, backups |
 | Speech and AI | Sends suggestions; operator approves before going live | Provider choice, consent, offline option |
 | EasyWorship import | Song storage | A sample database from a consenting church |
-| Other denominations | Hymnals and templates are data packs | New packs, no code fork |
+| Other denominations | Church profiles, which are data files | A new profile made with that church, no code fork |
 
 Version 1 builds only rules 1 to 4. Nothing else in this table is built early.
 
@@ -118,6 +119,39 @@ Version 1 builds only rules 1 to 4. Nothing else in this table is built early.
 - Right, Down, Space or Page Down: next. Left, Up or Page Up: previous. B: black. C: clear text, keep background. L: logo. Shortcuts are ignored while typing. Presentation clickers send Page Up and Page Down.
 - Editing an item that is live does not change the projector until it is sent again.
 
+### Church profile
+
+On first start the app asks one question, and it can be changed later in Settings:
+
+```
+        Which describes your church best?
+
+   ( General )      ( Seventh-day Adventist )
+
+   This sets your starting service order and hymnals.
+   You can use everything either way, and change it later.
+```
+
+A profile is a data file, not code. It holds:
+
+| | General | Seventh-day Adventist |
+|---|---|---|
+| Service templates | Worship service, blank service | Sabbath School, Divine Service, blank service |
+| Hymnals shown first | None | Adventist hymnals, by number, as far as rights allow |
+| Words used | Service | Sabbath service |
+| Bible | KJV | KJV |
+
+Rules:
+
+- A profile sets starting choices only. It never hides or locks a feature. A General church can add an Adventist hymnal, and the reverse.
+- Changing profile never deletes or changes songs, services or settings the church already has.
+- Skipping the question means General.
+- Code never asks which denomination it is. It reads what the profile provides. A test loads every profile and checks it is complete.
+- A new denomination is a new profile file, prepared and checked with people from that church. We do not guess at another church's worship.
+- Denomination names are used only to describe. No official logos, and no claim of approval, without written permission.
+
+The profile format arrives with songs (milestone 2). The question appears with service orders (milestone 3), when the choice first makes a visible difference.
+
 ### Songs
 Title, author, copyright line, optional CCLI number, language, sections (verse, chorus, bridge) and play order. Entries can belong to several hymnals, each with its own number. Search covers number, title and lyrics, ignoring accents. Paste lyrics and blank lines become sections. Long sections split into slides by a lines-per-slide setting. Import and export OpenLyrics files.
 
@@ -128,7 +162,7 @@ KJV included. References such as `john 3 16`, `jn 3:16-18` and `1 cor 13` resolv
 Images (PNG, JPEG, WebP) and video (MP4 with H.264, WebM). Files are copied into the app's library so moving the original breaks nothing. Simple slides: title, text, image, background. Themes set font, size, colour, position and background.
 
 ### Service order
-Create, reorder, duplicate and save. A Sabbath template (Sabbath School, then Divine Service) is included and editable. Export to one file with its songs, slides and media, and open it on another computer.
+Create, reorder, duplicate and save. Editable templates come from the church profile. Export to one file with its songs, slides and media, and open it on another computer.
 
 ### Screens
 - Operator picks which display is the projector; choice is remembered. Stage view with current and next slide is optional on another display.
@@ -168,8 +202,8 @@ Off by default. Turning it on shows a QR code holding a one-time pairing secret.
 Each ends in something that runs.
 
 1. **Skeleton:** app opens, sends typed text to a second display, black and clear work, database works, installers build for Windows and Mac.
-2. **Songs:** library, editor, search, themes, live control.
-3. **Bible and service order:** KJV, references, saved services, resume after a crash.
+2. **Songs:** church profile format, library, editor, search, themes, live control.
+3. **Bible and service order:** first-start church question, KJV, references, saved services, resume after a crash.
 4. **Media and slides:** images, video, simple slides, service export.
 5. **Phone remote and stage view** in a phone browser.
 6. **Android app:** Kotlin shell with QR pairing. Release builds must allow plain HTTP to the paired desktop only.
