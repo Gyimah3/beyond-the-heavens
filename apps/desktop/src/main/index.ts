@@ -31,7 +31,7 @@ function start(): void {
   );
 
   const today = new Date().toLocaleDateString("sv-SE"); // YYYY-MM-DD, local time
-  const { settings, problem } = openStorage(app.getPath("userData"), today);
+  const { settings, problem, close } = openStorage(app.getPath("userData"), today);
   const savedChoice = projectorChoiceSchema.nullable().safeParse(settings.get("projector"));
 
   let live = initialLiveState;
@@ -112,6 +112,7 @@ function start(): void {
     app.quit();
   });
   app.on("before-quit", guard);
+  app.on("will-quit", close);
   app.on("second-instance", () => {
     if (operator?.isMinimized()) operator.restore();
     operator?.focus();

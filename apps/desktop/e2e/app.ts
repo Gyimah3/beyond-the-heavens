@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process";
 import type { ChildProcess } from "node:child_process";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -22,7 +23,7 @@ export const test = base.extend<Fixtures>({
   folder: async ({}, provide) => {
     const folder = mkdtempSync(join(tmpdir(), "bth-e2e-"));
     await provide(folder);
-    rmSync(folder, { recursive: true, force: true, maxRetries: 5 });
+    rmSync(folder, { recursive: true, force: true, maxRetries: 10 });
   },
   launch: async ({ folder }, provide) => {
     const running: ChildProcess[] = [];
@@ -50,7 +51,12 @@ async function kill(child: ChildProcess): Promise<void> {
   const exited = new Promise((resolve) => {
     child.once("exit", resolve);
   });
-  child.kill("SIGKILL");
+  if (process.platform === "win32") {
+    // Windows leaves helper processes behind, and they keep files locked.
+    execFileSync("taskkill", ["/pid", `${child.pid}`, "/T", "/F"], { stdio: "ignore" });
+  } else {
+    child.kill("SIGKILL");
+  }
   await exited;
 }
 
@@ -78,16 +84,27 @@ export function textInWindow(
       const window = BrowserWindow.getAllWindows().find((w) => w.getTitle() === target.title);
       if (!window || window.webContents.isCrashed() || window.webContents.isLoading()) return "";
       const script = `document.querySelector(${JSON.stringify(target.selector)})?.innerText ?? ""`;
-      return String(await window.webContents.executeJavaScript(script));
+      // A page that is closing may refuse the question, or never answer it.
+      return Promise.race([
+        window.webContents.executeJavaScript(script).then(String, () => ""),
+        new Promise<string>((resolve) => {
+          setTimeout(resolve, 1000, "");
+        }),
+      ]);
     },
     { title, selector },
   );
 }
 
+/** Returns once the page is really gone. */
 export function crash(electron: ElectronApplication, title: string): Promise<void> {
-  return electron.evaluate(({ BrowserWindow }, target) => {
-    BrowserWindow.getAllWindows()
-      .find((w) => w.getTitle() === target)
-      ?.webContents.forcefullyCrashRenderer();
+  return electron.evaluate(async ({ BrowserWindow }, target) => {
+    const window = BrowserWindow.getAllWindows().find((w) => w.getTitle() === target);
+    if (!window) throw new Error(`No window called ${target}`);
+    const gone = new Promise<void>((resolve) => {
+      window.webContents.once("render-process-gone", () => resolve());
+    });
+    window.webContents.forcefullyCrashRenderer();
+    await gone;
   }, title);
 }

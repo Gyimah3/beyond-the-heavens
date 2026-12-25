@@ -6,31 +6,41 @@ import type { StorageProblem } from "@bth/protocol";
 export interface Storage {
   settings: Settings;
   problem: StorageProblem | null;
+  /** Call once, when the app ends. */
+  close: () => void;
 }
 
 /** Always returns working settings. When the file cannot be used, they last until the app closes. */
 export function openStorage(folder: string, today: string): Storage {
   try {
     const result = openDatabase(join(folder, "library.db"));
-    if (!result.ok) return { settings: temporarySettings(), problem: result.reason };
+    if (!result.ok) return temporaryStorage(result.reason);
     try {
       backUpDaily(result.db, join(folder, "backups"), today);
     } catch (error) {
       console.error("Daily backup failed", error);
     }
-    return { settings: createSettings(result.db), problem: null };
+    return {
+      settings: createSettings(result.db),
+      problem: null,
+      close: () => result.db.close(),
+    };
   } catch (error) {
     console.error("Could not open the database", error);
-    return { settings: temporarySettings(), problem: "unavailable" };
+    return temporaryStorage("unavailable");
   }
 }
 
-function temporarySettings(): Settings {
+function temporaryStorage(problem: StorageProblem): Storage {
   const values = new Map<string, unknown>();
   return {
-    get: (key) => values.get(key),
-    set: (key, value) => {
-      values.set(key, value);
+    settings: {
+      get: (key) => values.get(key),
+      set: (key, value) => {
+        values.set(key, value);
+      },
     },
+    problem,
+    close: () => undefined,
   };
 }

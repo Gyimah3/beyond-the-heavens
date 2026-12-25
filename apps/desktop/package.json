@@ -27,7 +27,7 @@
   "scripts": {
     "dev": "electron-vite dev",
     "build": "electron-vite build",
-    "e2e": "playwright test --project=app",
+    "e2e": "node node_modules/electron/install.js && playwright test --project=app",
     "e2e:packaged": "playwright test --project=packaged",
     "package": "electron-builder --publish never",
     "package:test": "electron-builder --config electron-builder.dev.cjs --dir --publish never"
