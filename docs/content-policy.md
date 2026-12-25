@@ -1,0 +1,26 @@
+# Hymns, Bible text and media
+
+Free to read online does not mean free to share. This applies to everything bundled with the app or stored in this repository, including test data.
+
+## Before adding anything
+
+Record in the pull request:
+
+- Title, author, translator, and publication year
+- Where the exact text or file came from
+- Why we may share it: public domain with the reason, an open license, or written permission
+- Any country where that reason may not hold
+
+For a hymn, check the words, the translation, the tune and the arrangement separately. If one is uncertain, leave it out.
+
+## Current rules
+
+- The SDA Hymnal is not bundled as a whole. It contains copyrighted material.
+- KJV is the only planned built-in Bible. It is public domain in most countries; the United Kingdom has special printing rights.
+- NIV, NKJV, ESV and similar need permission from their publishers.
+- Do not submit scraped lyrics or files exported from other worship software.
+- Nothing from EasyWorship may be added: code, artwork, sample media or databases.
+
+Tests use invented lyrics or clearly public domain text.
+
+This is project policy, not legal advice.

@@ -1,0 +1,61 @@
+{
+  "$schema": "./node_modules/oxlint/configuration_schema.json",
+  "plugins": ["typescript", "import", "react", "jsx-a11y", "vitest"],
+  "categories": { "correctness": "error", "suspicious": "error" },
+  "rules": {
+    "import/no-cycle": "error",
+    "import/no-duplicates": "error",
+    "import/no-unassigned-import": "off",
+    "no-empty": "error",
+    "no-eval": "error",
+    "react/no-danger": "error",
+    "react/react-in-jsx-scope": "off",
+    "react/rules-of-hooks": "error",
+    "react/button-has-type": "error",
+    "typescript/consistent-type-imports": "error",
+    "typescript/no-explicit-any": "error"
+  },
+  "overrides": [
+    {
+      "files": ["packages/core/src/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": [
+                  "electron",
+                  "electron/*",
+                  "react",
+                  "react-dom",
+                  "react/*",
+                  "react-dom/*",
+                  "node:*",
+                  "@bth/*"
+                ],
+                "message": "packages/core is plain TypeScript. See ENGINEERING.md, Boundaries."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["apps/operator/**", "apps/output/**", "apps/remote/**", "packages/ui/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["electron", "electron/*", "node:*", "@bth/content", "@bth/content/*"],
+                "message": "Screens talk to the main process through the bridge only. See ENGINEERING.md, Boundaries."
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

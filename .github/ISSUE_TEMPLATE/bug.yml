@@ -1,0 +1,29 @@
+name: Something went wrong
+description: Report a problem
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: Please leave out member details, children's data and copyrighted lyrics.
+  - type: textarea
+    id: happened
+    attributes: { label: What happened, and what did you expect? }
+    validations: { required: true }
+  - type: textarea
+    id: steps
+    attributes: { label: Steps to make it happen again }
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Did it affect a service?
+      options:
+        [
+          "Yes, the projector showed the wrong thing or stopped",
+          "Yes, but we worked around it",
+          "No",
+        ]
+    validations: { required: true }
+  - type: input
+    id: version
+    attributes: { label: App version and operating system }
+    validations: { required: true }

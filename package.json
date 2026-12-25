@@ -1,0 +1,31 @@
+{
+  "name": "beyond-the-heavens",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Free, open source worship software for churches",
+  "license": "Apache-2.0",
+  "homepage": "https://beyondtheheavens.org",
+  "type": "module",
+  "engines": {
+    "node": ">=24.22.0"
+  },
+  "packageManager": "pnpm@11.29.1",
+  "scripts": {
+    "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "oxlint --deny-warnings --report-unused-disable-directives .",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "@vitest/coverage-v8": "^5.1.2",
+    "oxlint": "^1.98.0",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

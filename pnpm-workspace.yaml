@@ -1,0 +1,6 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+# Wait 7 days before accepting a new release, so bad or hijacked versions are caught first.
+minimumReleaseAge: 10080
