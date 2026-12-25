@@ -12,7 +12,7 @@ import { operatorDisplay } from "./projector";
 import { createSongDesk } from "./songDesk";
 import { openStorage } from "./storage";
 import { x11Arguments } from "./x11";
-import { createOperatorWindow, lockDownPages } from "./windows";
+import { createOperatorWindow, lockDownPages, showIconInDock } from "./windows";
 
 const testFolder = process.env["BTH_USER_DATA"];
 if (!app.isPackaged && testFolder) app.setPath("userData", testFolder);
@@ -34,6 +34,7 @@ if (x11) {
 
 function start(): void {
   lockDownPages();
+  showIconInDock();
   // The usual menu has Hide (Cmd+H), which would also hide the projector.
   const macMenu: MenuItemConstructorOptions = {
     label: app.name,

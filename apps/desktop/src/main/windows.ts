@@ -5,6 +5,13 @@ import { en } from "@bth/ui/en";
 
 const developmentServer = app.isPackaged ? undefined : process.env["ELECTRON_RENDERER_URL"];
 
+/** Installed apps carry their own icon. Without this, one started from the code shows Electron's. */
+const icon = app.isPackaged ? undefined : join(import.meta.dirname, "../../build/icon.png");
+
+export function showIconInDock(): void {
+  if (icon) app.dock?.setIcon(icon);
+}
+
 type Page = "operator" | "output";
 
 const webPreferences = (page: Page) => ({
@@ -27,6 +34,7 @@ export function createOperatorWindow(area: Rectangle): BrowserWindow {
     minWidth: 800,
     minHeight: 500,
     title: en.appName,
+    ...(icon && { icon }),
     backgroundColor: "#15181d",
     webPreferences: webPreferences("operator"),
   });
@@ -53,6 +61,7 @@ export function createOutputWindow(bounds: Rectangle | null): BrowserWindow {
       : { width: 960, height: 540 }),
     show: false,
     title: en.projectorTitle,
+    ...(icon && { icon }),
     backgroundColor: "#000000",
     webPreferences: webPreferences("output"),
   });
