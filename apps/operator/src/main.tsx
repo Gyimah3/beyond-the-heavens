@@ -4,6 +4,7 @@ import type { OperatorBridge } from "@bth/protocol";
 import { loadFont } from "@bth/ui";
 import { App } from "./App";
 import "./style.css";
+import "./lessons.css";
 
 const bridge = (window as unknown as { bth: OperatorBridge }).bth;
 

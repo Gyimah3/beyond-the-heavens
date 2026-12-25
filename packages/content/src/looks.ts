@@ -15,19 +15,31 @@ export interface Looks {
   pictures: () => Picture[];
   /** Keeps a copy, so the file it came from may disappear. */
   addPicture: (picture: Omit<Picture, "id">, bytes: Uint8Array) => Picture;
+  /** Keeps a copy of a sound for a lesson. Returns its id. */
+  addSound: (bytes: Uint8Array) => string;
   /** Takes it off the list. The file stays, because themes and live slides may use it. */
   removePicture: (id: string) => void;
+  /** Where a picture, a video or a sound lies. */
   pictureFile: (id: string) => string | null;
 }
 
-const PICTURE_ID = /^[0-9a-f]{64}\.(webp|gif|mp4|webm)$/;
+const FILE_ID = /^[0-9a-f]{64}\.(webp|gif|mp4|webm|mp3|m4a|ogg|wav)$/;
+
+type Kinds = [string, RegExp][];
 
 /** The kinds of file that every computer can show, known by how they begin. */
-const kinds: [string, RegExp][] = [
+const pictureKinds: Kinds = [
   ["webp", /^RIFF[\s\S]{4}WEBP/],
   ["gif", /^GIF8[79]a/],
   ["mp4", /^[\s\S]{4}ftyp/],
   ["webm", /^[^ -~]E\u00DF\u00A3/],
+];
+
+const soundKinds: Kinds = [
+  ["mp3", /^(ID3|\u00FF[\u00E0-\u00FF])/],
+  ["m4a", /^[\s\S]{4}ftyp/],
+  ["ogg", /^OggS/],
+  ["wav", /^RIFF[\s\S]{4}WAVE/],
 ];
 
 export function createLooks(db: DatabaseSync, folder: string): Looks {
@@ -46,6 +58,22 @@ export function createLooks(db: DatabaseSync, folder: string): Looks {
      ON CONFLICT (id) DO UPDATE SET listed = 1`,
   );
   const unlist = db.prepare("UPDATE pictures SET listed = 0 WHERE id = ?");
+
+  /** Named by its content, so the same file is kept once. Null when it is of another kind. */
+  const keep = (bytes: Uint8Array, kinds: Kinds): string | null => {
+    const start = Buffer.from(bytes.subarray(0, 12)).toString("latin1");
+    const kind = kinds.find(([, pattern]) => pattern.test(start))?.[0];
+    if (!kind) return null;
+    const id = `${createHash("sha256").update(bytes).digest("hex")}.${kind}`;
+    const file = join(folder, id);
+    if (!existsSync(file)) {
+      mkdirSync(folder, { recursive: true });
+      // Renamed at the end, so a half-written file never looks like a good one.
+      writeFileSync(`${file}.partial`, bytes);
+      renameSync(`${file}.partial`, file);
+    }
+    return id;
+  };
 
   return {
     themes: () => {
@@ -72,25 +100,21 @@ export function createLooks(db: DatabaseSync, folder: string): Looks {
       ...starterPictures,
     ],
     addPicture: ({ name, darkest, brightest }, bytes) => {
-      const start = Buffer.from(bytes.subarray(0, 12)).toString("latin1");
-      const kind = kinds.find(([, pattern]) => pattern.test(start))?.[0];
-      if (!kind) throw new Error("This is not a picture or video that can be shown");
-      const id = `${createHash("sha256").update(bytes).digest("hex")}.${kind}`;
-      const file = join(folder, id);
-      if (!existsSync(file)) {
-        mkdirSync(folder, { recursive: true });
-        // Renamed at the end, so a half-written picture never looks like a good one.
-        writeFileSync(`${file}.partial`, bytes);
-        renameSync(`${file}.partial`, file);
-      }
+      const id = keep(bytes, pictureKinds);
+      if (!id) throw new Error("This is not a picture or video that can be shown");
       writePicture.run(id, name, darkest, brightest, new Date().toISOString());
       return { id, name, darkest, brightest };
+    },
+    addSound: (bytes) => {
+      const id = keep(bytes, soundKinds);
+      if (!id) throw new Error("This is not a sound that can be played");
+      return id;
     },
     removePicture: (id) => {
       unlist.run(id);
     },
     pictureFile: (id) => {
-      if (!PICTURE_ID.test(id)) return null;
+      if (!FILE_ID.test(id)) return null;
       const file = join(folder, id);
       return existsSync(file) ? file : null;
     },

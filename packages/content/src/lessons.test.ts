@@ -1,6 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { ages, childrenLook, isReadable, lessonSteps } from "@bth/core";
+import {
+  ages,
+  childrenLook,
+  isReadable,
+  lessonSteps,
+  lessonTemplates,
+  pageLayouts,
+} from "@bth/core";
 import { expect, test } from "vitest";
 import { childrenHymns, lessons } from "./lessons";
 import { books, profiles } from "./library";
@@ -103,6 +110,18 @@ test("what a lesson adds for a church belongs to a profile, and fits", () => {
     for (const [id, { words: told }] of Object.entries(church)) {
       expect(known).toContain(id);
       for (const age of ages) expect(told[age].split("\n")).toHaveLength(3);
+    }
+  }
+});
+
+test("a page that a church adds to templates has a place in them", () => {
+  const added = profiles.flatMap(({ children }) => children.pages);
+  expect(added.length).toBeGreaterThan(0);
+  for (const { after, layout, hint } of added) {
+    expect(pageLayouts).toContain(layout);
+    expect(hint).not.toBe("");
+    for (const [id, part] of Object.entries(after)) {
+      expect(lessonTemplates.find((template) => template.id === id)?.pages).toContain(part);
     }
   }
 });

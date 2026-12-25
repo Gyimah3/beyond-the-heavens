@@ -134,6 +134,7 @@ function start(): void {
     looks: createLookDesk(storage, () => operator),
     bibles,
     presentations: storage.presentations,
+    lessons: storage.lessons,
     services: storage.services,
   });
 

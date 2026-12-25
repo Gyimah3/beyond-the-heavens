@@ -19,6 +19,10 @@ export interface Slide {
   heading?: string;
   /** A picture that belongs to the message, not to the background. */
   image?: string;
+  /** A video in a lesson. It waits for the teacher, unlike a video that is an image. */
+  video?: string;
+  /** A sound file that the teacher can play with this slide. */
+  sound?: string;
   /** A quiz, which draws the whole screen itself. */
   board?: QuizBoard;
 }
@@ -30,6 +34,14 @@ export interface Deck {
   slides: Slide[];
 }
 
+/** Where a video or sound is. It stands still when `since` is null. */
+export interface Playing {
+  /** Seconds from its start, when it last started or stopped. */
+  at: number;
+  /** When it last started, as Date.now gives it. */
+  since: number | null;
+}
+
 export interface LiveState {
   deck: Deck | null;
   index: number;
@@ -37,6 +49,8 @@ export interface LiveState {
   textHidden: boolean;
   /** The church's own logo, or null for ours. */
   logo: string | null;
+  /** The video or sound of the slide. Null until someone plays it. */
+  playing: Playing | null;
   /** Rises with every change, so a screen can ignore state older than what it shows. */
   revision: number;
 }
@@ -49,7 +63,11 @@ export type LiveCommand =
   | { type: "previous" }
   | { type: "black" }
   | { type: "clear" }
-  | { type: "logo"; picture?: string };
+  | { type: "logo"; picture?: string }
+  | { type: "play"; now: number }
+  | { type: "pause"; now: number }
+  /** Back to the start of the video or sound. */
+  | { type: "stop" };
 
 export const initialLiveState: LiveState = {
   deck: null,
@@ -57,6 +75,7 @@ export const initialLiveState: LiveState = {
   cover: "none",
   textHidden: false,
   logo: null,
+  playing: null,
   revision: 0,
 };
 
@@ -64,6 +83,8 @@ export const initialLiveState: LiveState = {
 export function applyCommand(state: LiveState, command: LiveCommand): LiveState {
   const change = (part: Partial<LiveState>): LiveState => ({
     ...state,
+    // Another slide or a covered screen ends a video or sound. Nobody wants to hear it behind them.
+    playing: null,
     ...part,
     revision: state.revision + 1,
   });
@@ -98,6 +119,19 @@ export function applyCommand(state: LiveState, command: LiveCommand): LiveState 
         : change({ cover: "logo", logo: command.picture ?? null });
     case "clear":
       return change({ textHidden: !state.textHidden });
+    case "play": {
+      const slide = currentSlide(state);
+      const canPlay = state.cover === "none" && !state.textHidden && (slide?.video ?? slide?.sound);
+      if (!canPlay || state.playing?.since) return state;
+      return change({ playing: { at: state.playing?.at ?? 0, since: command.now } });
+    }
+    case "pause": {
+      const { at, since } = state.playing ?? { at: 0, since: null };
+      if (since === null) return state;
+      return change({ playing: { at: at + Math.max(command.now - since, 0) / 1000, since: null } });
+    }
+    case "stop":
+      return state.playing ? change({ playing: null }) : state;
   }
 }
 

@@ -4,13 +4,14 @@ import {
   backUpDaily,
   books,
   createLooks,
+  createOwnLessons,
   createPresentations,
   createServices,
   createSettings,
   createSongs,
   openDatabase,
 } from "@bth/content";
-import type { Looks, Presentations, Services, Settings, Songs } from "@bth/content";
+import type { Looks, OwnLessons, Presentations, Services, Settings, Songs } from "@bth/content";
 import type { StorageProblem } from "@bth/protocol";
 
 export interface Storage {
@@ -18,6 +19,7 @@ export interface Storage {
   songs: Songs;
   looks: Looks;
   presentations: Presentations;
+  lessons: OwnLessons;
   services: Services;
   problem: () => StorageProblem | null;
   /** Call once, when the app ends. */
@@ -44,6 +46,7 @@ export function openStorage(
       songs: openSongs(result.db),
       looks: createLooks(result.db, pictures),
       presentations: createPresentations(result.db),
+      lessons: createOwnLessons(result.db),
       services: createServices(result.db),
       close: () => result.db.close(),
     };
@@ -106,6 +109,7 @@ function temporaryStorage(problem: StorageProblem, pictures: string): Storage {
     songs: openSongs(result.db),
     looks: createLooks(result.db, pictures),
     presentations: createPresentations(result.db),
+    lessons: createOwnLessons(result.db),
     services: createServices(result.db),
     problem: () => problem,
     close: () => result.db.close(),
