@@ -5,6 +5,7 @@ import {
   insertParagraphs,
   isBlankObject,
   isCaret,
+  isUnused,
   newSlide,
   paragraphsOf,
   plainText,
@@ -70,6 +71,8 @@ interface SlideEditorProps {
   onOpenFile: (file?: File) => void;
   onSaveFile: (presentation: Presentation) => void;
   onDelete: () => void;
+  isInService: boolean;
+  onAddToService: (presentation: Presentation) => void;
   /** With the slides as they are, because not everything may be saved yet. */
   onDone: (presentation: Presentation) => void;
 }
@@ -191,9 +194,9 @@ export function SlideEditor(props: SlideEditorProps) {
       );
       const now = editor.now();
       const here = now.doc.slides.find(({ id }) => id === now.slide);
-      const isUnused = here && here.objects.every(isBlankObject) && here.notes === "";
+      const wasEmpty = here && here.objects.every(isBlankObject) && here.notes === "";
       editor.addSlides([added]);
-      if (!isUnused) continue;
+      if (!wasEmpty) continue;
       editor.change((before) => {
         const slides = before.doc.slides.filter(({ id }) => id !== here.id);
         return { ...before, doc: { ...before.doc, slides } };
@@ -250,10 +253,10 @@ export function SlideEditor(props: SlideEditorProps) {
     );
     props.onPresent(now.doc, Math.max(at, 0));
   };
-  const done = () => {
+  const leave = (to: (presentation: Presentation) => void) => {
     editor.stopTyping();
     saving.flush();
-    props.onDone(editor.now().doc);
+    to(editor.now().doc);
   };
   const askPicture = (object?: string) => {
     pickFor.current = object;
@@ -389,7 +392,12 @@ export function SlideEditor(props: SlideEditorProps) {
       onDragStart={(event) => event.preventDefault()}
     >
       <header className="editor-title">
-        <button type="button" className="to-back" title={say.backHint} onClick={done}>
+        <button
+          type="button"
+          className="to-back"
+          title={say.backHint}
+          onClick={() => leave(props.onDone)}
+        >
           <Icon name="before" />
           {en.back}
         </button>
@@ -434,6 +442,14 @@ export function SlideEditor(props: SlideEditorProps) {
             {say.updateLive}
           </button>
         )}
+        <button
+          type="button"
+          disabled={isUnused(doc)}
+          title={say.addHint}
+          onClick={() => leave(props.onAddToService)}
+        >
+          {props.isInService ? say.showInService : en.addToService}
+        </button>
         <button
           type="button"
           className="go"

@@ -562,11 +562,10 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
       (isAsked && (asked.title ?? (asked.verse ? verseTitle : chapter.title))) || verseTitle;
     return { kind: "bible", bible, book, chapter: number, verse, title };
   };
-  const addContent = () => {
-    const content = contentNow();
+  const addContent = (content = contentNow(), latest = presentation) => {
     if (!content) return;
     // New slides may not be saved yet, and a service must find them again.
-    if (presentation && content.kind === "slides") slidesSaving.keep(presentation);
+    if (latest && content.kind === "slides") slidesSaving.keep(latest);
     const into = service ?? order.start({ name: en.newService, parts: [] });
     const added = addToService(into, content, current, order.newId);
     order.change(() => added.service);
@@ -577,6 +576,14 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     }
     setListing(false);
     setView("service");
+  };
+  const partWithSlides = (id: string) =>
+    service?.items.find(({ content }) => content?.kind === "slides" && content.slides === id);
+  const addSlides = (of: Presentation) => {
+    setSongsVersion((version) => version + 1);
+    const already = partWithSlides(of.id);
+    if (already) openItem(already, true);
+    else addContent({ kind: "slides", slides: of.id, title: nameOfSlides(of) }, of);
   };
   const fillPart = (item: ServiceItem, content: ServiceContent) => {
     const put = (next: ServiceItem) => {
@@ -915,7 +922,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   });
   const liveItem = (liveItems?.find(({ id }) => id === current) ?? liveItems?.[0])?.id ?? null;
   const addButton = view !== "service" && (
-    <button type="button" className="add" disabled={!contentNow()} onClick={addContent}>
+    <button type="button" className="add" disabled={!contentNow()} onClick={() => addContent()}>
       {en.addToService}
     </button>
   );
@@ -1071,6 +1078,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             onOpenFile={(file) => void openFile(file)}
             onSaveFile={(of) => void saveFile(of)}
             onDelete={deleteAllSlides}
+            isInService={partWithSlides(editedSlides.id) !== undefined}
+            onAddToService={addSlides}
             onDone={(last) => {
               dropUnused(last);
               setSongsVersion((version) => version + 1);
