@@ -11,6 +11,7 @@ import {
   presentationSchema,
   projectorChoiceSchema,
   serviceSchema,
+  slideFileSchema,
   songSchema,
   songSettingsSchema,
   themeSchema,
@@ -49,6 +50,8 @@ export interface LookDesk {
   addPicture: (picture: NewPicture) => ReturnType<OperatorBridge["addPicture"]>;
   addSound: (sound: { path: string }) => ReturnType<OperatorBridge["addSound"]>;
   removePicture: (id: string) => void;
+  readPicture: OperatorBridge["readPicture"];
+  saveSlideFile: OperatorBridge["saveSlideFile"];
 }
 
 interface IpcOptions {
@@ -178,6 +181,10 @@ export function handleMessages(options: IpcOptions): void {
   );
   handle(channels.removePicture, operatorOnly, (value) =>
     looks.removePicture(idSchema.parse(value)),
+  );
+  handle(channels.readPicture, operatorOnly, (value) => looks.readPicture(idSchema.parse(value)));
+  handle(channels.saveSlideFile, operatorOnly, (value) =>
+    looks.saveSlideFile(slideFileSchema.parse(value)),
   );
   handle(channels.wasInterrupted, operatorOnly, () => options.wasInterrupted);
   handle(channels.getStorageProblem, operatorOnly, options.getStorageProblem);

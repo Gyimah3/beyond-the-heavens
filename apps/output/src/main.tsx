@@ -14,8 +14,10 @@ function Output() {
     if (loaded) void bridge.ready();
   }, [loaded]);
   if (!state) return null;
-  const { cover, textHidden, logo, playing } = state;
-  return <Screen slide={currentSlide(state)} {...{ cover, textHidden, logo, playing }} loud />;
+  const { step, cover, textHidden, logo, playing } = state;
+  return (
+    <Screen slide={currentSlide(state)} {...{ step, cover, textHidden, logo, playing }} loud />
+  );
 }
 
 await loadFont();

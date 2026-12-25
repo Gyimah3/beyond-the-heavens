@@ -184,7 +184,7 @@ export function startQuiz(options: QuizOptions): QuizGame {
     title,
     rounds: questions
       .filter((question) => question.ages.includes(age))
-      .map((question) => mix(question, random)),
+      .map((question) => mixOptions(question, random)),
     teams: teams.map((name) => ({ name, score: 0, streak: 0 })),
     time,
     speed,
@@ -205,7 +205,7 @@ const freshRound = (time: number) => ({
   won: null,
 });
 
-export function mix(question: QuizQuestion, random: () => number): Round {
+export function mixOptions(question: QuizQuestion, random: () => number): Round {
   if (question.kind === "truth") {
     return { question, options: [], answer: question.isTrue ? 0 : 1 };
   }

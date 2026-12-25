@@ -1,8 +1,9 @@
-import type { Age, ChurchPage, ServiceTemplate } from "@bth/core";
+import type { Age, ChurchPage, ServiceTemplate, SlideTemplate } from "@bth/core";
 import christInSong from "./books/christ-in-song.json";
 import general from "./books/general.json";
 import adventist from "./profiles/seventh-day-adventist.json";
 import anyChurch from "./profiles/general.json";
+import churchSlides from "./slides/church.json";
 
 /** Hymns that come with the app. docs/hymn-sources.md says where each book is from. */
 export interface Book {
@@ -36,7 +37,24 @@ export interface Profile {
     /** What the church adds to the templates for new lessons. */
     pages: ChurchPage[];
   };
+  /** Slides to begin with. */
+  slides: {
+    /** Templates that this church needs most often. */
+    first: string[];
+    /** Templates that only this church has. */
+    own: SlideTemplate[];
+  };
 }
 
 export const books: Book[] = [general, christInSong];
-export const profiles: Profile[] = [anyChurch, adventist] as Profile[];
+export const profiles = [anyChurch, adventist] as Profile[];
+
+/** All templates for slides that a church can choose from, those that it needs most first. */
+export function slideTemplates({ slides: { first, own } }: Profile): SlideTemplate[] {
+  const all = [...own, ...(churchSlides as SlideTemplate[])];
+  const isFirst = ({ id }: SlideTemplate) => first.includes(id);
+  return [
+    ...all.filter(isFirst).toSorted((a, b) => first.indexOf(a.id) - first.indexOf(b.id)),
+    ...all.filter((one) => !isFirst(one)),
+  ];
+}

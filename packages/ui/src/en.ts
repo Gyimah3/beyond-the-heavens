@@ -1,3 +1,5 @@
+import { slideEditor } from "./enSlides";
+
 const sections: Record<string, string> = {
   v: "Verse",
   c: "Chorus",
@@ -524,6 +526,7 @@ export const en = {
   couldNotImport: "The songs could not be imported. Try again.",
   couldNotExport: "The songs could not be exported. Choose another folder.",
 
+  slideEditor,
   newSlides: "New slides",
   editSlides: "Edit slides",
   noSlides: "No slides have those words. Try fewer words, or make new slides.",

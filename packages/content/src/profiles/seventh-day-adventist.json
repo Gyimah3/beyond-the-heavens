@@ -42,11 +42,226 @@
     },
     "pages": [
       {
-        "after": { "story": "today", "topic": "can" },
+        "after": {
+          "story": "today",
+          "topic": "can"
+        },
         "layout": "points",
         "name": "Grace, character, mission",
         "given": "Grace, character, mission",
         "hint": "Three short points. Grace: what does God do for us? Character: who do I become with him? Mission: whom can I help this week?"
+      }
+    ]
+  },
+  "slides": {
+    "first": [
+      "sermon",
+      "sabbath-school",
+      "announcements",
+      "adventist-communion",
+      "prayer-meeting",
+      "bible-study"
+    ],
+    "own": [
+      {
+        "id": "sabbath-school",
+        "name": "Sabbath School lesson",
+        "about": "The week's lesson for a class, with questions.",
+        "designs": ["design:olive", "design:chapel", "design:clear-day", "design:daybreak"],
+        "slides": [
+          {
+            "layout": "title",
+            "hints": {
+              "title": "The title of this week's lesson",
+              "subtitle": "The number of the lesson, and the Sabbath"
+            }
+          },
+          {
+            "layout": "statement",
+            "hints": {
+              "body": "The memory text of this week.",
+              "source": "Book, chapter and verse"
+            },
+            "notes": "Say it together. Then ask who knows it by heart."
+          },
+          {
+            "layout": "content",
+            "words": {
+              "title": "How was your week?"
+            },
+            "hints": {
+              "body": "Where did you see God at work?\nWho needs our prayer or a visit?"
+            }
+          },
+          {
+            "layout": "content",
+            "hints": {
+              "title": "The main question of the lesson",
+              "body": "The first verse to read, and what to ask\nThe second verse\nThe third verse"
+            },
+            "byPoint": true
+          },
+          {
+            "layout": "two",
+            "words": {
+              "title": "Talk about it"
+            },
+            "hints": {
+              "left": "What did this mean then?\nWhat does it mean now?",
+              "right": "What is hard about it?\nWhat gives you hope?"
+            }
+          },
+          {
+            "layout": "side",
+            "words": {
+              "title": "Mission story"
+            },
+            "hints": {
+              "body": "The country\nWhat happened there\nHow we can help"
+            },
+            "notes": "Use a picture that you may show."
+          },
+          {
+            "layout": "section",
+            "words": {
+              "title": "Until next Sabbath"
+            },
+            "hints": {
+              "subtitle": "What to read this week"
+            }
+          }
+        ]
+      },
+      {
+        "id": "adventist-communion",
+        "name": "Communion and foot washing",
+        "about": "The Ordinance of Humility, the bread and the cup.",
+        "designs": ["design:candle", "design:living-water", "design:chapel", "design:stillness"],
+        "slides": [
+          {
+            "layout": "title",
+            "words": {
+              "title": "Communion"
+            },
+            "hints": {
+              "subtitle": "The Sabbath, and the name of your church"
+            }
+          },
+          {
+            "layout": "statement",
+            "words": {
+              "body": "If I then, your Lord and Master, have washed your feet; ye also ought to wash one another’s feet.",
+              "source": "John 13:14, KJV"
+            }
+          },
+          {
+            "layout": "heading",
+            "words": {
+              "title": "The Ordinance of Humility"
+            },
+            "table": [
+              ["For", "Room"],
+              ["Women", ""],
+              ["Men", ""],
+              ["Families", ""]
+            ],
+            "notes": "Tell visitors that they are welcome to take part, or to stay and pray."
+          },
+          {
+            "layout": "section",
+            "words": {
+              "title": "We prepare our hearts"
+            },
+            "hints": {
+              "subtitle": "The hymn that we sing while everyone comes back"
+            }
+          },
+          {
+            "layout": "statement",
+            "words": {
+              "body": "And when he had given thanks, he brake it, and said, Take, eat: this is my body, which is broken for you: this do in remembrance of me.",
+              "source": "1 Corinthians 11:24, KJV"
+            }
+          },
+          {
+            "layout": "statement",
+            "words": {
+              "body": "After the same manner also he took the cup, when he had supped, saying, This cup is the new testament in my blood: this do ye, as oft as ye drink it, in remembrance of me.",
+              "source": "1 Corinthians 11:25, KJV"
+            }
+          },
+          {
+            "layout": "statement",
+            "words": {
+              "body": "For as often as ye eat this bread, and drink this cup, ye do shew the Lord’s death till he come.",
+              "source": "1 Corinthians 11:26, KJV"
+            }
+          },
+          {
+            "layout": "section",
+            "words": {
+              "title": "They sang a hymn, and went out"
+            },
+            "hints": {
+              "subtitle": "The closing hymn"
+            }
+          }
+        ]
+      },
+      {
+        "id": "health-talk",
+        "name": "Health talk",
+        "about": "A short talk about good health, with steps to try.",
+        "designs": ["design:harvest", "design:clear-day", "design:olive", "design:bright"],
+        "slides": [
+          {
+            "layout": "title",
+            "hints": {
+              "title": "The subject of the talk",
+              "subtitle": "Who speaks, and the date"
+            }
+          },
+          {
+            "layout": "statement",
+            "words": {
+              "body": "Beloved, I wish above all things that thou mayest prosper and be in health, even as thy soul prospereth.",
+              "source": "3 John 1:2, KJV"
+            }
+          },
+          {
+            "layout": "content",
+            "words": {
+              "title": "Why it matters"
+            },
+            "hints": {
+              "body": "What we know, and from where\nWhat it does to the body\nWhat it does to the mind"
+            },
+            "byPoint": true,
+            "notes": "Say where your numbers come from. This does not take the place of a doctor."
+          },
+          {
+            "layout": "compare",
+            "words": {
+              "title": "Small steps"
+            },
+            "hints": {
+              "leftHead": "Instead of",
+              "left": "Something that many do",
+              "rightHead": "Try",
+              "right": "Something easy to begin with"
+            }
+          },
+          {
+            "layout": "content",
+            "words": {
+              "title": "Try it this week"
+            },
+            "hints": {
+              "body": "One step for today\nOne step to do with a friend\nWhen we talk about it again"
+            },
+            "byPoint": true
+          }
+        ]
       }
     ]
   }

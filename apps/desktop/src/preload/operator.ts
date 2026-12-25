@@ -57,6 +57,8 @@ const bridge: OperatorBridge = {
     return ipcRenderer.invoke(channels.addPicture, { ...about, ...from });
   },
   removePicture: (id) => ipcRenderer.invoke(channels.removePicture, id),
+  readPicture: (id) => ipcRenderer.invoke(channels.readPicture, id),
+  saveSlideFile: (file) => ipcRenderer.invoke(channels.saveSlideFile, file),
   wasInterrupted: () => ipcRenderer.invoke(channels.wasInterrupted),
   getStorageProblem: () => ipcRenderer.invoke(channels.getStorageProblem),
   onStorageProblem: (listener) => listen(channels.storageProblem, listener),

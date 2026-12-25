@@ -75,7 +75,7 @@ Limits: pictures, short videos, PDF pages and plain text, each with a largest si
 
 ## Order
 
-1. Finish Worship: Bible, order of service, slides.
+1. Finish Worship: Bible, order of service, slides. Slides can now be made with church templates, and PowerPoint files open and save.
 2. Children in class: lessons, quizzes and songs. No accounts yet. Ten lessons are ready, and teachers make their own from templates, with pictures, videos, sounds and a quiz. A child can also learn alone, with a quiz and four Bible games. Next: sharing lessons between churches, and recording a voice in the app.
 3. A trial in a real church: a rehearsal, a meeting in the week, then a service.
 4. Send to the operator, first on the computer, then with the phone remote.

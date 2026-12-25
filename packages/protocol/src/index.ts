@@ -1,4 +1,4 @@
-import { ages, alignments, layouts, pageLayouts, places } from "@bth/core";
+import { ages, layouts, pageLayouts } from "@bth/core";
 import type {
   Age,
   BibleChapter,
@@ -8,7 +8,6 @@ import type {
   LiveCommand,
   LiveState,
   Lesson,
-  Look,
   OwnLesson,
   Picture,
   Presentation,
@@ -18,40 +17,27 @@ import type {
   Service,
   ServiceSummary,
   ServiceTemplate,
+  SlideTemplate,
   Song,
   SongNumber,
   Theme,
 } from "@bth/core";
 import { z } from "zod";
+import { lookSchema, pictureIdSchema } from "./look";
+import { pageSchema } from "./slides";
 
-const colorSchema = z.string().regex(/^#[0-9a-f]{6}$/i);
-const pictureIdSchema = z
-  .string()
-  .regex(
-    /^((scene|starter):[a-z]{1,30}|lesson:[a-z0-9-]{1,60}|[0-9a-f]{64}\.(webp|gif|mp4|webm))$/,
-  );
+export { lookSchema } from "./look";
+export {
+  designSchema,
+  presentationSchema,
+  presentationSlideSchema,
+  slideClipSchema,
+  slideObjectsSchema,
+} from "./slides";
+export type { SlideClip } from "./slides";
 
 const videoIdSchema = z.string().regex(/^[0-9a-f]{64}\.(mp4|webm)$/);
 const soundIdSchema = z.string().regex(/^[0-9a-f]{64}\.(mp3|m4a|ogg|wav)$/);
-
-export const lookSchema = z.object({
-  background: colorSchema,
-  glow: colorSchema.exactOptional(),
-  picture: pictureIdSchema.exactOptional(),
-  dim: z.number().min(0).max(90),
-  color: colorSchema,
-  // Used inside a style. Real font names have none of these characters.
-  font: z.string().regex(/^[^"'\\;{}<>\n]{1,200}$/),
-  size: z.number().min(40).max(160),
-  bold: z.boolean(),
-  capitals: z.boolean(),
-  align: z.enum(alignments),
-  place: z.enum(places),
-  shadow: z.boolean(),
-  outline: z.boolean(),
-  drift: z.boolean(),
-  fade: z.boolean(),
-}) satisfies z.ZodType<Look>;
 
 export const themeSchema: z.ZodType<Theme> = z.object({
   id: z.string().max(100),
@@ -65,7 +51,8 @@ export const pictureSchema = z.object({
   brightest: z.number().min(0).max(1),
 });
 
-const LARGEST_PICTURE = 20_000_000;
+/** As large as a video may be, because one can come out of a PowerPoint file. */
+const LARGEST_PICTURE = 300_000_000;
 
 /** The largest files that a teacher or operator can add, in bytes. docs/media.md says why. */
 export const mediaLimits = {
@@ -86,6 +73,25 @@ export const newPictureSchema: z.ZodType<NewPicture> = z.union([
   }),
   pictureSchema.extend({ path: z.string().min(1).max(5000) }),
 ]);
+
+/** A picture as it lies on the disk, for a file that takes it elsewhere. */
+export interface PictureContent {
+  bytes: Uint8Array<ArrayBuffer>;
+  type: string;
+}
+
+/** A PowerPoint file that a page has made. The main process asks where it goes. */
+export interface SlideFile {
+  name: string;
+  bytes: Uint8Array;
+}
+const LARGEST_SLIDE_FILE = 1_000_000_000;
+export const slideFileSchema: z.ZodType<SlideFile> = z.strictObject({
+  name: z.string().max(500),
+  bytes: z
+    .instanceof(Uint8Array)
+    .refine(({ length }) => length > 0 && length <= LARGEST_SLIDE_FILE),
+});
 
 /** A sound file that the teacher chose. */
 export const newSoundSchema: z.ZodType<{ path: string }> = z.object({
@@ -139,6 +145,8 @@ const slideSchema = z.object({
   video: videoIdSchema.exactOptional(),
   sound: soundIdSchema.exactOptional(),
   board: boardSchema.exactOptional(),
+  page: pageSchema.exactOptional(),
+  skipped: z.literal(true).exactOptional(),
 });
 
 const deckSchema = z.object({
@@ -194,23 +202,6 @@ const contentSchema = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("slides"), slides: z.string().max(90), title: partText }),
   z.object({ kind: z.literal("text"), text: z.string().max(100_000), title: partText }),
 ]);
-
-export const presentationSchema: z.ZodType<Presentation> = z.object({
-  id: z.string().min(1).max(90),
-  title: z.string().max(500),
-  slides: z
-    .array(
-      z.object({
-        id: z.string().min(1).max(100),
-        layout: z.enum(layouts),
-        heading: z.string().max(2000),
-        text: z.string().max(20_000),
-        picture: pictureIdSchema.exactOptional(),
-      }),
-    )
-    .max(500),
-  theme: z.string().max(100).exactOptional(),
-});
 
 const ageWordsSchema = (longest: number) => {
   const words = z.string().max(longest);
@@ -347,6 +338,8 @@ export interface ChurchProfile {
   name: string;
   templates: ServiceTemplate[];
   children: ChildrenWords;
+  /** Slides to begin with, those that this church needs most first. */
+  slides: SlideTemplate[];
 }
 
 /** What there is for a children's class. */
@@ -464,6 +457,10 @@ export interface OperatorBridge extends LiveBridge {
   /** Give the bytes of a WebP picture, or the video or GIF file that the user chose. */
   addPicture: (about: AboutPicture, source: Uint8Array | File) => Promise<Picture>;
   removePicture: (id: string) => Promise<void>;
+  /** Null when it is lost. */
+  readPicture: (id: string) => Promise<PictureContent | null>;
+  /** Asks where to save it. False when the user cancels. */
+  saveSlideFile: (file: SlideFile) => Promise<boolean>;
   /** Whether the app ended by accident while something was live. */
   wasInterrupted: () => Promise<boolean>;
   getStorageProblem: () => Promise<StorageProblem | null>;

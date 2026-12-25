@@ -47,6 +47,8 @@ export const channels = {
   getPictures: "looks:getPictures",
   addPicture: "looks:addPicture",
   removePicture: "looks:removePicture",
+  readPicture: "looks:readPicture",
+  saveSlideFile: "presentations:saveFile",
   wasInterrupted: "live:was-interrupted",
   getStorageProblem: "storage:get-problem",
   storageProblem: "storage:problem",

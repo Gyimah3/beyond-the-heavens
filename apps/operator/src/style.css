@@ -853,50 +853,6 @@ figcaption output[data-warning="true"] {
   -webkit-line-clamp: none;
 }
 
-.slides-editor {
-  display: grid;
-  grid-row: 1 / -1;
-  grid-template-rows: minmax(0, 1fr) auto;
-  gap: 0.7rem;
-  min-height: 0;
-}
-
-.slides-editor .fields {
-  grid-template-rows: none;
-  align-content: start;
-}
-
-.slides-editor .actions output {
-  align-self: center;
-  color: var(--quiet);
-  text-align: center;
-}
-
-.slide-tools {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 0.4rem;
-}
-
-.slide-tools button {
-  min-height: 2.2rem;
-  padding: 0 0.3rem;
-  font-size: 0.9rem;
-}
-
-.slide-picture {
-  display: grid;
-  gap: 0.5rem;
-}
-
-.slide-picture :is(img, video) {
-  width: 100%;
-  max-height: 7rem;
-  border-radius: 6px;
-  background: var(--control);
-  object-fit: contain;
-}
-
 /* For screen readers only. */
 .spoken {
   position: absolute;

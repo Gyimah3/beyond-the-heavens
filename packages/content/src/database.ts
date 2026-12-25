@@ -1,10 +1,14 @@
 import { existsSync, mkdirSync, readdirSync, renameSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import { DatabaseSync } from "node:sqlite";
+import { fromOldSlide } from "@bth/core";
+import type { OldSlide } from "@bth/core";
 
 export interface Migration {
   version: number;
   sql: string;
+  /** For what SQL cannot say, after it. */
+  change?: (db: DatabaseSync) => void;
 }
 
 export type OpenResult =
@@ -105,6 +109,11 @@ export const appMigrations: Migration[] = [
       deleted_at TEXT
     ) STRICT`,
   },
+  {
+    version: 7,
+    sql: "ALTER TABLE presentations ADD COLUMN details TEXT NOT NULL DEFAULT '{}'",
+    change: giveSlidesACanvas,
+  },
 ];
 
 export const latestVersion = Math.max(...appMigrations.map((migration) => migration.version));
@@ -156,10 +165,20 @@ export function backUpDaily(db: DatabaseSync, folder: string, today: string): vo
   for (const old of backups.slice(0, -BACKUPS_KEPT)) rmSync(join(folder, old));
 }
 
-function migrate(db: DatabaseSync, { version, sql }: Migration): void {
+/** The four fixed layouts become objects at the same places. */
+function giveSlidesACanvas(db: DatabaseSync): void {
+  const write = db.prepare("UPDATE presentations SET slides = ? WHERE number = ?");
+  for (const { number, slides } of db.prepare("SELECT number, slides FROM presentations").all()) {
+    const old = JSON.parse(`${slides}`) as OldSlide[];
+    write.run(JSON.stringify(old.map(fromOldSlide)), number!);
+  }
+}
+
+function migrate(db: DatabaseSync, { version, sql, change }: Migration): void {
   db.exec("BEGIN");
   try {
     db.exec(sql);
+    change?.(db);
     db.exec(`PRAGMA user_version = ${version}`);
     db.exec("COMMIT");
   } catch (error) {

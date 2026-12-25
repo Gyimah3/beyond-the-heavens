@@ -1,5 +1,5 @@
 import type { Age } from "./lesson";
-import { mix, shuffle } from "./quiz";
+import { mixOptions, shuffle } from "./quiz";
 import type { QuizQuestion, Round } from "./quiz";
 
 export type Stars = 1 | 2 | 3;
@@ -38,7 +38,7 @@ export function startAlone({ questions, age, most, random }: AloneOptions): Alon
   const fitting = questions.filter(({ ages, kind }) => ages.includes(age) && kind !== "order");
   const rounds = shuffle(fitting, random)
     .slice(0, most)
-    .map((question) => mix(question, random));
+    .map((question) => mixOptions(question, random));
   return { rounds, at: 0, ...freshQuestion, isOver: rounds.length === 0, stars: [] };
 }
 

@@ -74,11 +74,68 @@
 
 /* The new background covers the old one. Words cross, so they are never both strong. */
 .layer[data-state="coming"] {
-  animation: come 700ms ease-in-out both;
+  animation: come var(--time, 700ms) ease-in-out both;
 }
 
 .layer[data-state="going"]:has(.screen-words) {
   animation: go 350ms ease-out both;
+}
+
+.layer:is([data-change="push"], [data-change="cover"])[data-state="coming"] {
+  animation-name: come-from-right;
+  animation-timing-function: cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.layer[data-change="push"][data-state="going"] {
+  animation: go-left var(--time) cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.layer[data-change="wipe"][data-state="coming"] {
+  animation-name: wipe;
+}
+
+.layer[data-change="zoom"][data-state="coming"] {
+  animation-name: come-closer;
+}
+
+@keyframes come-from-right {
+  from {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes go-left {
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@keyframes wipe {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+
+  to {
+    clip-path: inset(0);
+  }
+}
+
+@keyframes come-closer {
+  from {
+    opacity: 0;
+    transform: scale(0.82);
+  }
+}
+
+/* Someone asked this computer for less movement. Slides may still melt into each other. */
+@media (prefers-reduced-motion: reduce) {
+  .layer:not([data-change="fade"])[data-state="coming"] {
+    animation-name: come;
+  }
+
+  .layer[data-change="push"][data-state="going"] {
+    animation: none;
+  }
 }
 
 @keyframes come {

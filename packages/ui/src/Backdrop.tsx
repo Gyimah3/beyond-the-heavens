@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import { veil } from "@bth/core";
 import type { Look } from "@bth/core";
@@ -43,6 +43,8 @@ interface MovingProps extends Omit<BackdropProps, "look"> {
 
 function Moving({ picture, still, drift, onMissing }: MovingProps) {
   const url = pictureUrl(picture);
+  // Counted from the start of the window too, so the next slide goes on where this one was.
+  const [started] = useState(() => -performance.now());
   const hideLost = (event: { currentTarget: HTMLElement }) => {
     event.currentTarget.hidden = true;
     onMissing?.();
@@ -55,7 +57,14 @@ function Moving({ picture, still, drift, onMissing }: MovingProps) {
   const isScene = picture.startsWith("scene:");
   return (
     <>
-      <img src={url} alt="" draggable={false} data-drift={drift && !isScene} onError={hideLost} />
+      <img
+        src={url}
+        alt=""
+        draggable={false}
+        data-drift={drift && !isScene}
+        style={{ animationDelay: `${started}ms` }}
+        onError={hideLost}
+      />
       {isScene && !still && <Scene name={picture.slice("scene:".length)} />}
     </>
   );

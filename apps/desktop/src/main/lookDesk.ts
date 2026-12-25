@@ -1,11 +1,12 @@
 import { randomUUID } from "node:crypto";
-import { readFile, stat } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import { dialog } from "electron";
 import type { BrowserWindow } from "electron";
 import { mediaLimits } from "@bth/protocol";
 import { en } from "@bth/ui/en";
 import { cleanFileName } from "./fileName";
 import type { LookDesk } from "./ipc";
+import { pictureFile, typeOfPicture } from "./pictures";
 import type { Storage } from "./storage";
 import { readThemeFile, writeThemeFile } from "./themeFile";
 
@@ -19,7 +20,11 @@ async function readChosen(path: string, largest: number): Promise<Uint8Array> {
 }
 
 /** Everything the operator can do with themes and pictures. */
-export function createLookDesk({ looks }: Storage, operator: () => BrowserWindow | null): LookDesk {
+export function createLookDesk(
+  { looks }: Storage,
+  lessonFolder: string,
+  operator: () => BrowserWindow | null,
+): LookDesk {
   return {
     themes: looks.themes,
     save: (theme) => {
@@ -35,6 +40,28 @@ export function createLookDesk({ looks }: Storage, operator: () => BrowserWindow
     },
     addSound: async ({ path }) => looks.addSound(await readChosen(path, mediaLimits.sound)),
     removePicture: looks.removePicture,
+    readPicture: async (id) => {
+      const file = pictureFile(looks, lessonFolder, id);
+      if (!file) return null;
+      try {
+        return { bytes: new Uint8Array(await readFile(file)), type: typeOfPicture(file) };
+      } catch (error) {
+        console.error("Could not read a picture", error);
+        return null;
+      }
+    },
+    saveSlideFile: async ({ name, bytes }) => {
+      const window = operator();
+      if (!window) return false;
+      const { filePath } = await dialog.showSaveDialog(window, {
+        title: en.slideEditor.saveFile,
+        defaultPath: `${cleanFileName(name)}.pptx`,
+        filters: [{ name: "PowerPoint", extensions: ["pptx"] }],
+      });
+      if (!filePath) return false;
+      await writeFile(filePath, bytes);
+      return true;
+    },
     exportFile: async (theme) => {
       const window = operator();
       if (!window) return false;
