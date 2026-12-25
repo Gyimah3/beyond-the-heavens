@@ -2,6 +2,10 @@
 
 Free, open source worship software for churches. <https://beyondtheheavens.org>
 
+> And they saw the God of Israel: and there was under his feet as it were a paved work of a sapphire stone, and as it were the body of heaven in his clearness.
+>
+> Exodus 24:10, KJV
+
 The first app is **Beyond Worship**: songs, Scripture, media and slides on a church screen, with no internet needed. Children's ministry, slide preparation and church management are planned after it. We start with Adventist churches and welcome every church.
 
 **Status:** foundation in place, app not started. There is nothing to install yet.
