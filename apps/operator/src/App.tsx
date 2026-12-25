@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
   addToService,
   builtInThemes,
@@ -47,7 +47,7 @@ import { Home } from "./Home";
 import type { Task } from "./Home";
 import { Library } from "./Library";
 import type { Only } from "./Library";
-import { liveStatus } from "./liveStatus";
+import { isUnseen, liveStatus } from "./liveStatus";
 import type { KeepPicture } from "./lessonMedia";
 import { LookEditor, withPicture } from "./LookEditor";
 import { LooksPanel } from "./LooksPanel";
@@ -354,6 +354,8 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   };
   const showText = () => {
     setView("text");
+    // Without words there is nothing to show, so what was ready stays ready.
+    if (draft.trim() === "" && opened) return;
     setIsText(true);
     setSelected(0);
   };
@@ -814,8 +816,18 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     () => reveal("[aria-pressed=true]", "center"),
     [deck.itemId, openVerse, place, slides.length],
   );
+  const lastLive = useRef(liveId);
+  const followLive = useEffectEvent(() => {
+    const before = lastLive.current;
+    lastLive.current = liveId;
+    reveal("[data-live=true]", "nearest");
+    // The Preview goes along with the live slide, or Go Live would jump back.
+    // Another slide that is being prepared stays where it is.
+    if (before === undefined || liveId === undefined || slides[index]?.id !== before) return;
+    setSelected(slides.findIndex(({ id }) => id === liveId));
+  });
   // eslint-disable-next-line react/exhaustive-effect-dependencies -- when another slide goes live
-  useEffect(() => reveal("[data-live=true]", "nearest"), [liveId]);
+  useEffect(() => followLive(), [liveId]);
   const noteLost = (slide: Slide | null) => {
     const picture = slide?.image ?? slide?.look.picture;
     if (picture) setLost((before) => [...before, picture]);
@@ -1035,6 +1047,29 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
             />
           ) : (
             <>
+              <nav>
+                {(["songs", "service", "text", "looks", "settings"] as const).map((name) => (
+                  <button
+                    key={name}
+                    type="button"
+                    aria-pressed={view === name}
+                    onClick={() => {
+                      if (name === "text") showText();
+                      else setView(name);
+                    }}
+                  >
+                    {
+                      {
+                        songs: en.find,
+                        service: en.service,
+                        text: en.quickText,
+                        looks: en.looks,
+                        settings: en.settings,
+                      }[name]
+                    }
+                  </button>
+                ))}
+              </nav>
               <Library
                 bridge={bridge}
                 inputRef={searchBox}
@@ -1106,13 +1141,17 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                     value={draft}
                     onChange={(event) => {
                       setDraft(event.target.value);
+                      if (!isText) {
+                        setIsText(true);
+                        setSelected(0);
+                      }
                       bridge
                         .saveDraft(event.target.value)
                         .catch(() => setStorageProblem("notSaving"));
                     }}
                   />
                   <small id="draft-hint">{en.textHint}</small>
-                  {addButton}
+                  {isText && addButton}
                 </div>
               )}
               {view === "looks" && (
@@ -1130,39 +1169,16 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                 />
               )}
               {view === "settings" && settingsPanel}
-              <nav>
-                {(view === "songs" || view === "text") && (
-                  <>
-                    <button type="button" className="new" onClick={() => edit(emptySong)}>
-                      {en.newSong}
-                    </button>
-                    <button type="button" className="new" onClick={beginSlides}>
-                      {en.newSlides}
-                    </button>
-                  </>
-                )}
-                {(["service", "songs", "text", "looks", "settings"] as const).map((name) => (
-                  <button
-                    key={name}
-                    type="button"
-                    aria-pressed={view === name}
-                    onClick={() => {
-                      if (name === "text") showText();
-                      else setView(name);
-                    }}
-                  >
-                    {
-                      {
-                        service: en.service,
-                        songs: en.find,
-                        text: en.quickText,
-                        looks: en.looks,
-                        settings: en.settings,
-                      }[name]
-                    }
+              {(view === "songs" || view === "text") && (
+                <div className="begin-new">
+                  <button type="button" onClick={() => edit(emptySong)}>
+                    {en.newSong}
                   </button>
-                ))}
-              </nav>
+                  <button type="button" onClick={beginSlides}>
+                    {en.newSlides}
+                  </button>
+                </div>
+              )}
             </>
           )}
         </section>
@@ -1189,7 +1205,9 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
           <figure data-testid="live" className="live" data-reaching={reaching}>
             <figcaption>
               <strong>{en.live}</strong>
-              <output>{liveStatus(live, projector)}</output>
+              <output data-warning={isUnseen(live, projector.output)}>
+                {liveStatus(live, projector)}
+              </output>
             </figcaption>
             <div className="frame">
               {live && (onScreen || live.cover !== "none") ? (

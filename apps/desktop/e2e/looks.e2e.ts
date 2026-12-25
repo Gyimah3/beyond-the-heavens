@@ -278,7 +278,7 @@ test("the looks do not cover each other, also in the smallest window", async ({ 
     const box = async (name: string) => (await look(operator, name).boundingBox())!;
     await expect
       .poll(async () => {
-        const [first, below, customize, songs] = [
+        const [first, below, customize, tab] = [
           await box("Sapphire"),
           await box("Light"),
           await box("Customize"),
@@ -288,7 +288,7 @@ test("the looks do not cover each other, also in the smallest window", async ({ 
           first.height > first.width / 2 &&
           below.y >= first.y + first.height &&
           customize.y > first.y + first.height &&
-          songs.y >= customize.y + customize.height
+          first.y >= tab.y + tab.height
         );
       })
       .toBe(true);

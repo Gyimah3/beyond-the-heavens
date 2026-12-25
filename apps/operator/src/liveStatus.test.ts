@@ -1,4 +1,4 @@
-import { initialLiveState } from "@bth/core";
+import { initialLiveState, plainLook } from "@bth/core";
 import type { ProjectorStatus } from "@bth/protocol";
 import { expect, test } from "vitest";
 import { liveStatus } from "./liveStatus";
@@ -28,4 +28,14 @@ test("a missing projector matters more than a black screen", () => {
 test("names the logo and hidden words", () => {
   expect(liveStatus({ ...initialLiveState, cover: "logo" }, projector)).toBe("Showing the logo");
   expect(liveStatus({ ...initialLiveState, textHidden: true }, projector)).toBe("Words are hidden");
+});
+
+test("says that nobody sees a live slide while the projector is off", () => {
+  const off: ProjectorStatus = { ...projector, choice: null, output: "off" };
+  const slides = [{ id: "1", text: "Amazing grace", look: plainLook }];
+  const deck = { itemId: "song", kind: "song" as const, title: "", slides };
+  expect(liveStatus(initialLiveState, off)).toBe("Projector is off");
+  expect(liveStatus({ ...initialLiveState, deck }, off)).toBe(
+    "Projector is off. Nobody sees this.",
+  );
 });

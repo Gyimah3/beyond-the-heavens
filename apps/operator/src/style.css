@@ -244,25 +244,34 @@ legend {
   outline-offset: -2px;
 }
 
+/* One bar of tabs, so that they do not look like buttons that do something. */
 nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.4rem;
+  padding: 0.2rem;
+  border-radius: 10px;
+  background: var(--control);
 }
 
 nav button {
   flex: 1 1 auto;
-  padding: 0 0.3rem;
+  min-height: 2.2rem;
+  padding: 0 0.2rem;
+  border-color: transparent;
+  background: none;
+  font-size: 0.86rem;
+  font-weight: 600;
   white-space: nowrap;
 }
 
-nav .new {
-  flex-basis: 40%;
+.begin-new {
+  display: flex;
+  gap: 0.4rem;
 }
 
-/* Service and Find are used most. The others share the row below. */
-nav button:nth-last-child(n + 4) {
-  flex-basis: 40%;
+.begin-new button {
+  flex: 1;
+  padding: 0 0.3rem;
 }
 
 .service {
@@ -755,6 +764,15 @@ figcaption strong {
 
 figcaption :is(span, output) {
   color: var(--quiet);
+}
+
+/* The church sees nothing, although the picture here looks as if it does. */
+figcaption output[data-warning="true"] {
+  padding: 0 0.6rem;
+  border-radius: 6px;
+  background: var(--problem);
+  color: var(--problem-text);
+  font-weight: 600;
 }
 
 .frame {
@@ -1934,8 +1952,12 @@ header strong {
   }
 }
 
-.library:has(> .narrow) {
+.library:has(> nav) {
   grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.library:has(> .narrow) {
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
 }
 
 /* Narrows the search. The version decides which Bible is searched and shown. */
