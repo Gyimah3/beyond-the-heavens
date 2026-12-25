@@ -8,11 +8,14 @@ directories:
   output: dist
 files:
   - out/**
+  - "!out/bibles"
   - package.json
 # The build already contains everything, so no node_modules are shipped.
 npmRebuild: false
 publish: null
 extraResources:
+  - from: out/bibles
+    to: bibles
   - from: ../../LICENSE
     to: LICENSE.txt
   - from: ../../packages/ui/src/fonts/Inter-LICENSE.txt

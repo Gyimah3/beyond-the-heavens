@@ -8,6 +8,10 @@ export interface Slide {
   section?: string;
   /** A small line at the bottom, for the rights of a song. */
   footer?: string;
+  /** Where a verse is from, for the church to read. */
+  reference?: string;
+  /** The number of the verse, or 22–23 when two are one. */
+  verse?: string;
 }
 
 export interface Deck {

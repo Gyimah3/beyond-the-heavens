@@ -1,3 +1,4 @@
+import type { BibleInfo } from "@bth/core";
 import type { SongSettings } from "@bth/protocol";
 import { en, Screen } from "@bth/ui";
 import { AddPicture } from "./LooksPanel";
@@ -7,6 +8,7 @@ const lineChoices = [2, 3, 4, 5, 6, 8];
 interface SettingsPanelProps {
   settings: SongSettings;
   profiles: { id: string; name: string }[];
+  bibles: BibleInfo[];
   onChange: (part: Partial<SongSettings>) => void;
   adding: boolean;
   onLogo: (file: File) => void;
@@ -86,6 +88,17 @@ export function SettingsPanel(props: SettingsPanelProps) {
         </button>
         <small>{en.songFilesHint}</small>
       </fieldset>
+      <details>
+        <summary>{en.bibleSources}</summary>
+        <dl>
+          {props.bibles.map(({ id, name, credit }) => (
+            <div key={id}>
+              <dt>{name}</dt>
+              <dd>{credit}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
     </div>
   );
 }

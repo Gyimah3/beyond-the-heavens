@@ -9,13 +9,21 @@ const LETTERS: Record<string, string> = {
   ɔ: "o",
   ɛ: "e",
   ŋ: "n",
+  ɖ: "d",
+  ƒ: "f",
+  ɣ: "g",
+  ʋ: "v",
+  ɓ: "b",
+  ɗ: "d",
+  ƙ: "k",
+  ƴ: "y",
 };
 
 /** Text as people type it in a search: no accents, capitals or apostrophes. */
 export function fold(text: string): string {
   return text
     .toLowerCase()
-    .replace(/[ßæœøłđıɔɛŋ]/g, (letter) => LETTERS[letter]!)
+    .replace(/[ßæœøłđıɔɛŋɖƒɣʋɓɗƙƴ]/g, (letter) => LETTERS[letter]!)
     .normalize("NFKD")
     .replace(/[\p{M}'’‘ʻʼ]/gu, "");
 }

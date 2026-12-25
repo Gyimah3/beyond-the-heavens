@@ -65,7 +65,13 @@ export function Screen(props: ScreenProps) {
             <Backdrop look={slide.look} still={still} onMissing={props.onMissing} />
           </Layers>
           <Layers
-            name={JSON.stringify([textHidden, slide.text, slide.footer, slide.look])}
+            name={JSON.stringify([
+              textHidden,
+              slide.text,
+              slide.footer,
+              slide.reference,
+              slide.look,
+            ])}
             fade={slide.look.fade && !still && !props.noFade}
           >
             {!textHidden && <Words slide={slide} />}
@@ -111,7 +117,7 @@ function Layers({ name, fade, children }: { name: string; fade: boolean; childre
   });
 }
 
-function Words({ slide: { text, footer, look } }: { slide: Slide }) {
+function Words({ slide: { text, footer, reference, look } }: { slide: Slide }) {
   const style = {
     "--veil": veil(look.color),
     color: look.color,
@@ -128,8 +134,14 @@ function Words({ slide: { text, footer, look } }: { slide: Slide }) {
       style={style}
       data-shadow={look.shadow}
       data-outline={look.outline}
+      data-reference={reference !== undefined}
     >
-      <FittedText key={measures(text, look)} text={text} size={look.size / 100} />
+      <FittedText
+        key={measures(text, look) + (reference ? "r" : "")}
+        text={text}
+        size={look.size / 100}
+      />
+      {reference && <cite>{reference}</cite>}
       {footer && <small>{footer}</small>}
     </div>
   );

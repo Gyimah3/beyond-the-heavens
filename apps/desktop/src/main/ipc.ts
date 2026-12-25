@@ -1,5 +1,6 @@
 import { ipcMain } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
+import type { Bibles } from "@bth/content";
 import type { LiveCommand, LiveState } from "@bth/core";
 import {
   channels,
@@ -55,15 +56,24 @@ interface IpcOptions {
   getStorageProblem: () => StorageProblem | null;
   songs: SongDesk;
   looks: LookDesk;
+  bibles: Bibles;
 }
 
 const idSchema = z.string().max(100);
+
+const verseSearchSchema = z.object({ bible: idSchema, query: z.string().max(1000) });
+
+const chapterSchema = z.object({
+  bible: idSchema,
+  book: z.string().max(3),
+  chapter: z.int().min(1).max(150),
+});
 
 const draftSchema = z.string().max(1_000_000);
 
 /** The only way into the main process from a page. Every handler checks who asks, and for what. */
 export function handleMessages(options: IpcOptions): void {
-  const { output, songs, looks } = options;
+  const { output, songs, looks, bibles } = options;
   const isFrom = (event: IpcMainInvokeEvent, window: BrowserWindow | null) =>
     window !== null &&
     event.sender === window.webContents &&
@@ -109,6 +119,15 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.saveSongSettings, operatorOnly, (value) =>
     songs.saveSettings(songSettingsSchema.parse(value)),
   );
+  handle(channels.getBibles, operatorOnly, bibles.list);
+  handle(channels.searchBible, operatorOnly, (value) => {
+    const { bible, query } = verseSearchSchema.parse(value);
+    return bibles.search(bible, query);
+  });
+  handle(channels.getChapter, operatorOnly, (value) => {
+    const { bible, book, chapter } = chapterSchema.parse(value);
+    return bibles.chapter(bible, book, chapter);
+  });
   handle(channels.getThemes, operatorOnly, looks.themes);
   handle(channels.saveTheme, operatorOnly, (value) => looks.save(themeSchema.parse(value)));
   handle(channels.removeTheme, operatorOnly, (value) => looks.remove(idSchema.parse(value)));

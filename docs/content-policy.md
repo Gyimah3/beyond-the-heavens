@@ -16,7 +16,7 @@ For a hymn, check the words, the translation, the tune and the arrangement separ
 ## Current rules
 
 - The SDA Hymnal is not bundled as a whole. It contains copyrighted material.
-- KJV is the only planned built-in Bible. It is public domain in most countries; the United Kingdom has special printing rights.
+- The built-in Bibles are public domain or under CC BY-SA. [Bible sources](bible-sources.md) lists them. The KJV has special printing rights in the United Kingdom.
 - NIV, NKJV, ESV and similar need permission from their publishers.
 - Do not submit scraped lyrics or files exported from other worship software.
 - Backgrounds that come with the app are drawn by us: moving ones in `packages/ui/src/scenes.ts`, pictures by `scripts/backgrounds`. Clips from free sites such as Pexels and Pixabay may be used by a church, but we may not hand them out.

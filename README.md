@@ -8,7 +8,7 @@ Free, open source worship software for churches. <https://beyondtheheavens.org>
 
 The first app is **Beyond Worship**: songs, Scripture, media and slides on a church screen, with no internet needed. Children's ministry, Bible study and prayer, and church management are [planned after it](docs/suite.md). It is for every church. In Settings you pick any church, or a denomination whose hymnals come first, starting with Seventh-day Adventist.
 
-**Status:** early development. The app finds, edits and shows songs, or any text you type, on a projector. It comes with 953 public domain hymns and moving backgrounds, and shows your own pictures and videos behind the words. Scripture and service order come next. Do not rely on it for a service yet.
+**Status:** early development. The app finds, edits and shows songs, Bible verses, or any text you type, on a projector. It comes with 953 public domain hymns, seven Bibles in English, Twi and Ewe, and moving backgrounds, and shows your own pictures and videos behind the words. The order of service comes next. Do not rely on it for a service yet.
 
 ![The home screen: a large Worship card with a river at sunset, smaller cards for the parts that come later, and songs used lately](docs/images/home.png)
 
@@ -26,7 +26,7 @@ pnpm dev
 
 Then set **Projector** to a second screen, or to **Window on this screen**.
 
-To show a hymn with only the keyboard: press `/`, type a few words or a number, press Enter to see it, and Enter again to go live. The arrow keys move the slides.
+To show a hymn or a verse with only the keyboard: press `/`, type a few words, a number or `john 3 16`, press Enter to see it, and Enter again to go live. The arrow keys move the slides.
 
 To change how slides look, open **Look** and click one, or drop a picture, video or GIF on the window. Nothing reaches the church until you press **Go Live**.
 
@@ -41,6 +41,7 @@ Installers are not signed yet, so Windows and macOS warn before opening them. On
 
 ## Read more
 
+- [Where the Bibles come from](docs/bible-sources.md)
 - [What the suite will contain](docs/suite.md)
 - [Design](docs/superpowers/specs/2026-12-25-church-projection-design.md) and [first milestone plan](docs/superpowers/plans/2026-12-25-m1-skeleton.md)
 - [Engineering principles](ENGINEERING.md) and [decisions](docs/decisions.md)

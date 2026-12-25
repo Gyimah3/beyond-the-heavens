@@ -1,6 +1,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { builtInThemes, currentSlide, findTheme, plainLook, songSlides } from "@bth/core";
-import type { Deck, LiveCommand, Picture, Slide, Song, Theme } from "@bth/core";
+import {
+  builtInThemes,
+  chapterSlides,
+  currentSlide,
+  findTheme,
+  plainLook,
+  songSlides,
+} from "@bth/core";
+import type {
+  BibleChapter,
+  BibleInfo,
+  Deck,
+  LiveCommand,
+  Picture,
+  Slide,
+  Song,
+  Theme,
+} from "@bth/core";
 import type {
   OperatorBridge,
   ProjectorChoice,
@@ -14,10 +30,12 @@ import { emptySong } from "./editSong";
 import { Home } from "./Home";
 import type { Task } from "./Home";
 import { Library } from "./Library";
+import type { Only } from "./Library";
 import { liveStatus } from "./liveStatus";
 import { LookEditor, withPicture } from "./LookEditor";
 import { LooksPanel } from "./LooksPanel";
 import type { Scope } from "./LooksPanel";
+import { verseId } from "./mergeResults";
 import { ProjectorPicker } from "./ProjectorPicker";
 import { readPicture } from "./readPicture";
 import { RecentSongs } from "./RecentSongs";
@@ -45,6 +63,7 @@ interface AppProps {
   savedProjector: ProjectorStatus;
   savedSettings: SongSettings;
   profiles: { id: string; name: string }[];
+  bibles: BibleInfo[];
   savedThemes: Theme[];
   savedPictures: Picture[];
   savedStorageProblem: StorageProblem | null;
@@ -64,7 +83,7 @@ interface Notice {
   undo?: () => void;
 }
 
-export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
+export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps) {
   const live = useLiveState(bridge);
   const [place, setPlace] = useState<Place>(() => {
     if (saved.opensInService) return "worship";
@@ -82,6 +101,10 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const [view, setView] = useState<View>(savedDraft.trim() === "" ? "songs" : "text");
   const [isText, setIsText] = useState(view === "text");
   const [song, setSong] = useState<Song | null>(null);
+  /** The chapter in the Preview. It and a song take turns. */
+  const [chapter, setChapter] = useState<BibleChapter | null>(null);
+  const [openVerse, setOpenVerse] = useState("");
+  const [only, setOnly] = useState<Only>("all");
   const [edited, setEdited] = useState<Song | null>(null);
   /** The song as it was before editing. */
   const editedFrom = useRef<Song | null>(null);
@@ -99,8 +122,10 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const still = useReducedMotion();
   const searchBox = useRef<HTMLInputElement>(null);
   const lastOpened = useRef("");
+  const slideList = useRef<HTMLOListElement>(null);
 
   const shownSong = view === "edit" ? edited : isText ? null : song;
+  const shownChapter = view === "edit" || isText ? null : chapter;
   const deck = useMemo((): Deck => {
     const look = styled?.look ?? findTheme(themes, shownSong?.theme, settings.theme).look;
     if (shownSong) {
@@ -108,9 +133,14 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       const slides = songSlides(shownSong, { look, lines: settings.lines });
       return { itemId: id, kind: "song", title, slides };
     }
+    if (shownChapter) {
+      const { bible, book, chapter: number, title } = shownChapter;
+      const itemId = `bible:${bible}:${book}:${number}`;
+      return { itemId, kind: "bible", title, slides: chapterSlides(shownChapter, look) };
+    }
     const slides = isText ? textToSlides(draft, look) : [];
     return { itemId: "text", kind: "text", title: "", slides };
-  }, [shownSong, isText, draft, settings, themes, styled]);
+  }, [shownSong, shownChapter, isText, draft, settings, themes, styled]);
   const { slides } = deck;
   const index = Math.min(selected, Math.max(slides.length - 1, 0));
   const lookScope = isText || !song ? "church" : scope;
@@ -145,8 +175,28 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       // Another song may have been chosen while this one was on its way.
       if (!found || lastOpened.current !== id) return;
       setSong(found);
+      setChapter(null);
       setIsText(false);
       setSelected(0);
+      setProblem(null);
+    }, fail(en.couldNotOpenSong));
+  };
+  const openChapter = (bible: string, book: string, number: number, verse = 1) => {
+    const wanted = `${bible}:${book}.${number}.${verse}`;
+    lastOpened.current = wanted;
+    bridge.getChapter(bible, book, number).then((found) => {
+      if (lastOpened.current !== wanted) return;
+      if (!found) {
+        setProblem(en.couldNotOpenChapter);
+        return;
+      }
+      setChapter(found);
+      setSong(null);
+      setIsText(false);
+      setOpenVerse(verseId({ book, chapter: number, verse }));
+      // Looked up in the slides, because a long verse has more than one.
+      const at = chapterSlides(found, plainLook).findIndex(({ id }) => parseInt(id, 10) >= verse);
+      setSelected(Math.max(at, 0));
       setProblem(null);
     }, fail(en.couldNotOpenSong));
   };
@@ -178,7 +228,20 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   };
   const startTask = (task: Task) => {
     if (task === "worship") return enterWorship();
-    const begin = { text: showText, song: () => edit(emptySong), looks: () => setView("looks") };
+    const openBible = () => {
+      flushSync(() => {
+        setView("songs");
+        setOnly("bible");
+        setQuery("");
+      });
+      searchBox.current?.focus();
+    };
+    const begin = {
+      bible: openBible,
+      text: showText,
+      song: () => edit(emptySong),
+      looks: () => setView("looks"),
+    };
     startFromHome(begin[task]);
   };
   const openRecent = (id: string) => {
@@ -187,6 +250,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   };
   const leaveEditor = (next: Song | null) => {
     setSong(next);
+    if (next) setChapter(null);
     setEdited(null);
     setView("songs");
     setIsText(false);
@@ -217,6 +281,12 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       () => setSongsVersion((version) => version + 1),
       () => setStorageProblem("notSaving"),
     );
+  };
+  const chooseBible = (id: string) => {
+    changeSettings({ bible: id });
+    if (!shownChapter) return;
+    const verse = parseInt(slides[index]?.id ?? "1", 10);
+    openChapter(id, shownChapter.book, shownChapter.chapter, verse);
   };
   const chooseTheme = (id: string | null) => {
     setProblem(null);
@@ -401,6 +471,16 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   });
 
   const onScreen = live && currentSlide(live);
+  const liveId = live?.deck?.itemId === deck.itemId ? onScreen?.id : undefined;
+  // A chapter is longer than the window. What comes after the verse must be in sight too.
+  const reveal = (which: string, block: ScrollLogicalPosition) => {
+    slideList.current?.querySelector(which)?.scrollIntoView({ block });
+  };
+  // Not after each click, or the slides would move away under a double click.
+  // eslint-disable-next-line react/exhaustive-effect-dependencies -- only when something is opened
+  useEffect(() => reveal("[aria-pressed=true]", "center"), [deck.itemId, openVerse, place]);
+  // eslint-disable-next-line react/exhaustive-effect-dependencies -- when another slide goes live
+  useEffect(() => reveal("[data-live=true]", "nearest"), [liveId]);
   const noteLost = (slide: Slide | null) => {
     const picture = slide?.look.picture;
     if (picture) setLost((before) => [...before, picture]);
@@ -472,6 +552,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
     <SettingsPanel
       settings={settings}
       profiles={profiles}
+      bibles={bibles}
       onChange={changeSettings}
       adding={adding}
       onLogo={(file) => void addLogo(file)}
@@ -564,11 +645,17 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
                 inputRef={searchBox}
                 query={query}
                 onQuery={setQuery}
-                openId={isText ? null : (song?.id ?? null)}
+                only={only}
+                onOnly={setOnly}
+                bibles={bibles}
+                bible={settings.bible}
+                onBible={chooseBible}
+                openId={isText ? null : chapter ? openVerse : (song?.id ?? null)}
                 version={songsVersion}
                 showResults={view === "songs"}
                 onSearch={() => setView("songs")}
                 onOpen={openSong}
+                onOpenVerse={(at) => openChapter(settings.bible, at.book, at.chapter, at.verse)}
                 onGoLive={() => goLive()}
                 onMoveSlide={(type) => send({ type })}
                 onProblem={fail(en.couldNotOpenSong)}
@@ -623,7 +710,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
                   >
                     {
                       {
-                        songs: en.songs,
+                        songs: en.find,
                         text: en.quickText,
                         looks: en.looks,
                         settings: en.settings,
@@ -690,6 +777,27 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
             </div>
           )}
 
+          {shownChapter && (
+            <div className="deck-title">
+              <h2>{shownChapter.title}</h2>
+              <span>{bibles.find(({ id }) => id === shownChapter.bible)?.name}</span>
+              {(["previous", "next"] as const).map((side) => {
+                const to = shownChapter[side];
+                return (
+                  <button
+                    key={side}
+                    type="button"
+                    className="quiet"
+                    disabled={!to}
+                    onClick={() => to && openChapter(shownChapter.bible, to.book, to.chapter)}
+                  >
+                    {side === "previous" ? en.previousChapter : en.nextChapter}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
           {slides.length === 0 && !isText && view !== "edit" && (
             // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- lets the keyboard scroll it
             <div className="begin" tabIndex={0}>
@@ -705,7 +813,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
             </div>
           )}
           {slides.length > 0 && (
-            <ol className="slides" aria-label={en.slides}>
+            <ol className="slides" ref={slideList} aria-label={en.slides}>
               {slides.map((slide, position) => {
                 const isLive =
                   isDeckLive && onScreen?.id === slide.id && onScreen.text === slide.text;
@@ -718,8 +826,12 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
                       onClick={() => setSelected(position)}
                       onDoubleClick={() => goLive(position)}
                     >
-                      <b aria-hidden="true">{position + 1}</b>
-                      <i className="spoken">{en.slide(position + 1, isLive)}</i>
+                      <b aria-hidden="true">{slide.verse ?? position + 1}</b>
+                      <i className="spoken">
+                        {slide.verse
+                          ? en.verse(slide.verse, Number(slide.id.split(".")[1]), isLive)
+                          : en.slide(position + 1, isLive)}
+                      </i>
                       <span>
                         {slide.section && <em>{en.section(slide.section)}</em>}
                         {slide.text}
