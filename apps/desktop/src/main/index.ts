@@ -191,6 +191,9 @@ function start(): void {
     if (operatorScreen() !== lastScreen) screensChanged();
   };
   operator.on("move", afterMove);
+  operator.on("hide", () => {
+    if (process.platform === "darwin" && app.isHidden()) output.appHidden();
+  });
   operator.on("resize", afterMove);
   operator.on("closed", () => output.stop());
   powerMonitor.on("resume", screensChanged);
