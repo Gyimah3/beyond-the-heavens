@@ -49,7 +49,7 @@ import { emptySong } from "./editSong";
 import { Home } from "./Home";
 import type { Task } from "./Home";
 import { Library } from "./Library";
-import type { Only } from "./Library";
+import type { Only } from "./useFound";
 import { isUnseen, liveStatus } from "./liveStatus";
 import type { KeepPicture } from "./lessonMedia";
 import { LookEditor, withPicture } from "./LookEditor";
@@ -518,9 +518,9 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     view === "service" &&
     id === current &&
     (deck.itemId === `part:${id}` || showsContent(content, deck.itemId));
-  const openItem = (item: ServiceItem) => {
+  const openItem = (item: ServiceItem, isChanged = false) => {
     // The second click of a double click must not empty the Preview again.
-    if (isItemOpen(item)) return;
+    if (!isChanged && isItemOpen(item)) return;
     order.setCurrent(item.id);
     // At once, so that Enter cannot show what was open before.
     lastOpened.current = `part:${item.id}`;
@@ -577,6 +577,19 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     }
     setListing(false);
     setView("service");
+  };
+  const fillPart = (item: ServiceItem, content: ServiceContent) => {
+    const put = (next: ServiceItem) => {
+      order.change((before) => changeItem(before, item.id, { content: next.content }));
+      openItem(next, true);
+    };
+    put({ ...item, content });
+    if (!item.content) return;
+    const undo = () => {
+      put(item);
+      setNotice(null);
+    };
+    setNotice({ text: en.partChanged(partName(item)), undo });
   };
   const removePart = (item: ServiceItem) => {
     const position = service?.items.indexOf(item) ?? 0;
@@ -1211,7 +1224,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
               {view === "service" &&
                 (service && !listing ? (
                   <ServicePanel
-                    {...{ service, current, liveItem }}
+                    {...{ bridge, service, current, liveItem }}
                     isSaved={order.isSaved}
                     onChange={order.change}
                     onAddPart={(label) =>
@@ -1220,7 +1233,13 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
                         items: [...before.items, { id: order.newId(), label, content: null }],
                       }))
                     }
+                    bible={settings.bible}
+                    version={songsVersion}
+                    isLive={onScreen !== null}
                     onOpen={openItem}
+                    onFill={fillPart}
+                    onMoveSlide={(type) => send({ type })}
+                    onProblem={fail(en.couldNotOpenSong)}
                     onGoLive={() => goLive()}
                     onEmpty={emptyPart}
                     onRemove={removePart}

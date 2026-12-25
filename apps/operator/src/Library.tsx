@@ -5,11 +5,11 @@ import type { RefObject } from "react";
 import type { BibleInfo, BibleResult } from "@bth/core";
 import type { OperatorBridge } from "@bth/protocol";
 import { en } from "@bth/ui";
-import { mergeResults } from "./mergeResults";
 import type { Found } from "./mergeResults";
 import { songNumbers } from "./songNumbers";
+import { useFound } from "./useFound";
+import type { Only } from "./useFound";
 
-export type Only = "all" | "songs" | "bible" | "slides";
 const kinds: Only[] = ["all", "songs", "bible", "slides"];
 
 interface SearchProps {
@@ -40,33 +40,9 @@ interface SearchProps {
 export function Library(props: SearchProps) {
   const { bridge, inputRef, query, only, bible, openId, version, showResults, onProblem } = props;
   const short = props.bibles.find(({ id }) => id === bible)?.short;
-  const [results, setResults] = useState<Found[] | null>(null);
   const [marked, setMarked] = useState(0);
-  const latest = useRef<Promise<Found[]>>(Promise.resolve([]));
   const list = useRef<HTMLUListElement>(null);
-
-  const reportProblem = useRef(onProblem);
-  useEffect(() => {
-    reportProblem.current = onProblem;
-  });
-
-  useEffect(() => {
-    const wants = (kind: Only) => only === "all" || only === kind;
-    const isEmpty = query.trim() === "";
-    const request = Promise.all([
-      wants("songs") ? bridge.searchSongs(query) : [],
-      wants("bible") && !isEmpty ? bridge.searchBible(bible, query) : [],
-      only === "slides" || (wants("slides") && !isEmpty) ? bridge.searchPresentations(query) : [],
-    ]).then(([songs, verses, slides]) => mergeResults(query, songs, verses, slides));
-    latest.current = request;
-    request.then(
-      (found) => {
-        if (latest.current === request) setResults(found);
-      },
-      () => reportProblem.current(),
-    );
-    // eslint-disable-next-line react/exhaustive-effect-dependencies -- a new version means other songs
-  }, [bridge, query, only, bible, version]);
+  const { results, latest } = useFound({ bridge, query, only, bible, version, onProblem });
 
   useEffect(() => {
     if (results?.[marked]) list.current?.children[marked]?.scrollIntoView({ block: "nearest" });

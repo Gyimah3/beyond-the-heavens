@@ -49,6 +49,95 @@ test("a service is prepared, then goes to the church part by part", async ({ lau
   await expect(words(output)).toContainText("For God so loved the world");
 });
 
+test("a part is filled right where it is", async ({ launch }) => {
+  const { operator } = await launch();
+  await start(operator, "Worship service");
+  await expect(operator.getByText("Click a part, then search for what it shows.")).toBeVisible();
+  await part(operator, "Opening song").click();
+  const box = operator.getByRole("combobox", { name: "What does “Opening song” show?" });
+  await expect(box).toBeFocused();
+  await operator.keyboard.type("blessed assurance");
+  await operator.keyboard.press("Enter");
+  await expect(part(operator, /Opening song.*Blessed Assurance/)).toBeVisible();
+  await expect(operator.getByTestId("preview")).toContainText("Blessed assurance");
+  await expect(operator.getByText("Click a part, then search for what it shows.")).toBeHidden();
+
+  await part(operator, "Scripture reading").click();
+  await operator.keyboard.type("john 3 16-18");
+  await operator
+    .getByRole("option", { name: /John 3:16/ })
+    .first()
+    .click();
+  await expect(part(operator, /Scripture reading.*John 3:16–18/)).toBeVisible();
+  await expect(operator.getByTestId("preview")).toContainText("For God so loved the world");
+
+  await part(operator, "Welcome").click();
+  await operator.keyboard.type("Happy Sabbath, everyone");
+  await operator.getByRole("option", { name: /Show these words/ }).click();
+  await expect(operator.getByTestId("preview")).toContainText("Happy Sabbath, everyone");
+
+  // Another choice takes the place of the first one, and can be undone.
+  await part(operator, /Opening song/).click();
+  await operator
+    .getByRole("combobox", { name: "What does “Opening song” show?" })
+    .fill("be still my soul");
+  await operator.getByRole("option", { name: /Be Still, My Soul/ }).click();
+  await expect(operator.getByTestId("preview")).toContainText("Be still, my soul");
+  await button(operator, "Undo").click();
+  await expect(part(operator, /Opening song.*Blessed Assurance/)).toBeVisible();
+});
+
+test("a double click on an empty part keeps the search box, and what is found is not numbered", async ({
+  launch,
+}) => {
+  const { operator } = await launch();
+  await start(operator, "Worship service");
+  await part(operator, "Opening song").dblclick();
+  await expect(
+    operator.getByRole("combobox", { name: "What does “Opening song” show?" }),
+  ).toBeFocused();
+  await operator.keyboard.type("blessed assurance");
+  // Otherwise the parts after this one would get other numbers.
+  await expect(parts(operator).getByRole("option").first()).toHaveCSS("counter-increment", "none");
+});
+
+test("a part can be filled in a small window, and stays in sight", async ({ launch }) => {
+  const { electron, operator } = await launch();
+  await start(operator, "Worship service");
+  await electron.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0]!.setContentSize(800, 500),
+  );
+  await part(operator, "Scripture reading").click();
+  await operator.keyboard.type("john 3");
+  const found = parts(operator).getByRole("option");
+  await expect(found.nth(0)).toBeInViewport({ ratio: 0.95 });
+  await expect(found.nth(1)).toBeInViewport({ ratio: 0.95 });
+  await expect(
+    operator.getByRole("combobox", { name: "What does “Scripture reading” show?" }),
+  ).toBeInViewport({ ratio: 0.95 });
+  await operator.keyboard.press("Enter");
+  await expect(part(operator, /Scripture reading.*John 3/)).toBeInViewport({ ratio: 0.95 });
+});
+
+test("while the church is watching, a click on a part never takes the keys away", async ({
+  launch,
+}) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await start(operator, "Worship service");
+  await part(operator, "Opening song").click();
+  await operator.keyboard.type("blessed assurance");
+  await operator.keyboard.press("Enter");
+  await expect(operator.getByTestId("preview")).toContainText("Blessed assurance");
+  await button(operator, "Go Live").click();
+  await expect(words(output)).toContainText("Blessed assurance");
+  const first = await words(output).textContent();
+  await part(operator, "Prayer").click();
+  await operator.keyboard.press("ArrowRight");
+  await expect(words(output)).not.toHaveText(first!);
+});
+
 test("the service is still there after a power cut", async ({ launch }) => {
   const first = await launch();
   await start(first.operator, "Worship service");

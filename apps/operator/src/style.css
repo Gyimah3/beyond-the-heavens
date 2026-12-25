@@ -329,11 +329,11 @@ nav button {
 }
 
 .order > p {
-  margin: 0.4rem 0 1rem;
+  margin: 0.4rem 0 0.7rem;
   color: var(--quiet);
 }
 
-.order ol {
+.order > ol {
   display: grid;
   gap: 0.15rem;
   margin: 0 0 0.5rem;
@@ -342,12 +342,12 @@ nav button {
   counter-reset: part;
 }
 
-.order li {
+.order > ol > li {
   border-radius: 8px;
   counter-increment: part;
 }
 
-.order li:has([aria-pressed="true"]) {
+.order > ol > li:has([aria-pressed="true"]) {
   background: var(--control);
 }
 
@@ -402,6 +402,40 @@ nav button {
 
 .order li[data-live="true"] .part {
   border-color: var(--gold);
+}
+
+.part-search {
+  padding: 0.5rem 0.5rem 0;
+}
+
+.part-search input {
+  scroll-margin: 0.4rem;
+}
+
+/* A small window has no room for both, so what is found comes first. */
+@media (height < 40rem) {
+  .library:has(.part-search .results) > input,
+  .service:has(.part-search .results) :is(.service-name, .service-end) {
+    display: none;
+  }
+
+  .service:has(.part-search .results) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+}
+
+.part-search .results {
+  margin: 0.3rem 0 0;
+}
+
+.library .part-search input {
+  min-height: 2.6rem;
+  font-size: 1rem;
+}
+
+/* What is found needs the room. The other tools come back when it is chosen. */
+.part-search:has(.results) + .part-tools {
+  display: none;
 }
 
 .part-tools {
