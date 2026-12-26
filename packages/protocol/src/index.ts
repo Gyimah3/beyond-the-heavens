@@ -1,10 +1,11 @@
-import { ages, layouts, pageLayouts, partNeeds } from "@bth/core";
+import { ages, layouts, pageLayouts, partNeeds, travellers } from "@bth/core";
 import type {
   Age,
   BibleChapter,
   BibleInfo,
   BibleResult,
   ChurchPage,
+  Journeys,
   LiveCommand,
   LiveState,
   Lesson,
@@ -326,6 +327,17 @@ export const songSettingsSchema: z.ZodType<SongSettings> = z.object({
   service: z.string().max(100).nullable().default(null),
 });
 
+const storyIdSchema = z.string().min(1).max(100);
+
+/** Only animals and stars: nothing here says who a child is. */
+export const journeysSchema: z.ZodType<Journeys> = z.record(
+  z.templateLiteral([z.enum(ages), ":", z.enum(travellers)]),
+  z.strictObject({
+    stops: z.record(storyIdSchema, z.literal([1, 2, 3])),
+    again: z.array(storyIdSchema).max(1000),
+  }),
+);
+
 export interface SongResult {
   id: string;
   title: string;
@@ -437,6 +449,9 @@ export interface OperatorBridge extends LiveBridge {
   /** Asks for a folder. Returns how many songs were written, or null when the user cancels. */
   exportSongs: () => Promise<number | null>;
   getChildrenShelf: () => Promise<ChildrenShelf>;
+  /** How far the children came on their Bible journeys. */
+  getJourneys: () => Promise<Journeys>;
+  saveJourneys: (journeys: Journeys) => Promise<void>;
   /** The lesson that was changed last comes first. */
   getOwnLessons: () => Promise<OwnLesson[]>;
   saveOwnLesson: (lesson: OwnLesson) => Promise<void>;

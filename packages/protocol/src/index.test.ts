@@ -8,6 +8,7 @@ import {
   projectorChoiceSchema,
   slideFileSchema,
   songSchema,
+  journeysSchema,
   songSettingsSchema,
   themeSchema,
 } from "./index";
@@ -160,4 +161,13 @@ test("an own lesson may be unfinished, but holds nothing that reaches outside th
   expect(valid({}, [], { id: "" })).toBe(false);
   expect(valid({ text: "x".repeat(5001) })).toBe(false);
   expect(newSoundSchema.safeParse({ path: "" }).success).toBe(false);
+});
+
+test("a journey holds stars and an animal, and no name of a child", () => {
+  const accepted = (value: unknown) => journeysSchema.safeParse(value).success;
+  const journey = { stops: { noah: 3 }, again: ["noah-1"] };
+  expect(accepted({ "young:lamb": journey })).toBe(true);
+  expect(accepted({ "young:Samuel": journey })).toBe(false);
+  expect(accepted({ "young:lamb": { ...journey, name: "Samuel" } })).toBe(false);
+  expect(accepted({ "young:lamb": { ...journey, stops: { noah: 4 } } })).toBe(false);
 });

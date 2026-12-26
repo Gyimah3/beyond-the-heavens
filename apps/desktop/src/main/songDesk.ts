@@ -3,7 +3,7 @@ import { dialog } from "electron";
 import type { BrowserWindow, OpenDialogOptions } from "electron";
 import { childrenHymns, lessons, profiles, slideTemplates } from "@bth/content";
 import { hymnalsOf } from "@bth/core";
-import { defaultSongSettings, songSettingsSchema } from "@bth/protocol";
+import { defaultSongSettings, journeysSchema, songSettingsSchema } from "@bth/protocol";
 import { en } from "@bth/ui/en";
 import type { SongDesk } from "./ipc";
 import { readSongFiles, writeSongFiles } from "./songFiles";
@@ -91,6 +91,11 @@ export function createSongDesk(
           slides: slideTemplates(profile),
         };
       }),
+    journeys: () => {
+      const saved = journeysSchema.safeParse(settings.get("journeys"));
+      return saved.success ? saved.data : {};
+    },
+    saveJourneys: (value) => settings.set("journeys", value),
     settings: readSettings,
     saveSettings: (value) => settings.set("songs", value),
   };
