@@ -652,4 +652,16 @@ test("a teacher chooses the game first, and then the story", async ({ launch }) 
   await expect(button(operator, "Start")).toBeInViewport({ ratio: 1 });
   await games.getByRole("button", { name: /^Team quiz/ }).click();
   await expect(button(operator, "Start the quiz")).toBeInViewport({ ratio: 1 });
+  // With every team and on a small laptop, the way on is still there without scrolling.
+  while (await button(operator, "Add a team").isVisible())
+    await button(operator, "Add a team").click();
+  for (const [width, height] of [
+    [1024, 640],
+    [800, 500],
+  ] as const) {
+    await operator.setViewportSize({ width, height });
+    await expect(button(operator, "Start the quiz")).toBeInViewport({ ratio: 1 });
+    await operator.getByLabel("Name of team 4").click();
+    await expect(operator.getByLabel("Name of team 4")).toBeFocused();
+  }
 });
