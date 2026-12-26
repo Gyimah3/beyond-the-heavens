@@ -46,6 +46,8 @@ export const slideEditor = {
   },
   present: "Slide Show",
   backHint: "Back to the main window. Your work is saved.",
+  addHint: "Go back, with these slides in the order of service",
+  showInService: "Show in service",
   redo: "Redo",
   updateLive: "Show changes",
   updateHint: "The church still sees these slides as they were. Press to show your changes.",

@@ -326,3 +326,38 @@ test("the chosen part stays in sight in a small window", async ({ launch }) => {
     await expect(part(operator, name)).toBeInViewport({ ratio: 1 });
   }
 });
+
+test("new slides go from the editor into the service, once", async ({ launch }) => {
+  const { electron, operator } = await launch();
+  await start(operator, "Worship service");
+  await part(operator, "Welcome").click();
+  await button(operator, "Find").click();
+  await button(operator, "New slides").click();
+  await operator.getByRole("button", { name: /Announcements/ }).click();
+  await button(operator, "Use this template").click();
+  await operator.getByRole("textbox", { name: "Name", exact: true }).fill("News of the week");
+  await electron.evaluate(({ BrowserWindow }) =>
+    BrowserWindow.getAllWindows()[0]!.setContentSize(800, 500),
+  );
+  await expect(button(operator, "Add to service")).toBeInViewport({ ratio: 1 });
+  await expect(button(operator, "Slide Show").first()).toBeInViewport({ ratio: 1 });
+  await button(operator, "Add to service").click();
+  await expect(part(operator, /Welcome.*News of the week/)).toBeVisible();
+  await expect(operator.getByTestId("preview")).toContainText("Announcements");
+
+  // They are in the service now, so the same button only leads back to them.
+  await button(operator, "Edit slides").click();
+  await expect(operator.getByRole("textbox", { name: "Name", exact: true })).toHaveValue(
+    "News of the week",
+  );
+  await button(operator, "Show in service").click();
+  await expect(part(operator, /Welcome.*News of the week/)).toHaveAttribute("aria-pressed", "true");
+  await expect(parts(operator).getByRole("listitem")).toHaveCount(9);
+});
+
+test("empty slides cannot go into the service", async ({ launch }) => {
+  const { operator } = await launch();
+  await button(operator, "New slides").click();
+  await operator.getByRole("button", { name: /^Blank/ }).click();
+  await expect(button(operator, "Add to service")).toBeDisabled();
+});
