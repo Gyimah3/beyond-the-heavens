@@ -210,7 +210,10 @@ test("the fonts of this computer can be chosen", async ({ launch }) => {
   test.slow();
   const { operator } = await launch();
   const problems: string[] = [];
-  operator.on("console", (message) => problems.push(message.text()));
+  // Chromium also writes a warning each time a moving background gives back the graphics card.
+  operator.on("console", (message) => {
+    if (message.type() === "error") problems.push(message.text());
+  });
   await looks(operator).click();
   await operator.getByRole("button", { name: "Customize" }).click();
   // A new computer can take a while to list them for the first time.
