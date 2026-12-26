@@ -405,6 +405,10 @@ export const en = {
       about:
         "Your hymnal and your order of service will be ready. You can change everything later in Settings.",
     },
+    place: {
+      title: "Where is your church?",
+      about: "The right Bible and hymnal come first. Everything else is still there.",
+    },
     name: {
       title: "What is your church called?",
       about: "Home greets you by name. The Logo button shows your logo to the church.",
@@ -414,6 +418,12 @@ export const en = {
       about: "Your songs will look like this. Each song can also have its own.",
     },
   },
+  country: "Country",
+  noCountry: "Choose a country",
+  mainLanguage: "Main language",
+  mainLanguageHint: "Its Bible and hymn numbers come first.",
+  noBibleYet: (language: string) => `There is no Bible in ${language} in the app yet.`,
+  otherLanguages: "Also spoken in your church",
   churchName: "Name of your church",
   churchWillSee: "What the church will see",
   skip: "Skip",

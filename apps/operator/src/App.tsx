@@ -1,5 +1,6 @@
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import {
+  byLanguage,
   addToService,
   builtInThemes,
   changeItem,
@@ -10,6 +11,7 @@ import {
   findDesign,
   findTheme,
   isUnused,
+  hymnalsOf,
   itemAfter,
   nameForDay,
   serviceAgain,
@@ -134,7 +136,7 @@ interface Notice {
   isServiceChange?: boolean;
 }
 
-export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps) {
+export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const live = useLiveState(bridge);
   const [children, setChildren] = useState(firstChildrenState);
   const [place, setPlace] = useState<Place>(() => {
@@ -175,6 +177,10 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
   const [songsVersion, setSongsVersion] = useState(0);
   const [settings, setSettings] = useState(saved.savedSettings);
   const latestSettings = useRef(settings);
+  const bibles = useMemo(
+    () => byLanguage(saved.bibles, settings.languages),
+    [saved.bibles, settings.languages],
+  );
   /** The part that went live, because two parts can show the same hymn. */
   const [sentFrom, setSentFrom] = useState<{ part: string; itemId: string } | null>(null);
   /** A part that was double clicked goes live when it is open, unless that takes too long. */
@@ -562,7 +568,9 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     () => setStorageProblem("notSaving"),
     fail(en.couldNotOpenLessons),
   );
-  const ownHymnal = profiles.find(({ id }) => id === settings.profile)?.hymnals[0];
+  const ownProfile = profiles.find(({ id }) => id === settings.profile);
+  const hymnals = ownProfile ? hymnalsOf(ownProfile, settings.country, settings.languages) : [];
+  const ownHymnal = hymnals[0];
   const currentItem = service?.items.find(({ id }) => id === current);
   const isItemOpen = ({ id, content }: ServiceItem) =>
     view === "service" &&
@@ -693,8 +701,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
     setSelected(0);
     setNotice(null);
   };
-  const profile = profiles.find(({ id }) => id === settings.profile);
-  const nameForNext = (name: string) => nameForDay(name, profile?.worshipDay ?? 0, new Date());
+  const nameForNext = (name: string) => nameForDay(name, ownProfile?.worshipDay ?? 0, new Date());
   const withService = (id: string, use: (found: Service) => void) => {
     bridge
       .getService(id)
@@ -1069,7 +1076,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
         <div className="below">
           {alerts}
           <Welcome
-            {...{ settings, profiles, themes, adding, still }}
+            {...{ settings, profiles, bibles, themes, adding, still }}
             onChange={changeSettings}
             onLogo={(file) => void addLogo(file)}
             onDone={finish}
@@ -1267,6 +1274,7 @@ export function App({ bridge, profiles, bibles, savedDraft, ...saved }: AppProps
           {view === "edit" && edited ? (
             <SongEditor
               song={edited}
+              hymnals={hymnals}
               onChange={setEdited}
               onSave={saveSong}
               onCancel={() => leaveEditor(song)}

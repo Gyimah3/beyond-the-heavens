@@ -8,6 +8,7 @@ import type {
   LiveCommand,
   LiveState,
   Lesson,
+  LocalHymnal,
   OwnLesson,
   Picture,
   Presentation,
@@ -283,6 +284,10 @@ export interface SongSettings {
   /** Whether the first questions were answered or skipped. */
   welcomed: boolean;
   profile: string;
+  /** Two letters, such as GH. Empty when the church did not say. */
+  country: string;
+  /** What the church speaks, its main language first. */
+  languages: string[];
   /** The theme of every song that has none of its own, and of quick text. */
   theme: string;
   /** The most lines on one slide of a song. */
@@ -299,6 +304,8 @@ export const defaultSongSettings: SongSettings = {
   churchName: "",
   welcomed: false,
   profile: "general",
+  country: "",
+  languages: ["English"],
   theme: "sapphire",
   lines: 4,
   bible: "kjv",
@@ -310,6 +317,8 @@ export const songSettingsSchema: z.ZodType<SongSettings> = z.object({
   churchName: z.string().max(200).default(""),
   welcomed: z.boolean().default(false),
   profile: z.string().max(100),
+  country: z.string().max(2).default(""),
+  languages: z.array(z.string().min(1).max(100)).min(1).max(50).default(["English"]),
   theme: z.string().max(100),
   lines: z.int().min(1).max(12),
   bible: z.string().max(100).default("kjv"),
@@ -341,6 +350,8 @@ export interface ChurchProfile {
   name: string;
   /** The hymnals it sings from, the usual one first. */
   hymnals: string[];
+  /** Hymnals for other languages. */
+  local: LocalHymnal[];
   /** The day of the main service, from 0 for Sunday. */
   worshipDay: number;
   templates: ServiceTemplate[];

@@ -29,6 +29,14 @@ test("the first time, a church tells who it is and picks a look", async ({ launc
   await page.getByLabel("Seventh-day Adventist").check();
   await page.keyboard.press("Enter");
 
+  await expect(heading(page, "Where is your church?")).toBeVisible();
+  await expect(page.getByLabel("Country")).toBeFocused();
+  await page.getByLabel("Country").selectOption("Ghana");
+  await page.getByLabel("Main language").selectOption("Asante Twi");
+  await expect(page.getByLabel("Asante Twi", { exact: true })).toHaveCount(0);
+  await page.getByLabel("English", { exact: true }).check();
+  await button(page, "Next").click();
+
   await expect(page.getByLabel("Name of your church")).toBeFocused();
   await page.keyboard.type("Grace Church");
   await page
@@ -50,6 +58,9 @@ test("the first time, a church tells who it is and picks a look", async ({ launc
   await button(operator, "Settings").click();
   await expect(operator.getByLabel("Church", { exact: true })).toHaveValue("seventh-day-adventist");
   await expect(operator.getByLabel("Name of your church")).toHaveValue("Grace Church");
+  await expect(operator.getByLabel("Country")).toHaveValue("GH");
+  await expect(operator.getByLabel("Main language")).toHaveValue("Asante Twi");
+  await expect(operator.getByLabel("English", { exact: true })).toBeChecked();
 });
 
 test("the welcome can go back, and can be skipped", async ({ launch }) => {
@@ -184,6 +195,8 @@ test("welcome, home and settings are accessible and fit a small window", async (
   await button(operator, "Next").click();
   await check("Next");
   await button(operator, "Next").click();
+  await check("Next");
+  await button(operator, "Next").click();
   await check("Finish");
   await button(operator, "Finish").click();
   await check("Start");
@@ -194,4 +207,62 @@ test("welcome, home and settings are accessible and fit a small window", async (
   await button(operator, "Home").click();
   await enterWorship(operator);
   await check("Home");
+});
+
+test("the languages of a church decide which Bible and which hymnal come first", async ({
+  launch,
+}) => {
+  const { operator } = await launch();
+  await button(operator, "Settings").click();
+  await operator.getByLabel("Church", { exact: true }).selectOption("Seventh-day Adventist");
+  await operator.getByLabel("Country").selectOption("Ghana");
+  await operator.getByLabel("Main language").selectOption("Ewe");
+  await button(operator, "Find").click();
+  const search = operator.getByLabel("Search songs and the Bible");
+  await search.fill("ng 5");
+  await expect(operator.getByText(/^Ewe SDA Hymnal ng 5 is not in the app yet/)).toBeVisible();
+  await search.fill("john 3 16");
+  await expect(operator.getByLabel("Bible version")).toHaveValue("ewe");
+  const versions = operator.getByLabel("Bible version").locator("option");
+  await expect(versions.first()).toHaveText(/Ewe/);
+  await search.press("Enter");
+  await expect(preview(operator)).toContainText("Yohanes 3:16");
+
+  // Then a hymn that the church adds can have its number from the right book.
+  await button(operator, "New song").click();
+  await operator.getByText("More details").click();
+  const hymnal = operator.getByLabel("Hymnal", { exact: true });
+  const id = await hymnal.getAttribute("list");
+  const offered = operator.locator(`#${id} option`);
+  await expect(offered.first()).toHaveAttribute("value", "Ewe SDA Hymnal");
+});
+
+test("the settings never cover each other", async ({ launch }) => {
+  const app = await launch();
+  const { operator } = app;
+  await setSize(app);
+  const covered = () =>
+    operator.locator(".settings").evaluate((panel) => {
+      const boxes = [...panel.querySelectorAll("select, input[type=text], button, .thumbnail")]
+        .map((one) => one.getBoundingClientRect())
+        .filter(({ height }) => height > 0);
+      return boxes.some((a, at) =>
+        boxes
+          .slice(at + 1)
+          .some(
+            (b) =>
+              a.top < b.bottom - 1 &&
+              b.top < a.bottom - 1 &&
+              a.left < b.right - 1 &&
+              b.left < a.right - 1,
+          ),
+      );
+    });
+  await button(operator, "Settings").click();
+  await expect(operator.getByLabel("Main language")).toBeVisible();
+  expect(await covered()).toBe(false);
+  await button(operator, "Home").click();
+  await button(operator, "Settings").click();
+  await expect(operator.getByLabel("Main language")).toBeVisible();
+  expect(await covered()).toBe(false);
 });

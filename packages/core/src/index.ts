@@ -1,4 +1,5 @@
 export * from "./bible";
+export * from "./church";
 export * from "./lesson";
 export * from "./live";
 export * from "./openLyrics";

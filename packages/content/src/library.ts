@@ -1,4 +1,4 @@
-import type { Age, ChurchPage, ServiceTemplate, SlideTemplate } from "@bth/core";
+import type { Age, ChurchPage, LocalHymnal, ServiceTemplate, SlideTemplate } from "@bth/core";
 import christInSong from "./books/christ-in-song.json";
 import general from "./books/general.json";
 import wellKnown from "./books/well-known.json";
@@ -37,6 +37,8 @@ export interface Profile {
   name: string;
   /** Hymnals that come first in search. */
   hymnals: string[];
+  /** Hymnals for other languages. An empty list is fine. */
+  local: LocalHymnal[];
   /** The day of the main service, from 0 for Sunday. New services get its date. */
   worshipDay: number;
   /** The usual orders of service. */

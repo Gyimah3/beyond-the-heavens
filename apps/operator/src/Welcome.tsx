@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { findTheme } from "@bth/core";
-import type { Theme } from "@bth/core";
-import type { SongSettings } from "@bth/protocol";
+import type { BibleInfo, Theme } from "@bth/core";
+import type { ChurchProfile, SongSettings } from "@bth/protocol";
 import { en, Screen } from "@bth/ui";
 import { AddPicture, ThemeButtons } from "./LooksPanel";
+import { PlaceFields } from "./PlaceFields";
 
-const steps = ["church", "name", "look"] as const;
+const steps = ["church", "place", "name", "look"] as const;
 
 interface WelcomeProps {
   settings: SongSettings;
-  profiles: { id: string; name: string }[];
+  profiles: ChurchProfile[];
+  bibles: BibleInfo[];
   themes: Theme[];
   adding: boolean;
   still: boolean;
@@ -18,7 +20,7 @@ interface WelcomeProps {
   onDone: () => void;
 }
 
-/** Three short questions, once. Every answer is saved at once and can be changed in Settings. */
+/** Four short questions, once. Every answer is saved at once and can be changed in Settings. */
 export function Welcome(props: WelcomeProps) {
   const { settings, profiles, themes, adding, still, onChange } = props;
   const [position, setPosition] = useState(0);
@@ -28,14 +30,18 @@ export function Welcome(props: WelcomeProps) {
 
   useEffect(() => {
     const first = form.current?.querySelector<HTMLElement>(
-      "input:checked, input[type=text], button[aria-pressed=true]",
+      "input[type=radio]:checked, #country, input[type=text], button[aria-pressed=true]",
     );
     first?.focus();
     // eslint-disable-next-line react/exhaustive-effect-dependencies -- each step is another form
   }, [position]);
 
   // Moving water is a better first sight than a plain colour. The last step shows the real choice.
-  const { look } = findTheme(themes, step === "church" ? "river" : undefined, settings.theme);
+  const { look } = findTheme(
+    themes,
+    step === "church" || step === "place" ? "river" : undefined,
+    settings.theme,
+  );
   return (
     <main className="welcome">
       <form
@@ -67,6 +73,9 @@ export function Welcome(props: WelcomeProps) {
               </label>
             ))}
           </fieldset>
+        )}
+        {step === "place" && (
+          <PlaceFields {...{ settings, profiles, bibles: props.bibles, onChange }} />
         )}
         {step === "name" && (
           <div className="church-name">
