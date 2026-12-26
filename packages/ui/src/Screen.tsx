@@ -23,6 +23,8 @@ const KEEP_LINES_FROM = 0.7;
 
 interface ScreenProps {
   slide: Slide | null;
+  /** All the slides it belongs to. The words of a song have one size on all of them. */
+  deck?: Slide[] | undefined;
   /** How many steps of the slide are there. Without it, all of them. */
   step?: number;
   cover?: LiveState["cover"];
@@ -103,7 +105,7 @@ export function Screen(props: ScreenProps) {
                 ) : slide.layout ? (
                   <Message slide={slide} still={still} onMissing={props.onMissing} />
                 ) : (
-                  <Words slide={slide} />
+                  <Words slide={slide} deck={props.deck} />
                 ))}
             </Layers>
           </div>
@@ -265,7 +267,9 @@ function Image({ image, still, onMissing }: Omit<MessageProps, "slide"> & { imag
   return <video autoPlay={!still} loop muted playsInline preload="auto" {...shown} />;
 }
 
-function Words({ slide: { text, footer, reference, look } }: { slide: Slide }) {
+function Words({ slide, deck }: Pick<ScreenProps, "deck"> & { slide: Slide }) {
+  const { text, footer, reference, look } = slide;
+  const together = slide.section === undefined ? [] : songTexts(deck);
   return (
     <div
       className="screen-words"
@@ -275,8 +279,9 @@ function Words({ slide: { text, footer, reference, look } }: { slide: Slide }) {
       data-reference={reference !== undefined}
     >
       <FittedText
-        key={measures(text, look) + (reference ? "r" : "")}
+        key={measures(text, look) + (reference ? "r" : "") + JSON.stringify(together)}
         text={text}
+        together={together}
         size={look.size / 100}
       />
       {reference && <cite>{reference}</cite>}
@@ -284,6 +289,10 @@ function Words({ slide: { text, footer, reference, look } }: { slide: Slide }) {
     </div>
   );
 }
+
+const songTexts = (deck: Slide[] = []) => [
+  ...new Set(deck.filter(({ section }) => section !== undefined).map(({ text }) => text)),
+];
 
 /** Everything that changes how much room the words need. */
 const measures = (text: string, { font, size, bold, capitals }: Look) =>
@@ -293,6 +302,8 @@ interface FittedTextProps {
   text: string;
   size: number;
   largest?: number;
+  /** Other texts that get the same size, so that nothing jumps between them. */
+  together?: string[];
   /** Shows lines that start with - as points. */
   points?: boolean;
   name?: string;
@@ -302,6 +313,7 @@ interface FittedTextProps {
 function FittedText(props: FittedTextProps) {
   const { text, size, largest: share = LARGEST_TEXT, points, name = "slide-text" } = props;
   const ref = useRef<HTMLDivElement>(null);
+  const others = useRef(props.together ?? []);
 
   useLayoutEffect(() => {
     const element = ref.current;
@@ -325,12 +337,26 @@ function FittedText(props: FittedTextProps) {
         });
       };
       // A line that breaks leaves one word alone. Slightly smaller letters look better.
-      const wrapped = largestWith("pre-wrap");
-      const whole = largestWith("pre");
-      const keepLines = whole >= wrapped * KEEP_LINES_FROM;
-      element.style.whiteSpace = keepLines ? "pre" : "pre-wrap";
+      const measure = () => {
+        const wrapped = largestWith("pre-wrap");
+        const whole = largestWith("pre");
+        return { whole, best: whole >= wrapped * KEEP_LINES_FROM ? whole : wrapped };
+      };
+      let shared = Infinity;
+      const words = element.firstChild;
+      if (words instanceof Text) {
+        for (const other of others.current) {
+          if (other === text) continue;
+          words.data = other;
+          shared = Math.min(shared, measure().best);
+        }
+        words.data = text;
+      }
+      const { whole, best } = measure();
+      const chosen = Math.min(best, shared);
+      element.style.whiteSpace = whole >= chosen ? "pre" : "pre-wrap";
       // Smaller than usual is a share of what fits, so it also works for long verses.
-      element.style.fontSize = `${(keepLines ? whole : wrapped) * Math.min(size, 1)}px`;
+      element.style.fontSize = `${chosen * Math.min(size, 1)}px`;
     };
     fit();
     const observer = new ResizeObserver(fit);
@@ -338,7 +364,7 @@ function FittedText(props: FittedTextProps) {
     return () => {
       observer.disconnect();
     };
-  }, [size, share]);
+  }, [text, size, share]);
 
   return (
     <div ref={ref} className="screen-text" data-testid={name}>

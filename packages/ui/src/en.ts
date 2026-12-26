@@ -700,6 +700,8 @@ export const en = {
   textToShow: "Text to show",
   textHint: "Leave a blank line to start a new slide.",
   slides: "Slides",
+  largerCards: "Larger cards",
+  smallerCards: "Smaller cards",
   slide: (number: number, isLive: boolean) => `Slide ${number}${isLive ? ", live" : ""}`,
   preview: "Preview",
   previewHint: "Only you see this",

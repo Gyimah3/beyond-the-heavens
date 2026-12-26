@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { expect } from "@playwright/test";
 import type { ElectronApplication, Page } from "@playwright/test";
-import { openOutput, show, stop, test, words } from "./app";
+import { enterWorship, openOutput, show, stop, test, words } from "./app";
 
 const search = (page: Page) => page.getByLabel("Search songs");
 const option = (page: Page, name: string | RegExp) =>
@@ -207,4 +207,74 @@ test("songs come in from files and go out again", async ({ folder, launch }) => 
     readdirSync(files).find((name) => name.startsWith("Beyond"))!,
   );
   expect(readFileSync(join(exported, "River File.xml"), "utf8")).toContain("one<br/>two");
+});
+
+test("the letters stay the same size through a whole hymn", async ({ launch }) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await search(operator).fill("It Is Well");
+  await option(operator, /^It Is Well/).click();
+  const cards = operator.getByRole("list", { name: "Slides" }).getByRole("button");
+  await expect(cards.nth(3)).toBeVisible();
+  const sizes = new Set<string>();
+  for (const card of await cards.all()) {
+    await card.dblclick();
+    const text = words(output).last();
+    await expect(card).toHaveAttribute("data-live", "true");
+    const first = (await card.locator("span").innerText()).split("\n").at(-1)!;
+    await expect(text).toContainText(first);
+    sizes.add(await text.evaluate((e) => e.style.fontSize));
+    // The size that all of them share still leaves every word on the screen.
+    const isCut = await text.evaluate((e) => {
+      const room = e.closest(".screen")!.getBoundingClientRect();
+      const { left, right, top, bottom } = e.getBoundingClientRect();
+      return left < room.left || right > room.right || top < room.top || bottom > room.bottom;
+    });
+    expect(isCut).toBe(false);
+  }
+  expect([...sizes]).toHaveLength(1);
+});
+
+test("the cards of the slides can be larger, and stay so", async ({ launch }) => {
+  const { operator } = await launch();
+  const cards = operator.getByRole("list", { name: "Slides" }).getByRole("button");
+  const open = async () => {
+    await search(operator).fill("It Is Well");
+    await option(operator, /^It Is Well/).click();
+    await expect(cards.first()).toBeVisible();
+  };
+  const width = async () => (await cards.first().boundingBox())!.width;
+  await open();
+  const usual = await width();
+  // It takes no room from the two screens, which stay beside each other.
+  const [preview, live] = await Promise.all(
+    ["preview", "live"].map(async (id) => (await operator.getByTestId(id).boundingBox())!),
+  );
+  expect(live!.y).toBe(preview!.y);
+  expect(live!.x).toBeGreaterThan(preview!.x + preview!.width);
+  await button(operator, "Larger cards").click();
+  await button(operator, "Larger cards").click();
+  await expect.poll(width).toBeGreaterThan(usual * 1.2);
+  // Nobody has to guess how a verse goes on.
+  const isCut = () =>
+    cards.first().evaluate((e) => {
+      const text = e.querySelector("span")!;
+      return text.scrollHeight > text.clientHeight + 1;
+    });
+  expect(await isCut()).toBe(false);
+  const larger = await width();
+  // The keys still move the slides after a click on the button.
+  await button(operator, "Go Live").click();
+  await button(operator, "Larger cards").click();
+  await button(operator, "Smaller cards").click();
+  await operator.keyboard.press("ArrowRight");
+  await expect(cards.nth(1)).toHaveAttribute("data-live", "true");
+  await operator.reload();
+  await enterWorship(operator);
+  await open();
+  await expect.poll(width).toBeCloseTo(larger, 0);
+  while (await button(operator, "Smaller cards").isEnabled())
+    await button(operator, "Smaller cards").click();
+  await expect.poll(width).toBeLessThan(usual * 1.01);
 });

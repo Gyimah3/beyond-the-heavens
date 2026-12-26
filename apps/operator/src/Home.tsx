@@ -67,6 +67,7 @@ export function Home(props: HomeProps) {
               <div className="frame">
                 <Screen
                   slide={onScreen}
+                  deck={live.deck?.slides}
                   cover={live.cover}
                   textHidden={live.textHidden}
                   logo={live.logo}

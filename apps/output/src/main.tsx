@@ -16,7 +16,12 @@ function Output() {
   if (!state) return null;
   const { step, cover, textHidden, logo, playing } = state;
   return (
-    <Screen slide={currentSlide(state)} {...{ step, cover, textHidden, logo, playing }} loud />
+    <Screen
+      slide={currentSlide(state)}
+      deck={state.deck?.slides}
+      {...{ step, cover, textHidden, logo, playing }}
+      loud
+    />
   );
 }
 

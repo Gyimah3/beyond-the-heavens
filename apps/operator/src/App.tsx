@@ -80,6 +80,8 @@ import { SongEditor } from "./SongEditor";
 import { songNumbers } from "./songNumbers";
 import { textToSlides } from "./textToSlides";
 import { useOwnLessons } from "./useOwnLessons";
+import { CardsIcon } from "./CardsIcon";
+import { LARGEST_CARDS, useCardSize } from "./useCardSize";
 import { useLook } from "./useLook";
 import { useReducedMotion } from "./useReducedMotion";
 import { useSaving } from "./useSaving";
@@ -153,6 +155,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const [draft, setDraft] = useState(savedDraft);
   const [selected, setSelected] = useState(0);
   const [appLook, setAppLook] = useLook();
+  const [cardSize, setCardSize] = useCardSize();
   const [problem, setProblem] = useState<string | null>(null);
 
   const [view, setView] = useState<View>(() => {
@@ -1453,6 +1456,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
               {previewed ? (
                 <Screen
                   slide={previewed}
+                  deck={slides}
                   still={still}
                   noFade
                   onMissing={() => noteLost(previewed)}
@@ -1473,6 +1477,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
               {live && (onScreen || live.cover !== "none") ? (
                 <Screen
                   slide={onScreen}
+                  deck={live.deck?.slides}
                   step={live.step}
                   cover={live.cover}
                   textHidden={live.textHidden}
@@ -1568,8 +1573,30 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
                 <RecentSongs bridge={bridge} onOpen={openRecent} />
               </div>
             )}
+          {slides.length > 1 && (
+            <div className="card-size">
+              <button
+                type="button"
+                aria-label={en.smallerCards}
+                title={en.smallerCards}
+                disabled={cardSize === 1}
+                onClick={() => setCardSize(cardSize - 1)}
+              >
+                <CardsIcon rows={3} />
+              </button>
+              <button
+                type="button"
+                aria-label={en.largerCards}
+                title={en.largerCards}
+                disabled={cardSize === LARGEST_CARDS}
+                onClick={() => setCardSize(cardSize + 1)}
+              >
+                <CardsIcon rows={2} />
+              </button>
+            </div>
+          )}
           {slides.length > 0 && (
-            <ol className="slides" ref={slideList} aria-label={en.slides}>
+            <ol className="slides" data-size={cardSize} ref={slideList} aria-label={en.slides}>
               {slides.map((slide, position) => {
                 const isLive =
                   isDeckLive &&
