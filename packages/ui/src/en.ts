@@ -115,7 +115,7 @@ export const en = {
   lessons: "Lessons",
   allLessons: "All lessons",
   tellStory: "Tell the story",
-  playQuiz: "Play the quiz",
+  playQuiz: "Play together",
   childrenSongs: "Songs for children",
   pictureCredit: "Pictures © Sweet Publishing, CC BY-SA 3.0, from Open Bible Stories.",
   lessonWords: {
@@ -374,7 +374,7 @@ export const en = {
   notShownYet: "Only you see this",
   showToClass: "Show to the class",
   quiz: "Bible quiz",
-  whichQuiz: "Which quiz?",
+  whichQuiz: "Which story?",
   whoPlays: "Who plays?",
   howYouPlay: "How do you want to play?",
   waysToPlay: {

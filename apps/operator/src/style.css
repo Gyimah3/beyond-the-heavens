@@ -1673,7 +1673,7 @@ header strong {
   margin-top: 0.8rem;
 }
 
-.quiz-shelf button {
+.quiz-shelf > div button {
   display: grid;
   grid-template-rows: 6.5rem auto;
   overflow: hidden;
@@ -1692,11 +1692,11 @@ header strong {
   place-self: center;
 }
 
-.quiz-shelf :is(b, small) {
+.quiz-shelf > div :is(b, small) {
   padding: 0.6rem 0.8rem;
 }
 
-.quiz-shelf small {
+.quiz-shelf > div small {
   padding-top: 0;
 }
 
@@ -1948,8 +1948,28 @@ header strong {
   display: grid;
   align-content: start;
   gap: 0.15rem;
-  padding: 0.7rem 0.9rem;
+  overflow: hidden;
+  padding: 0 0 0.7rem;
   text-align: left;
+}
+
+.ways svg {
+  width: 100%;
+  margin-bottom: 0.4rem;
+}
+
+/* The words below the cards say the same there. */
+.teams .ways span {
+  display: none;
+}
+
+.ways :is(b, span) {
+  padding: 0 0.9rem;
+}
+
+.quiz-shelf .ways {
+  max-width: 62rem;
+  margin: 0.8rem 0 1.4rem;
 }
 
 .team-name {

@@ -7,6 +7,12 @@ const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: typeof name === "string" });
 const shown = (page: Page) => page.locator('.layer[aria-hidden="false"]');
 
+/** One of the things to do at the top of the first page. */
+const activity = (page: Page, name: string) =>
+  page
+    .getByRole("region", { name: "What do you want to do?" })
+    .getByRole("button", { name: new RegExp(`^${name}`) });
+
 /** The part of the page about one lesson. */
 const lesson = (page: Page, title = "Jesus walks on water") =>
   page.getByRole("article", { name: title });
@@ -19,7 +25,7 @@ async function openChildren(page: Page): Promise<void> {
 
 async function startQuiz(page: Page, age: string): Promise<void> {
   await button(page, age).click();
-  await lesson(page).getByRole("button", { name: "Play the quiz" }).click();
+  await lesson(page).getByRole("button", { name: "Play together" }).click();
   // Small children should not have to hurry.
   const isQuick = page.getByLabel("More points for quick answers");
   await expect(isQuick).toBeChecked({ checked: age !== "4 to 6" });
@@ -178,7 +184,7 @@ test("a clicker that sends a press twice does not start the clock", async ({ lau
   const app = await launch("stay");
   const { operator } = app;
   await openChildren(operator);
-  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  await lesson(operator).getByRole("button", { name: "Play together" }).click();
   await button(operator, "Start the quiz").click();
   await expect(button(operator, "First question")).toBeVisible();
   await operator.evaluate(() => {
@@ -226,7 +232,7 @@ test("the whole quiz ends with a winner", async ({ launch }) => {
   }
   await expect(output.getByTestId("winner")).toContainText("Esther");
   await button(operator, "Finish").click();
-  await expect(lesson(operator).getByRole("button", { name: "Play the quiz" })).toBeVisible();
+  await expect(lesson(operator).getByRole("button", { name: "Play together" })).toBeVisible();
 });
 
 test("every lesson can be told, and its words are always large and whole", async ({ launch }) => {
@@ -310,7 +316,7 @@ test("the teacher chooses the seconds, and they stay for the next quiz", async (
   const { operator } = app;
   await openChildren(operator);
   const output = await openOutput(app);
-  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  await lesson(operator).getByRole("button", { name: "Play together" }).click();
   const seconds = operator.getByLabel("Seconds for each question");
   await expect(seconds).toHaveValue("20");
   await button(operator, "More seconds").click();
@@ -333,7 +339,7 @@ test("the teacher chooses the seconds, and they stay for the next quiz", async (
   await expect.poll(left).toBeLessThan(stopped);
 
   await button(operator, "All lessons").click();
-  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  await lesson(operator).getByRole("button", { name: "Play together" }).click();
   await expect(seconds).toHaveValue("90");
 });
 
@@ -473,7 +479,7 @@ test("everything for children is on the first page, also on a small laptop", asy
   });
   const names = ["Bible stories", "Play together", "Learn by myself", "Bible games", "Songs"];
   for (const name of names) {
-    await expect(button(operator, new RegExp(`^${name}`))).toBeInViewport({ ratio: 1 });
+    await expect(activity(operator, name)).toBeInViewport({ ratio: 1 });
   }
   const check = async () => {
     expect(await accessibilityProblems(operator)).toEqual([]);
@@ -481,7 +487,7 @@ test("everything for children is on the first page, also on a small laptop", asy
       await operator.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
   };
-  await button(operator, /^Play together/).click();
+  await activity(operator, "Play together").click();
   await check();
   await button(operator, /^All stories/).click();
   await expect(operator.getByText(/10 questions/)).toBeVisible();
@@ -511,7 +517,7 @@ test("a whole class runs to the answer, and nobody is out", async ({ launch }) =
   const { operator } = app;
   await openChildren(operator);
   const output = await openOutput(app);
-  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  await lesson(operator).getByRole("button", { name: "Play together" }).click();
   const colour = (name: RegExp) =>
     button(operator, name).evaluate((element) => getComputedStyle(element).backgroundColor);
   const chosen = await colour(/^Team quiz/);
@@ -551,7 +557,7 @@ test("runners freeze by themselves when the time is up", async ({ launch }) => {
   const { operator } = app;
   await openChildren(operator);
   const output = await openOutput(app);
-  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  await lesson(operator).getByRole("button", { name: "Play together" }).click();
   await button(operator, /^Run to the answer/).click();
   await operator.getByLabel("Seconds for each question").fill("5");
   await button(operator, "Start").click();
@@ -567,7 +573,7 @@ test("a whole class travels to the Promised Land, and always arrives", async ({ 
   const { operator } = app;
   await openChildren(operator);
   const output = await openOutput(app);
-  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  await lesson(operator).getByRole("button", { name: "Play together" }).click();
   await button(operator, /^Journey together/).click();
   await expect(operator.getByLabel("Name of team 1")).toHaveCount(0);
   await expect(operator.getByLabel("More points for quick answers")).toHaveCount(0);
@@ -628,4 +634,22 @@ test("a whole class travels to the Promised Land, and always arrives", async ({ 
   await button(operator, "Finish the journey").first().click();
   await expect(output.getByTestId("trip-over")).toContainText("The Promised Land!");
   await expect(output.getByTestId("trip-over")).toContainText("Tell someone at home");
+});
+
+test("a teacher chooses the game first, and then the story", async ({ launch }) => {
+  const app = await launch("stay");
+  const { operator } = app;
+  await openChildren(operator);
+  await activity(operator, "Play together").click();
+  const games = operator.getByRole("group", { name: "How do you want to play?" });
+  await expect(games.getByRole("button")).toHaveCount(3);
+  await games.getByRole("button", { name: /^Journey together/ }).click();
+  await expect(games.getByRole("button", { pressed: true })).toHaveText(/^Journey together/);
+  expect(await accessibilityProblems(operator)).toEqual([]);
+  await button(operator, "Noah and the big boat").click();
+  await expect(games.getByRole("button", { pressed: true })).toHaveText(/^Journey together/);
+  await expect(operator.getByText("The whole class walks with Israel")).toBeVisible();
+  await expect(button(operator, "Start")).toBeInViewport({ ratio: 1 });
+  await games.getByRole("button", { name: /^Team quiz/ }).click();
+  await expect(button(operator, "Start the quiz")).toBeInViewport({ ratio: 1 });
 });

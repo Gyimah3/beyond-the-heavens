@@ -560,3 +560,57 @@ test("two single clicks on one place are not a double click", async ({ launch })
   await operator.waitForTimeout(300);
   await expect(output.getByTestId("slide")).toHaveCount(0);
 });
+
+test("a whole Sabbath: hymns by number, the Bible, words and a power cut", async ({ launch }) => {
+  test.slow();
+  const before = await launch();
+  await button(before.operator, "Settings").click();
+  await before.operator.getByLabel("Church", { exact: true }).selectOption("Seventh-day Adventist");
+  await start(before.operator, "Divine Service");
+  const choose = async (name: string, typed: string, found: RegExp) => {
+    await part(before.operator, name).click();
+    await before.operator
+      .getByRole("combobox", { name: `What should the church see in “${name}”?` })
+      .fill(typed);
+    await parts(before.operator).getByRole("option", { name: found }).first().click();
+  };
+  await choose("Call to worship", "Come, let us worship together", /Show these words/);
+  await choose("Opening hymn", "1", /Praise to the Lord/);
+  await choose("Scripture reading", "psalm 23", /Psalms? 23/);
+  await choose("Closing hymn", "530", /It Is Well/);
+  await expect(part(before.operator, /Closing hymn.*It Is Well/)).toBeVisible();
+  await expect(before.operator.getByRole("status").filter({ hasText: "Saved" })).toBeVisible();
+  await stop(before.electron);
+
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  const go = async (name: RegExp, expected: string) => {
+    await part(operator, name).click();
+    await button(operator, "Go Live").click();
+    await expect(words(output)).toContainText(expected);
+  };
+  await go(/Call to worship/, "Come, let us worship together");
+  await go(/Opening hymn/, "Praise to the Lord, the Almighty");
+  // Through the whole hymn to its last slide. Every slide is another one.
+  const slides = await operator.getByRole("list", { name: "Slides" }).getByRole("listitem").count();
+  expect(slides).toBeGreaterThan(2);
+  for (let slide = 1; slide < slides; slide += 1) {
+    const last = await words(output).last().textContent();
+    // The app takes the same key twice within a blink as one press, and a test is that quick.
+    await operator.keyboard.press(slide % 2 === 0 ? "ArrowRight" : "PageDown");
+    await expect(words(output)).not.toHaveText(last!);
+  }
+  await button(operator, "Black").click();
+  await expect(words(output)).toHaveCount(0);
+  await button(operator, "Black").click();
+  await go(/Scripture reading/, "The LORD is my shepherd");
+  // Something that nobody planned, and then back to the plan.
+  await (await quickText(operator)).fill("Please move your car: GR 1234");
+  await button(operator, "Go Live").click();
+  await expect(words(output)).toContainText("Please move your car");
+  await button(operator, "Service").click();
+  await go(/Closing hymn/, "When peace like a river");
+  await button(operator, "Clear").click();
+  await expect(words(output)).toHaveCount(0);
+});

@@ -41,6 +41,8 @@ import type {
 } from "@bth/core";
 import type { ChildrenShelf, ChildrenWords, OperatorBridge } from "@bth/protocol";
 import { en, optionMark, pictureUrl, Screen } from "@bth/ui";
+import { GameChoice } from "./GameChoice";
+import type { Way } from "./GameChoice";
 import { LessonEditor } from "./LessonEditor";
 import type { EditorPlace } from "./LessonEditor";
 import type { KeepPicture } from "./lessonMedia";
@@ -90,7 +92,7 @@ export interface ChildrenState {
   /** Which of the things to do is open on the first page. */
   shelf: "stories" | "teams" | "songs";
   /** Teams against each other, or everybody together. */
-  way: "teams" | "run" | "trip";
+  way: Way;
   teams: string[];
   /** Seconds for each question, once the teacher chose another time. */
   seconds: Partial<Record<Age, number>>;
@@ -425,6 +427,11 @@ export function Children(props: ChildrenProps) {
         )}
         {state.shelf === "teams" && (
           <section className="quiz-shelf">
+            <h2>{en.howYouPlay}</h2>
+            <GameChoice
+              way={state.way}
+              onWay={(way) => onState((before) => ({ ...before, way }))}
+            />
             <h2>{en.whichQuiz}</h2>
             <div>
               <button type="button" className="mixed-quiz" onClick={playMixed}>
@@ -669,6 +676,7 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
     setTyped(null);
     keepSeconds(Math.min(Math.max(next, LEAST_SECONDS), MOST_SECONDS));
   };
+  const setWay = (next: Way) => onState((before) => ({ ...before, way: next }));
   const setTeams = (next: string[]) => onState((before) => ({ ...before, teams: next }));
   return (
     <main className="children">
@@ -684,19 +692,7 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
         </button>
         <h2>{en.howYouPlay}</h2>
         <p>{en.quizAbout(count, en.ages[age])}</p>
-        <fieldset aria-label={en.howYouPlay} className="ways">
-          {(["teams", "run", "trip"] as const).map((one) => (
-            <button
-              key={one}
-              type="button"
-              aria-pressed={way === one}
-              onClick={() => onState((before) => ({ ...before, way: one }))}
-            >
-              <b>{en.waysToPlay[one].name}</b>
-              <span>{en.waysToPlay[one].about}</span>
-            </button>
-          ))}
-        </fieldset>
+        <GameChoice way={way} onWay={setWay} />
         {way === "run" && <p>{en.beforeRunning}</p>}
         {way === "trip" && <p>{en.beforeTravelling}</p>}
         {hasTeams && <h3>{en.whoPlays}</h3>}
