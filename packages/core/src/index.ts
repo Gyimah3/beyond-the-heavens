@@ -1,5 +1,6 @@
 export * from "./bible";
 export * from "./church";
+export * from "./build";
 export * from "./journey";
 export * from "./lesson";
 export * from "./live";
