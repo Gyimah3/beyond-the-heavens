@@ -551,13 +551,13 @@ test("a teacher builds every kind of question and plays them", async ({ launch }
   };
   await add(/^Choose an answer/);
   await expect(operator.getByText("Write the question.")).toBeVisible();
-  await expect(button(operator, "Play the quiz")).toBeDisabled();
+  await expect(button(operator, "Play together")).toBeDisabled();
   await box(operator, "Question").fill("Who stayed with Naomi?");
   await box(operator, "Right answer").fill("Ruth");
   await expect(operator.getByText("Write the right answer and one wrong answer.")).toBeVisible();
   await box(operator, "Wrong answer 1").fill("Orpah");
   await expect(screen).toContainText("Who stayed with Naomi?");
-  await expect(button(operator, "Play the quiz")).toBeEnabled();
+  await expect(button(operator, "Play together")).toBeEnabled();
 
   await add(/^True or false/);
   await box(operator, "Sentence").fill("Ruth was from Bethlehem.");
@@ -605,7 +605,7 @@ test("a teacher builds every kind of question and plays them", async ({ launch }
   await saved(operator);
 
   const output = await openOutput(app);
-  await button(operator, "Play the quiz").click();
+  await button(operator, "Play together").click();
   await expect(operator.getByText("5 questions for children of 7 to 9.")).toBeVisible();
   await button(operator, "Start the quiz").click();
   await button(operator, "First question").click();

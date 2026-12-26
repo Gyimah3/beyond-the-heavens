@@ -44,7 +44,7 @@ export const en = {
   whatToDo: "What do you want to do?",
   activities: {
     stories: { name: "Bible stories", about: "Tell one, or make your own" },
-    teams: { name: "Play together", about: "Team quiz, or run to the answer" },
+    teams: { name: "Play together", about: "A quiz, a run or a journey" },
     alone: { name: "Learn by myself", about: "A Bible journey and a quiz" },
     games: { name: "Bible games", about: "Bubbles, pairs and more" },
     songs: { name: "Songs", about: "Sing together" },
@@ -115,7 +115,7 @@ export const en = {
   lessons: "Lessons",
   allLessons: "All lessons",
   tellStory: "Tell the story",
-  playQuiz: "Play the quiz",
+  playQuiz: "Play together",
   childrenSongs: "Songs for children",
   pictureCredit: "Pictures © Sweet Publishing, CC BY-SA 3.0, from Open Bible Stories.",
   lessonWords: {
@@ -374,13 +374,16 @@ export const en = {
   notShownYet: "Only you see this",
   showToClass: "Show to the class",
   quiz: "Bible quiz",
-  whichQuiz: "Which quiz?",
+  whichQuiz: "Which story?",
   whoPlays: "Who plays?",
   howYouPlay: "How do you want to play?",
   waysToPlay: {
     teams: { name: "Team quiz", about: "Teams answer and win points" },
     run: { name: "Run to the answer", about: "Everybody runs, and nobody is out" },
+    trip: { name: "Journey together", about: "One class, on the way to the Promised Land" },
   },
+  beforeTravelling:
+    "The whole class walks with Israel from Egypt to the Promised Land. Each right answer is one step. Nobody loses, and everybody arrives.",
   beforeRunning:
     "Four corners of the room are A, B, C and D, as on the screen. Clear the floor first. In a small room, children can point to a corner instead.",
   teamNames: ["Lions", "Eagles", "Lambs", "Doves"],
@@ -401,6 +404,50 @@ export const en = {
   howToRun:
     "Read each question aloud, then start the clock. Everybody goes to the corner of their answer. Then all freeze, and you show the answer.",
   startRun: "Start",
+  howToTravel:
+    "Read each question aloud, then start the clock. Children talk about it, then all show 1, 2, 3 or 4 fingers. You tap the answer that most of them show.",
+  talkTogether: "Children talk about it now.",
+  countFingers: "Count the fingers, then tap the answer that most children show.",
+  countOrder: "Let them say the numbers in the right order.",
+  showFingers: "Show your fingers!",
+  sayOrder: "Say it in order!",
+  oneStep: "One step further!",
+  rightStep: "Right! One step further",
+  meetAgain: "We will meet this question again.",
+  endTrip: "Finish the journey",
+  tripIsOver: "The Promised Land!",
+  roadPlaces: [
+    {
+      name: "Egypt",
+      about: "God sets his people free.",
+      verse: "Exodus 12:31",
+    },
+    {
+      name: "The Red Sea",
+      about: "God makes a dry way through the water.",
+      verse: "Exodus 14:21",
+    },
+    {
+      name: "The desert",
+      about: "God sends bread from the sky.",
+      verse: "Exodus 16:4",
+    },
+    {
+      name: "Mount Sinai",
+      about: "God gives his ten commandments.",
+      verse: "Exodus 20:1",
+    },
+    {
+      name: "The Jordan",
+      about: "The river stops, and all walk across.",
+      verse: "Joshua 3:17",
+    },
+    {
+      name: "The Promised Land",
+      about: "God keeps his promise.",
+      verse: "Joshua 21:43",
+    },
+  ],
   readToRunners: "Read it aloud, then start the clock.",
   runNow: "Everybody goes to a corner.",
   freeze: "Freeze!",

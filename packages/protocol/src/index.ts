@@ -122,6 +122,7 @@ const boardSchema: z.ZodType<QuizBoard> = z.object({
   why: z.string().max(500),
   verse: z.string().max(300),
   teams: z.array(z.object({ name: z.string().max(100), score: z.int(), streak: z.int() })).max(4),
+  road: z.object({ at: z.int().min(0), length: z.int().min(0), hasMoved: z.boolean() }).nullable(),
   answering: teamNumber.nullable(),
   out: z.array(teamNumber).max(4),
   won: z.object({ team: teamNumber, points: z.int(), streak: z.int() }).nullable(),

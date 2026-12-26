@@ -200,6 +200,66 @@
   background: #17692f;
 }
 
+/* The road stays at the bottom, so the class always sees how far it came. */
+.quiz[data-road="true"] .quiz-options {
+  max-height: none;
+}
+
+.quiz[data-road="true"][data-phase="told"] .quiz-top {
+  height: 0;
+}
+
+.quiz[data-road="true"]:is([data-kind="picture"], [data-kind="clues"]) .quiz-options {
+  grid-template-columns: 1fr 1fr;
+}
+
+.quiz[data-road="true"][data-kind="clues"] .quiz-options {
+  flex-grow: 1.4;
+}
+
+.quiz[data-road="true"][data-phase="told"] .quiz-options li {
+  font-size: 4.4cqh;
+}
+
+.quiz[data-road="true"][data-phase="told"] .quiz-options li > b {
+  width: 6.4cqh;
+  height: 6.4cqh;
+}
+
+.road {
+  display: grid;
+  grid-row: -2;
+  gap: 1cqh;
+}
+
+.quiz .road p {
+  font-size: 3.8cqh;
+}
+
+.road strong {
+  color: #ffd06a;
+}
+
+.road cite {
+  color: #d5e2ff;
+  font-style: normal;
+}
+
+.road svg {
+  display: block;
+  width: 100%;
+  border-radius: 1.6cqh;
+}
+
+.road[data-tall="true"] p {
+  font-size: 4.6cqh;
+  text-align: center;
+}
+
+.road-class {
+  transition: transform 1600ms cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+
 .quiz-freeze {
   color: #ffd06a;
   font-size: 10cqh;

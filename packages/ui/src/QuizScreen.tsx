@@ -4,10 +4,15 @@ import { isRun, placeOf } from "@bth/core";
 import type { QuizBoard } from "@bth/core";
 import { en } from "./en";
 import { pictureUrl } from "./pictureUrl";
+import { Road } from "./Road";
 import "./quiz.css";
 
 /** Four letters for options, so nobody needs to see colours. */
 export const optionLetter = (index: number) => "ABCD"[index]!;
+
+/** A class that travels answers with its fingers, so it sees numbers. */
+export const optionMark = (index: number, { road }: Pick<QuizBoard, "road">) =>
+  road ? `${index + 1}` : optionLetter(index);
 
 const PAPERS = 36;
 
@@ -19,15 +24,28 @@ interface QuizScreenProps {
 
 /** What children see of a quiz: large, bright, and the same places for the same things. */
 export function QuizScreen({ board, still, onMissing }: QuizScreenProps) {
-  const { phase, kind, options, clues, picture, spot, won, teams } = board;
+  const { phase, kind, options, clues, picture, spot, won, teams, road } = board;
   if (phase === "start") {
     return (
       <div className="quiz" data-phase={phase}>
         <div className="quiz-title">
-          <p>{isRun(board) ? en.runners : en.quiz}</p>
+          <p>{road ? en.waysToPlay.trip.name : isRun(board) ? en.runners : en.quiz}</p>
           <strong>{board.title}</strong>
         </div>
+        {road && <Road road={road} tall />}
         <Teams board={board} />
+      </div>
+    );
+  }
+  if (phase === "over" && road) {
+    return (
+      <div className="quiz" data-phase={phase} data-road="true">
+        <div className="quiz-title" data-testid="trip-over">
+          <strong>{en.tripIsOver}</strong>
+          <p>{en.tellAtHome}</p>
+        </div>
+        <Road road={road} tall />
+        {!still && <Papers />}
       </div>
     );
   }
@@ -45,11 +63,19 @@ export function QuizScreen({ board, still, onMissing }: QuizScreenProps) {
   if (phase === "over") return <Winners {...{ board, still }} />;
   const isTold = phase === "told";
   return (
-    <div className="quiz" data-phase={phase} data-kind={kind} data-run={isRun(board)}>
+    <div
+      className="quiz"
+      data-phase={phase}
+      data-kind={kind}
+      data-run={isRun(board)}
+      data-road={road !== null}
+    >
       <div className="quiz-top">
-        <span>{en.questionOf(board.number, board.count)}</span>
+        <span>{!road && en.questionOf(board.number, board.count)}</span>
         {phase === "frozen" ? (
-          <strong className="quiz-freeze">{en.freeze}</strong>
+          <strong className="quiz-freeze">
+            {road ? (kind === "order" ? en.sayOrder : en.showFingers) : en.freeze}
+          </strong>
         ) : (
           !isTold && <Clock key={board.number} board={board} />
         )}
@@ -79,7 +105,7 @@ export function QuizScreen({ board, still, onMissing }: QuizScreenProps) {
         <ul className="quiz-options" data-solved={isTold}>
           {options.map(({ text, state }, index) => (
             <li key={text || index} data-state={state} data-corner={index}>
-              <b>{kind === "order" && isTold ? index + 1 : optionLetter(index)}</b>
+              <b>{kind === "order" && isTold ? index + 1 : optionMark(index, board)}</b>
               <span>{kind === "truth" ? en.trueOrFalse[index] : text}</span>
               {state !== "open" && (
                 <i aria-label={en.answerState[state]}>{state === "right" ? "✓" : "✕"}</i>
@@ -96,11 +122,13 @@ export function QuizScreen({ board, still, onMissing }: QuizScreenProps) {
               {won.streak > 1 && ` · ${en.inARow(won.streak)}`}
             </strong>
           )}
+          {road && <strong>{road.hasMoved ? en.oneStep : en.meetAgain}</strong>}
           <span>{board.why}</span>
           <cite>{board.verse}</cite>
         </p>
       ) : null}
       <Teams board={board} />
+      {road && <Road road={road} />}
       {isTold && (won || isRun(board)) && !still && <Papers />}
     </div>
   );

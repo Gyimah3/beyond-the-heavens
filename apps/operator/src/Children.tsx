@@ -13,6 +13,7 @@ import {
   picturesOf,
   fittingQuestions,
   isRun,
+  mayAnswer,
   mostTeams,
   playQuiz,
   quizTime,
@@ -39,7 +40,9 @@ import type {
   Steps,
 } from "@bth/core";
 import type { ChildrenShelf, ChildrenWords, OperatorBridge } from "@bth/protocol";
-import { en, optionLetter, pictureUrl, Screen } from "@bth/ui";
+import { en, optionMark, pictureUrl, Screen } from "@bth/ui";
+import { GameChoice } from "./GameChoice";
+import type { Way } from "./GameChoice";
 import { LessonEditor } from "./LessonEditor";
 import type { EditorPlace } from "./LessonEditor";
 import type { KeepPicture } from "./lessonMedia";
@@ -89,7 +92,7 @@ export interface ChildrenState {
   /** Which of the things to do is open on the first page. */
   shelf: "stories" | "teams" | "songs";
   /** Teams against each other, or everybody together. */
-  way: "teams" | "run";
+  way: Way;
   teams: string[];
   /** Seconds for each question, once the teacher chose another time. */
   seconds: Partial<Record<Age, number>>;
@@ -280,14 +283,15 @@ export function Children(props: ChildrenProps) {
         onStart={() => {
           const { lesson } = page;
           const teams =
-            state.way === "run"
-              ? []
-              : state.teams.map((name, team) => name.trim() || en.teamNames[team]!);
+            state.way === "teams"
+              ? state.teams.map((name, team) => name.trim() || en.teamNames[team]!)
+              : [];
+          const road = state.way === "trip";
           const { title, questions } = lesson;
           const { speed } = state;
           const time = secondsOf(state) * 1000;
           const { random } = Math;
-          const game = startQuiz({ title, questions, teams, age, speed, time, random });
+          const game = startQuiz({ title, questions, teams, road, age, speed, time, random });
           props.send({ type: "goLive", deck: quizDeck(lesson, game), index: 0 });
           if (state.sound) playSound("start");
           goTo({ ...page, kind: "quiz", games: [game] });
@@ -423,6 +427,11 @@ export function Children(props: ChildrenProps) {
         )}
         {state.shelf === "teams" && (
           <section className="quiz-shelf">
+            <h2>{en.howYouPlay}</h2>
+            <GameChoice
+              way={state.way}
+              onWay={(way) => onState((before) => ({ ...before, way }))}
+            />
             <h2>{en.whichQuiz}</h2>
             <div>
               <button type="button" className="mixed-quiz" onClick={playMixed}>
@@ -656,8 +665,8 @@ interface TeamsPageProps extends Pick<ChildrenProps, "state" | "onState"> {
 
 function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPageProps) {
   const { teams, speed, sound, age, way } = state;
-  const runs = way === "run";
-  const count = fittingQuestions(lesson.questions, age, runs).length;
+  const hasTeams = way === "teams";
+  const count = fittingQuestions(lesson.questions, age, way === "run").length;
   const seconds = secondsOf(state);
   /** What stands in the box while it is being typed, such as nothing at all. */
   const [typed, setTyped] = useState<string | null>(null);
@@ -667,6 +676,7 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
     setTyped(null);
     keepSeconds(Math.min(Math.max(next, LEAST_SECONDS), MOST_SECONDS));
   };
+  const setWay = (next: Way) => onState((before) => ({ ...before, way: next }));
   const setTeams = (next: string[]) => onState((before) => ({ ...before, teams: next }));
   return (
     <main className="children">
@@ -682,21 +692,11 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
         </button>
         <h2>{en.howYouPlay}</h2>
         <p>{en.quizAbout(count, en.ages[age])}</p>
-        <fieldset aria-label={en.howYouPlay} className="ways">
-          {(["teams", "run"] as const).map((one) => (
-            <button
-              key={one}
-              type="button"
-              aria-pressed={way === one}
-              onClick={() => onState((before) => ({ ...before, way: one }))}
-            >
-              <b>{en.waysToPlay[one].name}</b>
-              <span>{en.waysToPlay[one].about}</span>
-            </button>
-          ))}
-        </fieldset>
-        {runs ? <p>{en.beforeRunning}</p> : <h3>{en.whoPlays}</h3>}
-        {!runs &&
+        <GameChoice way={way} onWay={setWay} />
+        {way === "run" && <p>{en.beforeRunning}</p>}
+        {way === "trip" && <p>{en.beforeTravelling}</p>}
+        {hasTeams && <h3>{en.whoPlays}</h3>}
+        {hasTeams &&
           teams.map((name, team) => (
             <div key={team} className="team-name" data-team={team}>
               <input
@@ -718,7 +718,7 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
               )}
             </div>
           ))}
-        {!runs && teams.length < mostTeams && (
+        {hasTeams && teams.length < mostTeams && (
           <button
             type="button"
             onClick={() =>
@@ -754,7 +754,7 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
             +
           </button>
         </div>
-        {!runs && (
+        {hasTeams && (
           <label className="check">
             <input
               type="checkbox"
@@ -774,7 +774,7 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
         </label>
         <div className="actions">
           <button type="submit" className="main" disabled={count === 0}>
-            {runs ? en.startRun : en.startQuiz}
+            {hasTeams ? en.startQuiz : en.startRun}
           </button>
           <button type="button" onClick={() => playSound("right")}>
             {en.trySound}
@@ -799,6 +799,7 @@ function soundFor(before: QuizGame, after: QuizGame): Sound | null {
   if (after.phase === "answering") return "hand";
   if (after.phase === "frozen") return "timeUp";
   if (after.phase === "told" && isRun(after)) return "right";
+  if (after.phase === "told" && after.road) return after.road.hasMoved ? "right" : "wrong";
   if (after.phase === "told") {
     if (after.won) return "right";
     return before.phase === "asking" ? "timeUp" : "wrong";
@@ -823,6 +824,7 @@ function QuizPage(props: QuizPageProps) {
   const round = game.rounds[game.at];
   const question = round?.question;
   const runs = isRun(game);
+  const travels = game.road !== null;
   const isLive = live?.deck?.itemId === quizItemId(lesson);
   const board = quizBoard(game);
   const [slide] = quizDeck(lesson, game).slides;
@@ -838,7 +840,10 @@ function QuizPage(props: QuizPageProps) {
     if (next === game) return;
     onGames([...games, next]);
     show(next, action.type !== "timeUp");
-    const sound = action.type === "tell" && !runs ? null : soundFor(game, next);
+    const isWrong =
+      next.phase === "asking" && (action.type === "answer" || action.type === "judge");
+    const isQuiet = action.type === "tell" && !runs;
+    const sound = isWrong ? "wrong" : isQuiet ? null : soundFor(game, next);
     if (sound && state.sound) playSound(sound);
   };
   /** Goes on at once, without points, when the class does not need this question any more. */
@@ -875,6 +880,8 @@ function QuizPage(props: QuizPageProps) {
   }, [endsAt]);
 
   const isLast = game.at === game.rounds.length - 1;
+  /** A class that travels meets a question again when nobody has answered it. */
+  const endsWithSkip = isLast && (!travels || round?.isAgain === true);
   const isJudged = question?.kind === "order";
   const answer = (option: number) => play({ type: "answer", option, now: Date.now() });
   const giveRight = () =>
@@ -883,7 +890,7 @@ function QuizPage(props: QuizPageProps) {
         ? { type: "judge", isRight: true, now: Date.now() }
         : { type: "answer", option: round!.answer, now: Date.now() },
     );
-  const lastLabel = runs ? en.endRun : en.showWinner;
+  const lastLabel = travels ? en.endTrip : runs ? en.endRun : en.showWinner;
   const main =
     phase === "start"
       ? { label: en.firstQuestion, run: () => play({ type: "next" }) }
@@ -893,17 +900,22 @@ function QuizPage(props: QuizPageProps) {
           ? { label: isLast ? lastLabel : en.nextQuestion, run: () => play({ type: "next" }) }
           : phase === "over"
             ? { label: en.endQuiz, run: props.onLeave }
-            : phase === "asking" && runs
-              ? { label: en.freeze, run: () => play({ type: "freeze" }) }
-              : phase === "asking" || phase === "frozen"
+            : phase === "asking" && (runs || travels)
+              ? {
+                  label: runs ? en.freeze : isJudged ? en.sayOrder : en.showFingers,
+                  run: () => play({ type: "freeze" }),
+                }
+              : phase === "asking" || (phase === "frozen" && runs)
                 ? { label: en.showAnswer, run: () => play({ type: "tell" }) }
-                : { label: en.theyAreRight, run: giveRight };
+                : { label: travels ? en.rightStep : en.theyAreRight, run: giveRight };
   /** A clicker or a second press of Enter must not end a question that is still open. */
-  const isOpen = phase === "asking" || phase === "answering";
+  const isOpen = phase === "asking" || phase === "answering" || (phase === "frozen" && travels);
   useKeys((key) => {
     const letter = "abcd".indexOf(key.toLowerCase());
     if (key === "Enter" || key === " " || key === "ArrowRight" || key === "PageDown") {
       if (!isOpen) main.run();
+    } else if (/^[1-4]$/.test(key) && travels) {
+      if (Number(key) <= board.options.length) answer(Number(key) - 1);
     } else if (/^[1-4]$/.test(key)) play({ type: "team", team: Number(key) - 1, now: Date.now() });
     // Also outside its moment, or a late B for an answer would make the screen black.
     else if (letter >= 0) {
@@ -925,25 +937,31 @@ function QuizPage(props: QuizPageProps) {
               {en.undo}
             </button>
           </div>
-          {phase === "start" && <p>{runs ? en.howToRun : en.howToPlay}</p>}
+          {phase === "start" && (
+            <p>{travels ? en.howToTravel : runs ? en.howToRun : en.howToPlay}</p>
+          )}
           {question && phase !== "over" && (
             <>
               <h2>{question.ask}</h2>
               {(phase === "reading" || phase === "asking") && (
                 <p>
                   {phase === "reading"
-                    ? runs
+                    ? teams.length === 0
                       ? en.readToRunners
                       : en.readAloud
-                    : runs
-                      ? en.runNow
-                      : en.tapFirstTeam}
+                    : travels
+                      ? en.talkTogether
+                      : runs
+                        ? en.runNow
+                        : en.tapFirstTeam}
                 </p>
               )}
-              {phase === "frozen" && <p>{en.askRunners}</p>}
+              {phase === "frozen" && (
+                <p>{runs ? en.askRunners : isJudged ? en.countOrder : en.countFingers}</p>
+              )}
             </>
           )}
-          {!runs && (phase === "reading" || phase === "asking") && (
+          {teams.length > 0 && (phase === "reading" || phase === "asking") && (
             <fieldset aria-label={en.whichTeam} className="desk-teams">
               {teams.map(({ name }, team) => (
                 <button
@@ -981,9 +999,9 @@ function QuizPage(props: QuizPageProps) {
               {en.nextClue}
             </button>
           )}
-          {phase === "answering" && (
+          {mayAnswer(game) && (
             <>
-              <p>{en.answers(teams[game.answering!]!.name)}</p>
+              {game.answering !== null && <p>{en.answers(teams[game.answering]!.name)}</p>}
               <fieldset aria-label={en.whichAnswer} className="desk-answers">
                 {isJudged
                   ? [true, false].map((isRight) => (
@@ -1004,7 +1022,7 @@ function QuizPage(props: QuizPageProps) {
                         disabled={tried.includes(option)}
                         onClick={() => answer(option)}
                       >
-                        <kbd aria-hidden="true">{optionLetter(option)}</kbd>
+                        <kbd aria-hidden="true">{optionMark(option, board)}</kbd>
                         {text}
                       </button>
                     ))}
@@ -1012,9 +1030,11 @@ function QuizPage(props: QuizPageProps) {
               <button
                 type="button"
                 className="quiet"
-                onClick={() => play({ type: "notThisTeam", now: Date.now() })}
+                onClick={() =>
+                  play(travels ? { type: "tell" } : { type: "notThisTeam", now: Date.now() })
+                }
               >
-                {en.notThisTeam}
+                {travels ? en.showAnswer : en.notThisTeam}
               </button>
             </>
           )}
@@ -1023,7 +1043,7 @@ function QuizPage(props: QuizPageProps) {
               <b>{en.rightAnswer}</b>{" "}
               {question.kind === "order"
                 ? question.events
-                    .map((event) => optionLetter(round.options.indexOf(event)))
+                    .map((event) => optionMark(round.options.indexOf(event), board))
                     .join(" → ")
                 : options[round.answer]}
               <br />
@@ -1056,7 +1076,7 @@ function QuizPage(props: QuizPageProps) {
           </button>
           {/* It keeps its room when it is not needed, or the others would move under the hand. */}
           <button type="button" className="skip" data-shown={isOpen} onClick={skip}>
-            {isLast ? lastLabel : en.nextQuestion}
+            {endsWithSkip ? lastLabel : en.nextQuestion}
           </button>
         </div>
         {props.covers}

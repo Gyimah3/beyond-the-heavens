@@ -2,7 +2,7 @@ export { Backdrop } from "./Backdrop";
 export { en } from "./en";
 export { loadFont } from "./loadFont";
 export { Mark } from "./Mark";
-export { optionLetter } from "./QuizScreen";
+export { optionLetter, optionMark } from "./QuizScreen";
 export { fontFamily } from "./fontFamily";
 export { PageScreen, PageView } from "./PageView";
 export type { TextEditing } from "./PageView";

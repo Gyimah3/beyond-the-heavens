@@ -108,16 +108,28 @@ export interface Round {
   question: QuizQuestion;
   options: string[];
   answer: number;
+  /** A class that travels meets it for the second time. */
+  isAgain?: true;
 }
 
-/** `frozen` is for a class that runs: everybody stands still, and the answer comes next. */
+/** How far a class came that travels together. Each question is one step. */
+export interface Road {
+  at: number;
+  length: number;
+  /** Whether this question brought them one step further. */
+  hasMoved: boolean;
+}
+
+/** `frozen` is for a whole class: everybody shows their answer, and the right one comes next. */
 export type Phase = "start" | "reading" | "asking" | "answering" | "frozen" | "told" | "over";
 
 export interface QuizGame {
   title: string;
   rounds: Round[];
-  /** Empty when the whole class plays together and runs to the answers. */
+  /** Empty when the whole class plays together. */
   teams: Team[];
+  /** Null when the class does not travel. */
+  road: Road | null;
   /** Time for each question, in milliseconds. */
   time: number;
   /** Whether a quick answer earns more. */
@@ -154,7 +166,7 @@ export type QuizAction =
   /** The teacher shows the answer and goes on. */
   | { type: "tell" }
   | { type: "timeUp" }
-  /** Everybody who runs stands still. */
+  /** A whole class shows its answer before the time is up. */
   | { type: "freeze" };
 
 export const mostTeams = 4;
@@ -171,7 +183,8 @@ const LEAST_TIME = 5000;
 export const quizTime: Record<Age, number> = { young: 30_000, middle: 20_000, older: 15_000 };
 
 /** Whether everybody runs to the corner of an answer, without teams and points. */
-export const isRun = ({ teams }: { teams: unknown[] }) => teams.length === 0;
+export const isRun = ({ teams, road }: Pick<QuizGame, "teams" | "road">) =>
+  teams.length === 0 && road === null;
 
 /** The questions for this age. One corner cannot be an order. */
 export const fittingQuestions = (questions: QuizQuestion[], age: Age, runs: boolean) =>
@@ -181,6 +194,8 @@ export interface QuizOptions {
   title: string;
   questions: QuizQuestion[];
   teams: string[];
+  /** Whether the whole class travels together, one step for each question. */
+  road?: boolean;
   age: Age;
   speed: boolean;
   /** Time for each question in milliseconds, or else the usual time for this age. */
@@ -190,12 +205,15 @@ export interface QuizOptions {
 }
 
 export function startQuiz(options: QuizOptions): QuizGame {
-  const { title, questions, teams, age, speed, random, time = quizTime[age] } = options;
+  const { title, questions, teams, road, age, speed, random, time = quizTime[age] } = options;
+  const runs = teams.length === 0 && !road;
+  const rounds = fittingQuestions(questions, age, runs).map((question) =>
+    mixOptions(question, random),
+  );
   return {
     title,
-    rounds: fittingQuestions(questions, age, isRun({ teams })).map((question) =>
-      mixOptions(question, random),
-    ),
+    rounds,
+    road: road ? { at: 0, length: rounds.length, hasMoved: false } : null,
     teams: teams.map((name) => ({ name, score: 0, streak: 0 })),
     time,
     speed,
@@ -246,7 +264,8 @@ export function playQuiz(game: QuizGame, action: QuizAction): QuizGame {
     if (phase !== "start" && phase !== "told") return game;
     const at = game.at + 1;
     const isOver = at >= game.rounds.length;
-    return { ...game, ...freshRound(game.time), at, phase: isOver ? "over" : "reading" };
+    const road = game.road && { ...game.road, hasMoved: false };
+    return { ...game, ...freshRound(game.time), road, at, phase: isOver ? "over" : "reading" };
   }
   if (!round) return game;
 
@@ -286,18 +305,22 @@ export function playQuiz(game: QuizGame, action: QuizAction): QuizGame {
       return phase === "told" ? game : tell(game);
     case "timeUp":
       if (phase !== "asking") return game;
-      return isRun(game) ? freeze(game) : tell(game);
+      return teams.length === 0 ? freeze(game) : tell(game);
     case "freeze":
-      return phase === "asking" && isRun(game) ? freeze(game) : game;
+      return phase === "asking" && teams.length === 0 ? freeze(game) : game;
     case "judge":
-      if (phase !== "answering" || round.question.kind !== "order") return game;
+      if (!mayAnswer(game) || round.question.kind !== "order") return game;
       return action.isRight ? right(game) : wrong(game, null, action.now);
     case "answer":
-      if (phase !== "answering" || round.question.kind === "order") return game;
+      if (!mayAnswer(game) || round.question.kind === "order") return game;
       if (game.tried.includes(action.option)) return game;
       return action.option === round.answer ? right(game) : wrong(game, action.option, action.now);
   }
 }
+
+/** A class that travels has no team that must be first. */
+export const mayAnswer = ({ phase, road }: QuizGame) =>
+  road ? phase === "asking" || phase === "frozen" : phase === "answering";
 
 const leftAt = ({ endsAt, left }: QuizGame, now: number) =>
   endsAt === null ? left : Math.max(0, endsAt - now);
@@ -310,14 +333,35 @@ function goOn(game: QuizGame, now: number): QuizGame {
 
 const freeze = (game: QuizGame): QuizGame => ({ ...game, phase: "frozen", endsAt: null });
 
-const tell = (game: QuizGame): QuizGame => ({
-  ...game,
-  phase: "told",
-  endsAt: null,
-  answering: null,
-});
+function tell(game: QuizGame): QuizGame {
+  const told: QuizGame = { ...game, phase: "told", endsAt: null, answering: null };
+  if (!game.road) return told;
+  const round = game.rounds[game.at]!;
+  // The second time everybody has learned it, so the class always arrives.
+  if (round.isAgain) return { ...told, road: stepOn(game.road) };
+  return { ...told, rounds: [...game.rounds, meetAgain(round)] };
+}
+
+const stepOn = (road: Road): Road => ({ ...road, at: road.at + 1, hasMoved: true });
+
+/** In other places, so that nobody remembers a letter instead of the answer. */
+function meetAgain({ question, options, answer }: Round): Round {
+  // The other way round could be the right order.
+  const isFixed = question.kind === "order" || question.kind === "truth";
+  return isFixed
+    ? { question, options, answer, isAgain: true }
+    : {
+        question,
+        options: options.toReversed(),
+        answer: options.length - 1 - answer,
+        isAgain: true,
+      };
+}
 
 function right(game: QuizGame): QuizGame {
+  if (game.road) {
+    return { ...game, phase: "told", endsAt: null, road: stepOn(game.road) };
+  }
   const team = game.answering!;
   const before = game.teams[team]!;
   const isFirstTry = game.out.length === 0;
@@ -331,17 +375,20 @@ function right(game: QuizGame): QuizGame {
 }
 
 function wrong(game: QuizGame, option: number | null, now: number): QuizGame {
-  const team = game.answering!;
+  const team = game.answering;
   const next: QuizGame = {
     ...game,
-    teams: game.teams.with(team, { ...game.teams[team]!, streak: 0 }),
-    out: [...game.out, team],
+    ...(team !== null && {
+      teams: game.teams.with(team, { ...game.teams[team]!, streak: 0 }),
+      out: [...game.out, team],
+    }),
     tried: option === null ? game.tried : [...game.tried, option],
   };
   const { question, options } = game.rounds[game.at]!;
   // With one option left there is nothing to think about.
   const isOpen = question.kind === "order" || options.length - next.tried.length > 1;
-  return isOpen && next.out.length < game.teams.length ? goOn(next, now) : tell(next);
+  const isAnyoneLeft = game.road !== null || next.out.length < game.teams.length;
+  return isOpen && isAnyoneLeft ? goOn(next, now) : tell(next);
 }
 
 /** Goes back to an earlier moment. The clock gets back what it had then. */
@@ -368,6 +415,7 @@ export interface QuizBoard {
   why: string;
   verse: string;
   teams: Team[];
+  road: Road | null;
   answering: number | null;
   out: number[];
   won: QuizGame["won"];
@@ -377,7 +425,7 @@ export interface QuizBoard {
 }
 
 export function quizBoard(game: QuizGame): QuizBoard {
-  const { phase, title, teams, answering, out, won, left, endsAt, tried } = game;
+  const { phase, title, teams, road, answering, out, won, left, endsAt, tried } = game;
   const round = phase === "over" ? undefined : game.rounds[game.at];
   const question = round?.question;
   const isTold = phase === "told";
@@ -399,6 +447,7 @@ export function quizBoard(game: QuizGame): QuizBoard {
     why: isTold && question ? question.why : "",
     verse: isTold && question ? question.verse : "",
     teams,
+    road,
     answering,
     out,
     won,
