@@ -516,6 +516,7 @@ function ClassScreen(
         {isLive && live ? (
           <Screen
             slide={currentSlide(live)}
+            deck={live.deck?.slides}
             cover={live.cover}
             textHidden={live.textHidden}
             logo={live.logo}
