@@ -1,9 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { changeItem, itemAfter, moveItem } from "@bth/core";
-import type { Service, ServiceItem } from "@bth/core";
+import type { Service, ServiceContent, ServiceItem } from "@bth/core";
 import { en } from "@bth/ui";
+import { PartSearch } from "./PartSearch";
+import type { PartSearchProps } from "./PartSearch";
 
-interface ServicePanelProps {
+interface ServicePanelProps extends Pick<
+  PartSearchProps,
+  "bridge" | "bible" | "version" | "onProblem"
+> {
   service: Service;
   current: string | null;
   /** The part that the church sees. */
@@ -12,6 +17,7 @@ interface ServicePanelProps {
   onChange: (how: (service: Service) => Service) => void;
   onAddPart: (label: string) => void;
   onOpen: (item: ServiceItem) => void;
+  onFill: (item: ServiceItem, content: ServiceContent) => void;
   onGoLive: () => void;
   onEmpty: (item: ServiceItem) => void;
   onRemove: (item: ServiceItem) => void;
@@ -24,7 +30,10 @@ export const partName = ({ label, content }: ServiceItem) =>
 /** The order of one service. Clicking a part opens it in the Preview, and nowhere else. */
 export function ServicePanel(props: ServicePanelProps) {
   const { service, current, liveItem, onChange, onOpen } = props;
+  const { bridge, bible, version, onProblem } = props;
   const [added, setAdded] = useState("");
+  /** The empty part that was clicked. Its search box gets the keys. */
+  const [clicked, setClicked] = useState({ part: "", times: 0 });
   const [dragged, setDragged] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const list = useRef<HTMLOListElement>(null);
@@ -54,6 +63,9 @@ export function ServicePanel(props: ServicePanelProps) {
       </div>
       <div className="order">
         {service.items.length === 0 && <p>{en.noParts}</p>}
+        {!current && service.items.length > 0 && service.items.every(({ content }) => !content) && (
+          <p>{en.fillParts}</p>
+        )}
         <ol ref={list} aria-label={en.orderOfService}>
           {service.items.map((item, position) => (
             // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- only a place to drop; Move up and Move down do the same
@@ -85,13 +97,31 @@ export function ServicePanel(props: ServicePanelProps) {
                   setDragged(null);
                   setOver(null);
                 }}
-                onClick={() => onOpen(item)}
+                onClick={() => {
+                  if (!item.content) {
+                    setClicked(({ times }) => ({ part: item.id, times: times + 1 }));
+                  }
+                  onOpen(item);
+                }}
                 onDoubleClick={props.onGoLive}
               >
                 <b>{partName(item)}</b>
                 {item.label.trim() !== "" && item.content && <span>{item.content.title}</span>}
                 {item.id === liveItem && <small>{en.live}</small>}
               </button>
+              {item.id === current && (
+                <PartSearch
+                  key={item.id}
+                  {...{ bridge, bible, version, onProblem }}
+                  name={partName(item)}
+                  isFilled={item.content !== null}
+                  clicks={clicked.part === item.id ? clicked.times : 0}
+                  onChoose={(content) => {
+                    setClicked({ part: "", times: 0 });
+                    props.onFill(item, content);
+                  }}
+                />
+              )}
               {item.id === current && (
                 <div className="part-tools">
                   <input

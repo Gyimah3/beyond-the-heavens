@@ -14,6 +14,8 @@ interface OutputOptions {
 const RETURN_DELAY = 1000;
 /** Windows sometimes places a window wrongly when screens differ in scaling. Check at these times. */
 const PLACEMENT_CHECKS = [50, 250, 1000];
+/** How often to look whether macOS hid the app. */
+const HIDDEN_CHECK = 200;
 
 /** Keeps the projector window on the chosen screen, and away from every other screen. */
 export class Output {
@@ -24,6 +26,7 @@ export class Output {
   #blocker: number | null = null;
   #returning: NodeJS.Timeout | undefined;
   #checks: NodeJS.Timeout[] = [];
+  #watching: NodeJS.Timeout | undefined;
 
   constructor(options: OutputOptions) {
     this.#options = options;
@@ -65,6 +68,7 @@ export class Output {
   stop(): void {
     clearTimeout(this.#returning);
     for (const check of this.#checks) clearTimeout(check);
+    clearInterval(this.#watching);
   }
 
   #update(mayOpen: boolean): void {
@@ -94,7 +98,7 @@ export class Output {
 
   /**
    * Call when any window hides. macOS hides every window of an app at once, which would show the
-   * desktop to the church, and does not always tell the projector window about it.
+   * desktop to the church.
    */
   appHidden(): void {
     if (process.platform === "darwin" && this.#window) app.show();
@@ -111,6 +115,13 @@ export class Output {
   #open(fullscreen: boolean): void {
     const window = createOutputWindow(fullscreen ? this.#bounds() : null);
     this.#window = window;
+    // macOS does not always tell that it hid the app, and can ignore a request to come back.
+    clearInterval(this.#watching);
+    if (process.platform === "darwin") {
+      this.#watching = setInterval(() => {
+        if (app.isHidden()) this.appHidden();
+      }, HIDDEN_CHECK);
+    }
     window.on("hide", () => {
       if (this.#window === window) this.appHidden();
     });

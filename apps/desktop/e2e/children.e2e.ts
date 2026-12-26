@@ -421,8 +421,11 @@ test("a child answers alone, learns why, and never reaches the church screen", a
   // A short tap is not enough to leave.
   await playTop(operator).click();
   await expect(operator.getByTestId("play-result")).toBeVisible();
-  await playTop(operator).click({ delay: 2500 });
-  await expect(button(operator, "Home")).toBeVisible();
+  // Another window that comes to the front ends the hold, and then a person holds it again.
+  await expect(async () => {
+    await playTop(operator).click({ delay: 2000, timeout: 5000 });
+    await expect(button(operator, "Home")).toBeVisible({ timeout: 1000 });
+  }).toPass();
 });
 
 test("there are four Bible games, and each can be finished", async ({ launch }) => {
