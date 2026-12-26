@@ -14,9 +14,8 @@ interface OutputOptions {
 const RETURN_DELAY = 1000;
 /** Windows sometimes places a window wrongly when screens differ in scaling. Check at these times. */
 const PLACEMENT_CHECKS = [50, 250, 1000];
-/** How often to ask a hidden app to come back, and how long it must then stay in sight. */
-const SHOW_AGAIN = 100;
-const SHOWN_CHECKS = 20;
+/** How often to look whether macOS hid the app. */
+const HIDDEN_CHECK = 200;
 
 /** Keeps the projector window on the chosen screen, and away from every other screen. */
 export class Output {
@@ -27,7 +26,7 @@ export class Output {
   #blocker: number | null = null;
   #returning: NodeJS.Timeout | undefined;
   #checks: NodeJS.Timeout[] = [];
-  #showing: NodeJS.Timeout | undefined;
+  #watching: NodeJS.Timeout | undefined;
 
   constructor(options: OutputOptions) {
     this.#options = options;
@@ -69,7 +68,7 @@ export class Output {
   stop(): void {
     clearTimeout(this.#returning);
     for (const check of this.#checks) clearTimeout(check);
-    clearInterval(this.#showing);
+    clearInterval(this.#watching);
   }
 
   #update(mayOpen: boolean): void {
@@ -99,20 +98,10 @@ export class Output {
 
   /**
    * Call when any window hides. macOS hides every window of an app at once, which would show the
-   * desktop to the church, and does not always tell the projector window about it.
+   * desktop to the church.
    */
   appHidden(): void {
-    if (process.platform !== "darwin" || !this.#window) return;
-    app.show();
-    // A busy Mac can ignore that, so ask until the projector is back and stays.
-    clearInterval(this.#showing);
-    let seen = 0;
-    this.#showing = setInterval(() => {
-      const isBack = !this.#window || (!app.isHidden() && this.#window.isVisible());
-      seen = isBack ? seen + 1 : 0;
-      if (!isBack) app.show();
-      if (seen >= SHOWN_CHECKS) clearInterval(this.#showing);
-    }, SHOW_AGAIN);
+    if (process.platform === "darwin" && this.#window) app.show();
   }
 
   /** A replugged projector can have a new id, so remember it as it is now. */
@@ -126,6 +115,13 @@ export class Output {
   #open(fullscreen: boolean): void {
     const window = createOutputWindow(fullscreen ? this.#bounds() : null);
     this.#window = window;
+    // macOS does not always tell that it hid the app, and can ignore a request to come back.
+    clearInterval(this.#watching);
+    if (process.platform === "darwin") {
+      this.#watching = setInterval(() => {
+        if (app.isHidden()) this.appHidden();
+      }, HIDDEN_CHECK);
+    }
     window.on("hide", () => {
       if (this.#window === window) this.appHidden();
     });

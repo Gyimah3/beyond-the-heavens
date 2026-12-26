@@ -16,13 +16,20 @@ const projectorIsVisible = (electron: ElectronApplication) =>
 
 const hideApp = (electron: ElectronApplication) =>
   electron.evaluate(async ({ app, BrowserWindow }) => {
-    const hidden = new Promise<void>((resolve) => {
-      for (const window of BrowserWindow.getAllWindows()) window.once("hide", () => resolve());
+    // macOS does not always tell the windows, as when the screen is locked. So look as well.
+    await new Promise<void>((resolve) => {
+      const looking = setInterval(() => {
+        if (app.isHidden()) done();
+      }, 5);
+      // macOS ignores it while the app is still coming to the front, so ask until it happens.
+      const asking = setInterval(() => app.hide(), 250);
+      const done = () => {
+        clearInterval(looking);
+        clearInterval(asking);
+        resolve();
+      };
+      for (const window of BrowserWindow.getAllWindows()) window.once("hide", done);
     });
-    // macOS ignores it while the app is still coming to the front, so ask until it happens.
-    const asking = setInterval(() => app.hide(), 250);
-    await hidden;
-    clearInterval(asking);
   });
 
 test("keys on the projector list move slides, never the projector", async ({ launch }) => {
@@ -63,11 +70,10 @@ test("hiding the app does not uncover the desktop on the projector", async ({ la
   await hideApp(app.electron);
   await expect.poll(() => projectorIsVisible(app.electron)).toBe(true);
 
-  // Now and then macOS tells only the operator window that the app was hidden.
-  await app.electron.evaluate(({ BrowserWindow }, title) => {
-    const window = BrowserWindow.getAllWindows().find((w) => w.getTitle() === title)!;
-    window.removeAllListeners("hide");
-  }, outputTitle);
+  // Now and then macOS tells no window that the app was hidden.
+  await app.electron.evaluate(({ BrowserWindow }) => {
+    for (const window of BrowserWindow.getAllWindows()) window.removeAllListeners("hide");
+  });
   await hideApp(app.electron);
   await expect.poll(() => projectorIsVisible(app.electron)).toBe(true);
 
