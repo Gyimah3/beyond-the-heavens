@@ -1930,6 +1930,27 @@ header strong {
   font-size: 1.7rem;
 }
 
+.teams h3 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.ways {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ways button {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+}
+
 .team-name {
   display: flex;
   gap: 0.5rem;

@@ -471,7 +471,7 @@ test("everything for children is on the first page, also on a small laptop", asy
   await electron.evaluate(({ BrowserWindow }) => {
     BrowserWindow.getAllWindows()[0]!.setContentSize(800, 500);
   });
-  const names = ["Bible stories", "Team quiz", "Learn by myself", "Bible games", "Songs"];
+  const names = ["Bible stories", "Play together", "Learn by myself", "Bible games", "Songs"];
   for (const name of names) {
     await expect(button(operator, new RegExp(`^${name}`))).toBeInViewport({ ratio: 1 });
   }
@@ -481,7 +481,7 @@ test("everything for children is on the first page, also on a small laptop", asy
       await operator.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
   };
-  await button(operator, /^Team quiz/).click();
+  await button(operator, /^Play together/).click();
   await check();
   await button(operator, /^All stories/).click();
   await expect(operator.getByText(/10 questions/)).toBeVisible();
@@ -503,4 +503,60 @@ test("everything for children is on the first page, also on a small laptop", asy
     await check();
     await button(operator, "Choose again").click();
   }
+});
+
+test("a whole class runs to the answer, and nobody is out", async ({ launch }) => {
+  test.slow();
+  const app = await launch("stay");
+  const { operator } = app;
+  await openChildren(operator);
+  const output = await openOutput(app);
+  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  const colour = (name: RegExp) =>
+    button(operator, name).evaluate((element) => getComputedStyle(element).backgroundColor);
+  const chosen = await colour(/^Team quiz/);
+  await button(operator, /^Run to the answer/).click();
+  await expect.poll(() => colour(/^Run to the answer/)).toBe(chosen);
+  await expect.poll(() => colour(/^Team quiz/)).not.toBe(chosen);
+  await expect(operator.getByLabel("Name of team 1")).toHaveCount(0);
+  await expect(operator.getByLabel("More points for quick answers")).toHaveCount(0);
+  expect(await accessibilityProblems(operator)).toEqual([]);
+  await button(operator, "Start").click();
+  await expect(shown(output).getByText("Run to the answer")).toBeVisible();
+  await button(operator, "First question").click();
+  for (let question = 1; ; question += 1) {
+    await expect(shown(output).getByText(`Question ${question} of`)).toBeVisible();
+    await expect(output.getByTestId("team")).toHaveCount(0);
+    await button(operator, "Start the clock").click();
+    await button(operator, "Freeze!").click();
+    await expect(shown(output).getByText("Freeze!")).toBeVisible();
+    // Only the teacher sees the answer while everybody stands still.
+    await expect(output.locator('[data-state="right"]')).toHaveCount(0);
+    if (question === 1) expect(await accessibilityProblems(operator)).toEqual([]);
+    await button(operator, "Show the answer").click();
+    await expect(shown(output).locator('[data-state="right"]')).toHaveCount(1);
+    const last = operator.locator("footer").getByRole("button", { name: "Finish the game" });
+    if (await last.first().isVisible()) {
+      await last.first().click();
+      break;
+    }
+    await button(operator, "Next question").first().click();
+  }
+  await expect(output.getByTestId("run-over")).toContainText("Well done, everybody!");
+  await expect(output.getByTestId("run-over")).toContainText("Tell someone at home");
+});
+
+test("runners freeze by themselves when the time is up", async ({ launch }) => {
+  const app = await launch("stay");
+  const { operator } = app;
+  await openChildren(operator);
+  const output = await openOutput(app);
+  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  await button(operator, /^Run to the answer/).click();
+  await operator.getByLabel("Seconds for each question").fill("5");
+  await button(operator, "Start").click();
+  await button(operator, "First question").click();
+  await button(operator, "Start the clock").click();
+  await expect(shown(output).getByText("Freeze!")).toBeVisible({ timeout: 10_000 });
+  await expect(output.locator('[data-state="right"]')).toHaveCount(0);
 });

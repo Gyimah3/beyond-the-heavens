@@ -307,3 +307,39 @@ test("a part of a picture becomes a place and a size, and back", () => {
     ),
   );
 });
+
+describe("a class that runs to the answer", () => {
+  const run = (part: Partial<QuizOptions> = {}) => start({ teams: [], ...part });
+
+  test("has no question that needs an order, because a corner is one answer", () => {
+    const game = run({ questions: [choice, order, truth] });
+    expect(game.rounds.map(({ question }) => question.kind)).toEqual(["choice", "truth"]);
+    expect(start({ questions: [choice, order] }).rounds).toHaveLength(2);
+  });
+
+  test("stands still when the time is up, and nobody sees the answer yet", () => {
+    const frozen = play(run(), ...asked, { type: "timeUp" });
+    expect(frozen).toMatchObject({ phase: "frozen", endsAt: null });
+    expect(quizBoard(frozen)).toMatchObject({ why: "", verse: "" });
+    expect(quizBoard(frozen).options.every(({ state }) => state === "open")).toBe(true);
+    const told = play(frozen, { type: "tell" });
+    expect(quizBoard(told).options.filter(({ state }) => state === "right")).toHaveLength(1);
+    expect(play(told, { type: "next" })).toMatchObject({ phase: "reading", at: 1 });
+  });
+
+  test("can be stopped before the time is up", () => {
+    expect(play(run(), ...asked, { type: "freeze" }).phase).toBe("frozen");
+    expect(play(run(), { type: "next" }, { type: "freeze" }).phase).toBe("reading");
+  });
+
+  test("never waits for a team", () => {
+    const game = play(run(), ...asked);
+    expect(play(game, { type: "team", team: 0, now: 0 })).toBe(game);
+  });
+
+  test("teams still see the answer when the time is up, and cannot be frozen", () => {
+    const game = play(start(), ...asked);
+    expect(play(game, { type: "timeUp" }).phase).toBe("told");
+    expect(play(game, { type: "freeze" })).toBe(game);
+  });
+});

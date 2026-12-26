@@ -107,7 +107,7 @@ const spotSchema = z.object({
   zoom: z.number().min(1).max(20),
 });
 const boardSchema: z.ZodType<QuizBoard> = z.object({
-  phase: z.enum(["start", "reading", "asking", "answering", "told", "over"]),
+  phase: z.enum(["start", "reading", "asking", "answering", "frozen", "told", "over"]),
   title: z.string().max(500),
   number: z.int(),
   count: z.int(),
@@ -121,10 +121,7 @@ const boardSchema: z.ZodType<QuizBoard> = z.object({
   spot: spotSchema.exactOptional(),
   why: z.string().max(500),
   verse: z.string().max(300),
-  teams: z
-    .array(z.object({ name: z.string().max(100), score: z.int(), streak: z.int() }))
-    .min(1)
-    .max(4),
+  teams: z.array(z.object({ name: z.string().max(100), score: z.int(), streak: z.int() })).max(4),
   answering: teamNumber.nullable(),
   out: z.array(teamNumber).max(4),
   won: z.object({ team: teamNumber, points: z.int(), streak: z.int() }).nullable(),

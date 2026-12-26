@@ -44,7 +44,7 @@ export const en = {
   whatToDo: "What do you want to do?",
   activities: {
     stories: { name: "Bible stories", about: "Tell one, or make your own" },
-    teams: { name: "Team quiz", about: "Teams compete, you lead" },
+    teams: { name: "Play together", about: "Team quiz, or run to the answer" },
     alone: { name: "Learn by myself", about: "A Bible journey and a quiz" },
     games: { name: "Bible games", about: "Bubbles, pairs and more" },
     songs: { name: "Songs", about: "Sing together" },
@@ -376,6 +376,13 @@ export const en = {
   quiz: "Bible quiz",
   whichQuiz: "Which quiz?",
   whoPlays: "Who plays?",
+  howYouPlay: "How do you want to play?",
+  waysToPlay: {
+    teams: { name: "Team quiz", about: "Teams answer and win points" },
+    run: { name: "Run to the answer", about: "Everybody runs, and nobody is out" },
+  },
+  beforeRunning:
+    "Four corners of the room are A, B, C and D, as on the screen. Clear the floor first. In a small room, children can point to a corner instead.",
   teamNames: ["Lions", "Eagles", "Lambs", "Doves"],
   nameOfTeam: (number: number) => `Name of team ${number}`,
   removeTeam: (number: number) => `Remove team ${number}`,
@@ -391,6 +398,17 @@ export const en = {
   startQuiz: "Start the quiz",
   howToPlay:
     "Read each question aloud, then start the clock. The first team with a hand up answers. If it is wrong, the others may try.",
+  howToRun:
+    "Read each question aloud, then start the clock. Everybody goes to the corner of their answer. Then all freeze, and you show the answer.",
+  startRun: "Start",
+  readToRunners: "Read it aloud, then start the clock.",
+  runNow: "Everybody goes to a corner.",
+  freeze: "Freeze!",
+  askRunners: "Ask someone in each corner: Why are you here?",
+  endRun: "Finish the game",
+  runners: "Run to the answer",
+  runIsOver: "Well done, everybody!",
+  tellAtHome: "Tell someone at home what you learned.",
   firstQuestion: "First question",
   startClock: "Start the clock",
   nextQuestion: "Next question",

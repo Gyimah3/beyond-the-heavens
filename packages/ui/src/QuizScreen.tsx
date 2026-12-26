@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { CSSProperties } from "react";
-import { placeOf } from "@bth/core";
+import { isRun, placeOf } from "@bth/core";
 import type { QuizBoard } from "@bth/core";
 import { en } from "./en";
 import { pictureUrl } from "./pictureUrl";
@@ -24,20 +24,35 @@ export function QuizScreen({ board, still, onMissing }: QuizScreenProps) {
     return (
       <div className="quiz" data-phase={phase}>
         <div className="quiz-title">
-          <p>{en.quiz}</p>
+          <p>{isRun(board) ? en.runners : en.quiz}</p>
           <strong>{board.title}</strong>
         </div>
         <Teams board={board} />
       </div>
     );
   }
+  if (phase === "over" && isRun(board)) {
+    return (
+      <div className="quiz" data-phase={phase}>
+        <div className="quiz-title" data-testid="run-over">
+          <strong>{en.runIsOver}</strong>
+          <p>{en.tellAtHome}</p>
+        </div>
+        {!still && <Papers />}
+      </div>
+    );
+  }
   if (phase === "over") return <Winners {...{ board, still }} />;
   const isTold = phase === "told";
   return (
-    <div className="quiz" data-phase={phase} data-kind={kind}>
+    <div className="quiz" data-phase={phase} data-kind={kind} data-run={isRun(board)}>
       <div className="quiz-top">
         <span>{en.questionOf(board.number, board.count)}</span>
-        {!isTold && <Clock key={board.number} board={board} />}
+        {phase === "frozen" ? (
+          <strong className="quiz-freeze">{en.freeze}</strong>
+        ) : (
+          !isTold && <Clock key={board.number} board={board} />
+        )}
       </div>
       <p className="quiz-ask" data-testid="quiz-ask">
         {board.ask}
@@ -63,7 +78,7 @@ export function QuizScreen({ board, still, onMissing }: QuizScreenProps) {
         )}
         <ul className="quiz-options" data-solved={isTold}>
           {options.map(({ text, state }, index) => (
-            <li key={text || index} data-state={state}>
+            <li key={text || index} data-state={state} data-corner={index}>
               <b>{kind === "order" && isTold ? index + 1 : optionLetter(index)}</b>
               <span>{kind === "truth" ? en.trueOrFalse[index] : text}</span>
               {state !== "open" && (
@@ -86,7 +101,7 @@ export function QuizScreen({ board, still, onMissing }: QuizScreenProps) {
         </p>
       ) : null}
       <Teams board={board} />
-      {isTold && won && !still && <Papers />}
+      {isTold && (won || isRun(board)) && !still && <Papers />}
     </div>
   );
 }
@@ -98,6 +113,7 @@ const zoomed = ({ x, y, zoom }: { x: number; y: number; zoom: number }): CSSProp
 });
 
 function Teams({ board: { teams, answering, out, won, phase } }: { board: QuizBoard }) {
+  if (teams.length === 0) return null;
   return (
     <ul className="quiz-teams">
       {teams.map(({ name, score }, team) => (

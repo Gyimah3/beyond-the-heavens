@@ -110,11 +110,13 @@ export interface Round {
   answer: number;
 }
 
-export type Phase = "start" | "reading" | "asking" | "answering" | "told" | "over";
+/** `frozen` is for a class that runs: everybody stands still, and the answer comes next. */
+export type Phase = "start" | "reading" | "asking" | "answering" | "frozen" | "told" | "over";
 
 export interface QuizGame {
   title: string;
   rounds: Round[];
+  /** Empty when the whole class plays together and runs to the answers. */
   teams: Team[];
   /** Time for each question, in milliseconds. */
   time: number;
@@ -151,7 +153,9 @@ export type QuizAction =
   | { type: "more"; time: number }
   /** The teacher shows the answer and goes on. */
   | { type: "tell" }
-  | { type: "timeUp" };
+  | { type: "timeUp" }
+  /** Everybody who runs stands still. */
+  | { type: "freeze" };
 
 export const mostTeams = 4;
 
@@ -165,6 +169,13 @@ const LEAST_TIME = 5000;
 
 /** Younger children get more time. */
 export const quizTime: Record<Age, number> = { young: 30_000, middle: 20_000, older: 15_000 };
+
+/** Whether everybody runs to the corner of an answer, without teams and points. */
+export const isRun = ({ teams }: { teams: unknown[] }) => teams.length === 0;
+
+/** The questions for this age. One corner cannot be an order. */
+export const fittingQuestions = (questions: QuizQuestion[], age: Age, runs: boolean) =>
+  questions.filter(({ ages, kind }) => ages.includes(age) && !(runs && kind === "order"));
 
 export interface QuizOptions {
   title: string;
@@ -182,9 +193,9 @@ export function startQuiz(options: QuizOptions): QuizGame {
   const { title, questions, teams, age, speed, random, time = quizTime[age] } = options;
   return {
     title,
-    rounds: questions
-      .filter((question) => question.ages.includes(age))
-      .map((question) => mixOptions(question, random)),
+    rounds: fittingQuestions(questions, age, isRun({ teams })).map((question) =>
+      mixOptions(question, random),
+    ),
     teams: teams.map((name) => ({ name, score: 0, streak: 0 })),
     time,
     speed,
@@ -274,7 +285,10 @@ export function playQuiz(game: QuizGame, action: QuizAction): QuizGame {
     case "tell":
       return phase === "told" ? game : tell(game);
     case "timeUp":
-      return phase === "asking" ? tell(game) : game;
+      if (phase !== "asking") return game;
+      return isRun(game) ? freeze(game) : tell(game);
+    case "freeze":
+      return phase === "asking" && isRun(game) ? freeze(game) : game;
     case "judge":
       if (phase !== "answering" || round.question.kind !== "order") return game;
       return action.isRight ? right(game) : wrong(game, null, action.now);
@@ -293,6 +307,8 @@ function goOn(game: QuizGame, now: number): QuizGame {
   const left = Math.max(game.left, Math.min(LEAST_TIME, game.time));
   return { ...game, phase: "asking", answering: null, left, endsAt: now + left };
 }
+
+const freeze = (game: QuizGame): QuizGame => ({ ...game, phase: "frozen", endsAt: null });
 
 const tell = (game: QuizGame): QuizGame => ({
   ...game,
