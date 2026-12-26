@@ -1937,7 +1937,7 @@ header strong {
 
 .ways {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, 1fr);
   gap: 0.6rem;
   margin: 0;
   padding: 0;
@@ -1946,6 +1946,7 @@ header strong {
 
 .ways button {
   display: grid;
+  align-content: start;
   gap: 0.15rem;
   padding: 0.7rem 0.9rem;
   text-align: left;

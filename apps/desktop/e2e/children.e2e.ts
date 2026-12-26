@@ -560,3 +560,72 @@ test("runners freeze by themselves when the time is up", async ({ launch }) => {
   await expect(shown(output).getByText("Freeze!")).toBeVisible({ timeout: 10_000 });
   await expect(output.locator('[data-state="right"]')).toHaveCount(0);
 });
+
+test("a whole class travels to the Promised Land, and always arrives", async ({ launch }) => {
+  test.slow();
+  const app = await launch("stay");
+  const { operator } = app;
+  await openChildren(operator);
+  const output = await openOutput(app);
+  await lesson(operator).getByRole("button", { name: "Play the quiz" }).click();
+  await button(operator, /^Journey together/).click();
+  await expect(operator.getByLabel("Name of team 1")).toHaveCount(0);
+  await expect(operator.getByLabel("More points for quick answers")).toHaveCount(0);
+  expect(await accessibilityProblems(operator)).toEqual([]);
+  await button(operator, "Start").click();
+  await expect(shown(output).getByText("Journey together")).toBeVisible();
+  await expect(shown(output).getByText(/Egypt/)).toBeVisible();
+  const road = shown(output).getByTestId("road");
+  const steps = Number(await road.getAttribute("data-length"));
+  await button(operator, "First question").click();
+
+  // Nobody knew the first one, so the class stays, and meets the question again.
+  const first = await shown(output).getByTestId("quiz-ask").textContent();
+  await button(operator, "Start the clock").click();
+  await button(operator, "Show your fingers!").click();
+  await expect(shown(output).getByText("Show your fingers!")).toBeVisible();
+  await expect(output.locator('[data-state="right"]')).toHaveCount(0);
+  expect(await accessibilityProblems(operator)).toEqual([]);
+  // A clicker cannot choose an answer for the class.
+  await operator.locator("body").press("PageDown");
+  await expect(shown(output).getByText("Show your fingers!")).toBeVisible();
+  await button(operator, "Show the answer").click();
+  await expect(shown(output).getByText("We will meet this question again.")).toBeVisible();
+  await expect(road).toHaveAttribute("data-at", "0");
+  await button(operator, "Next question").first().click();
+
+  // A wrong answer only takes that answer away.
+  await button(operator, "Start the clock").click();
+  await button(operator, "Show your fingers!").click();
+  const wrong = answers(operator).locator('[data-right="false"]').first();
+  await wrong.click();
+  await expect(wrong).toBeDisabled();
+  await expect(road).toHaveAttribute("data-at", "0");
+  await answers(operator).locator('[data-right="true"]').click();
+  await expect(shown(output).getByText("One step further!")).toBeVisible();
+  await expect(road).toHaveAttribute("data-at", "1");
+
+  for (let step = 2; step <= steps; step += 1) {
+    await button(operator, "Next question").first().click();
+    if (step === steps) await expect(shown(output).getByTestId("quiz-ask")).toHaveText(first!);
+    await button(operator, "Start the clock").click();
+    await button(operator, /^(Show your fingers|Say it in order)!$/).click();
+    await answers(operator).locator('[data-right="true"]').click();
+    await expect(road).toHaveAttribute("data-at", `${step}`);
+    // Every answer keeps inside its box, although the road takes room.
+    const tooHigh = await shown(output)
+      .last()
+      .locator(".quiz-options li")
+      .evaluateAll((rows) =>
+        rows.flatMap((row) =>
+          [...row.children]
+            .filter((part) => part.getBoundingClientRect().height > row.clientHeight + 1)
+            .map((part) => part.textContent),
+        ),
+      );
+    expect(tooHigh).toEqual([]);
+  }
+  await button(operator, "Finish the journey").first().click();
+  await expect(output.getByTestId("trip-over")).toContainText("The Promised Land!");
+  await expect(output.getByTestId("trip-over")).toContainText("Tell someone at home");
+});

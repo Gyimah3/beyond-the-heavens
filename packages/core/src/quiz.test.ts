@@ -343,3 +343,80 @@ describe("a class that runs to the answer", () => {
     expect(play(game, { type: "freeze" })).toBe(game);
   });
 });
+
+describe("a class that travels together", () => {
+  const trip = (part: Partial<QuizOptions> = {}) => start({ teams: [], road: true, ...part });
+  const shown: QuizAction[] = [...asked, { type: "timeUp" }];
+
+  test("has one step for each question, also for an order", () => {
+    const game = trip({ questions: [choice, order, truth] });
+    expect(game.rounds).toHaveLength(3);
+    expect(game.road).toEqual({ at: 0, length: 3, hasMoved: false });
+    expect(start().road).toBeNull();
+  });
+
+  test("shows its answer when the time is up, and nobody sees the right one yet", () => {
+    const frozen = play(trip(), ...shown);
+    expect(frozen).toMatchObject({ phase: "frozen", endsAt: null });
+    expect(quizBoard(frozen).options.every(({ state }) => state === "open")).toBe(true);
+    expect(play(trip(), ...asked, { type: "freeze" }).phase).toBe("frozen");
+  });
+
+  test("moves one step with a right answer", () => {
+    const game = play(trip(), ...shown);
+    const told = play(game, right(game));
+    expect(told).toMatchObject({ phase: "told", won: null, road: { at: 1, hasMoved: true } });
+    expect(play(told, { type: "next" }).road).toEqual({ at: 1, length: 2, hasMoved: false });
+  });
+
+  test("may answer before the time is up, but not before the clock starts", () => {
+    const game = play(trip(), ...asked);
+    expect(play(game, right(game)).phase).toBe("told");
+    const reading = play(trip(), { type: "next" });
+    expect(play(reading, right(reading))).toBe(reading);
+  });
+
+  test("tries again after a wrong answer, and still moves", () => {
+    const game = play(trip(), ...shown);
+    const again = play(game, { type: "answer", option: wrongOption(game), now: 30_000 });
+    expect(again).toMatchObject({ phase: "asking", tried: [wrongOption(game)], road: { at: 0 } });
+    expect(again.endsAt).toBeGreaterThanOrEqual(35_000);
+    expect(play(again, right(again)).road?.at).toBe(1);
+  });
+
+  test("says together whether an order was right", () => {
+    const game = play(trip({ questions: [order] }), ...shown);
+    expect(play(game, { type: "judge", isRight: false, now: 0 }).phase).toBe("asking");
+    expect(play(game, { type: "judge", isRight: true, now: 0 }).road?.at).toBe(1);
+  });
+
+  test("meets a question again when nobody knew it, with its answers in other places", () => {
+    const told = play(trip(), ...shown, { type: "tell" });
+    expect(told.road).toEqual({ at: 0, length: 2, hasMoved: false });
+    expect(told.rounds.map(({ question }) => question.id)).toEqual(["who", "truth", "who"]);
+    const [first, , last] = told.rounds;
+    expect(last!.answer).not.toBe(first!.answer);
+    expect(last!.options[last!.answer]).toBe("Peter");
+  });
+
+  test("always arrives, whatever the class answers", () => {
+    fc.assert(
+      fc.property(fc.array(fc.nat(3), { maxLength: 60 }), (answers) => {
+        let game = play(trip({ questions: [choice, truth, order, clues] }), { type: "next" });
+        const said = [...answers];
+        for (let turn = 0; turn < 60 && game.phase !== "over"; turn += 1) {
+          const option = said.shift() ?? 3;
+          game = play(
+            game,
+            { type: "clock", now: 0 },
+            { type: "answer", option, now: 0 },
+            { type: "judge", isRight: option === 0, now: 0 },
+            { type: "tell" },
+            { type: "next" },
+          );
+        }
+        expect(game).toMatchObject({ phase: "over", road: { at: 4, length: 4 } });
+      }),
+    );
+  });
+});
