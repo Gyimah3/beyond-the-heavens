@@ -69,6 +69,8 @@ Prefer the platform, then a small well-kept library. Each addition needs a reaso
 
 Semantic versions. A church can always upgrade directly from any earlier release. Releases avoid Fridays and Saturdays. Installers are signed before we call any version stable.
 
+To release: set the version in `apps/desktop/package.json`, merge it, wait until CI passes on `main`, then push the tag `v` and that version. A draft release appears with the installers that CI tested. Go through the release checklist with those files, then publish the draft. The [download pages](docs/download/windows.md) always lead to the newest published release.
+
 ## Decisions
 
 Lasting technical choices are recorded in [docs/decisions.md](docs/decisions.md).

@@ -32,6 +32,7 @@ electronFuses:
   onlyLoadAppFromAsar: true
   resetAdHocDarwinSignature: true
 
+# No version in the names, so that the links to the newest release never change.
 # Unsigned until the project has signing accounts. Drop "-unsigned" from the names only then.
 mac:
   category: public.app-category.productivity
@@ -43,12 +44,12 @@ mac:
       arch: [arm64, x64]
     - target: zip
       arch: [arm64, x64]
-  artifactName: Beyond-Worship-${version}-mac-${arch}-unsigned.${ext}
+  artifactName: Beyond-Worship-mac-${arch}-unsigned.${ext}
 win:
   target:
     - target: nsis
       arch: [x64]
-  artifactName: Beyond-Worship-${version}-windows-${arch}-unsigned.${ext}
+  artifactName: Beyond-Worship-windows-${arch}-unsigned.${ext}
 nsis:
   oneClick: true
   perMachine: false
@@ -57,4 +58,4 @@ linux:
   category: AudioVideo
   maintainer: Beyond the Heavens contributors
   target: [AppImage, deb]
-  artifactName: Beyond-Worship-${version}-linux-${arch}-unsigned.${ext}
+  artifactName: Beyond-Worship-linux-${arch}-unsigned.${ext}

@@ -1,0 +1,40 @@
+# Puts the installers that CI made and tested for this commit in a draft release.
+# Nobody can download them until a person opens the draft on GitHub and publishes it.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  draft:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      actions: read
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag is the version of the app
+        run: test "$GITHUB_REF_NAME" = "v$(jq -r .version apps/desktop/package.json)"
+      - name: Get the installers that passed every test on main
+        run: |
+          run=$(gh run list --workflow ci.yml --branch main --event push --commit "$GITHUB_SHA" --status success --limit 1 --json databaseId --jq '.[0].databaseId // empty')
+          if [ -z "$run" ]; then
+            echo "::error::CI has not passed on main for this commit. Wait for it, then run this again."
+            exit 1
+          fi
+          gh run download "$run" --pattern 'installers-*' --dir made
+          mkdir files
+          mv made/*/*.dmg made/*/*.exe made/*/*.deb made/*/*.AppImage files
+          test "$(ls files | wc -l)" -eq 5
+          cd files
+          sha256sum -- * > SHA256SUMS.txt
+      - run: gh release create "$GITHUB_REF_NAME" files/* --draft --verify-tag --generate-notes --title "Beyond Worship ${GITHUB_REF_NAME#v}"
