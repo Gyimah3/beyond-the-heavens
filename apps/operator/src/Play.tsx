@@ -3,6 +3,7 @@ import { journeyKey } from "@bth/core";
 import type { Age, Journeys, Lesson, QuizQuestion, Traveller } from "@bth/core";
 import { en, pictureUrl } from "@bth/ui";
 import { ActivityIcon } from "./ActivityIcon";
+import { BuildStory } from "./BuildStory";
 import { HoldButton } from "./HoldButton";
 import { Journey } from "./Journey";
 import { AskGame, Pairs, Sorting, sortingRounds } from "./PlayGames";
@@ -23,8 +24,8 @@ export interface PlaySource {
   questions: QuizQuestion[];
 }
 
-type GameName = "quiz" | "bubbles" | "pairs" | "order" | "verse";
-const games = ["bubbles", "pairs", "order", "verse"] as const;
+type GameName = "quiz" | "build" | "bubbles" | "pairs" | "order" | "verse";
+const games = ["build", "bubbles", "pairs", "order", "verse"] as const;
 
 interface PlayProps {
   /** What the child sees first. */
@@ -51,7 +52,9 @@ export function Play(props: PlayProps) {
   /** The story where the traveller is now. */
   const [stop, setStop] = useState<Lesson | null>(null);
   // No key may change what the church sees while a child has the keyboard.
-  useKeys((key) => key !== "Tab", true);
+  // While a picture is built, the arrows move its pieces. They go no further than this page.
+  const isBuilding = playing?.game === "build";
+  useKeys((key) => key !== "Tab" && !(isBuilding && key.startsWith("Arrow")), true);
   useEffect(() => stopSpeaking, []);
 
   const hear = (name: Sound) => sound && playSound(name);
@@ -161,6 +164,7 @@ export function Play(props: PlayProps) {
           questions={playing.source?.questions ?? all}
         />
       )}
+      {isBuilding && <BuildStory key={round} {...shared} stories={stories} />}
       {playing?.game === "pairs" && <Pairs key={round} {...shared} stories={stories} />}
       {(playing?.game === "order" || playing?.game === "verse") && (
         <Sorting

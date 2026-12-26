@@ -33,6 +33,14 @@ const drawings = {
       <circle cx="33" cy="31" r="5" />
     </>
   ),
+  build: (
+    <>
+      <rect x="5" y="8" width="38" height="28" rx="3" />
+      <path d="M11 30c3-8 9-8 12 0M22 30c4-11 11-11 15 0" />
+      <circle cx="33" cy="15" r="3" />
+      <path d="M17 42h14" />
+    </>
+  ),
   pairs: (
     <>
       <rect x="6" y="11" width="21" height="28" rx="3" transform="rotate(-8 16 25)" />

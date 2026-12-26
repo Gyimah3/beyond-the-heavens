@@ -195,8 +195,12 @@
   font-weight: 500;
 }
 
-.play-games [data-game="bubbles"] {
+.play-games [data-game="build"] {
   --face: #f4bd3f;
+}
+
+.play-games [data-game="bubbles"] {
+  --face: #cfe0ff;
 }
 
 .play-games [data-game="pairs"] {
@@ -577,5 +581,189 @@
   .play * {
     animation: none !important;
     transition: none !important;
+  }
+}
+
+/* Build the story: the picture is as large as its place allows, the pieces lie beside it. */
+.play > .build {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: auto;
+  align-content: stretch;
+  gap: 0.6rem;
+  overflow: hidden;
+}
+
+.build h1 {
+  font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+}
+
+.build-words {
+  max-width: 60rem;
+  color: #d5e2ff;
+  text-align: center;
+  text-wrap: balance;
+}
+
+.build-words b {
+  margin-right: 0.4rem;
+  color: #ffd06a;
+}
+
+.build-table {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 1rem;
+  width: 100%;
+  min-height: 0;
+}
+
+.build[data-part="tell"] .build-table {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.scene-room {
+  display: grid;
+  container-type: size;
+  place-items: center;
+  min-height: 0;
+}
+
+.scene {
+  position: relative;
+  width: min(100cqw, 100cqh * 16 / 9);
+  overflow: hidden;
+  border-radius: 18px;
+  aspect-ratio: 16 / 9;
+  isolation: isolate;
+  touch-action: none;
+}
+
+.scene > svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* What floats deeper than this is in front of the water. */
+.scene > .scene-front {
+  z-index: 810;
+  pointer-events: none;
+}
+
+.play .scene .scene-piece {
+  --face: transparent;
+
+  position: absolute;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border-radius: 10px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.play .scene button.scene-piece:hover:enabled {
+  filter: none;
+}
+
+.play .scene button.scene-piece[aria-pressed="true"] {
+  outline: 4px dashed #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 9px #0d1c4099;
+}
+
+.scene-piece svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.build[data-part="tell"] .scene-piece {
+  animation: arrive 500ms var(--late, 0ms) both cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes arrive {
+  from {
+    opacity: 0;
+    translate: 0 12%;
+  }
+}
+
+.play .tray {
+  display: grid;
+  grid-template-columns: repeat(2, clamp(4.2rem, 10vw, 9rem));
+  gap: 0.6rem;
+  align-content: center;
+  min-height: 0;
+  overflow: hidden auto;
+}
+
+.tray button {
+  height: clamp(3.4rem, 14.5vh, 8.5rem);
+  padding: 0.4rem;
+  cursor: grab;
+  touch-action: none;
+}
+
+.tray svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.play .tray button[data-needed="true"] {
+  --face: #ffd06a;
+
+  box-shadow: inset 0 0 0 4px #fff;
+}
+
+.build-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.build-actions fieldset {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.build-actions > button,
+.build-actions fieldset button {
+  min-width: 3rem;
+  min-height: 3rem;
+  padding: 0 1.1rem;
+}
+
+.build-actions output:empty {
+  display: none;
+}
+
+.play .build-actions button:disabled {
+  --face: #23407f;
+  color: #c4d2f3;
+  opacity: 1;
+}
+
+@media (max-height: 40rem) {
+  .play > .build {
+    gap: 0.3rem;
+    padding-top: 0;
+  }
+
+  .build h1 {
+    font-size: 1.3rem;
+  }
+
+  .build-words {
+    font-size: 1rem;
+  }
+
+  .play .build .play-main {
+    min-height: 3rem;
   }
 }

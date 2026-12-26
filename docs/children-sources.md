@@ -22,6 +22,8 @@ This is what [our content policy](content-policy.md) asks us to record. It is no
 | The father who ran           | `father-1` … `father-8`       | 35-03, 35-04, 35-05, 35-06, 35-07, 35-08, 35-09, 35-12 |
 | Jesus is alive!              | `risen-1` … `risen-8`         | 41-03, 41-04, 41-05, 41-06, 41-07, 41-08, 42-05, 42-06 |
 
+- **Build the story:** the pieces and backgrounds that a child uses are drawn for this app, in `apps/operator/src/storyPieces.tsx` and `Backdrops.tsx`, under the license of our code.
+
 ## Lessons and quizzes
 
 - **Words:** written for this project from the Bible passage that each lesson names. No text of Open Bible Stories or of a published curriculum is used.
