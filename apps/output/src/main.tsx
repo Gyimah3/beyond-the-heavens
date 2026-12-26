@@ -1,28 +1,37 @@
-import { StrictMode, useEffect } from "react";
+import { StrictMode, useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { currentSlide } from "@bth/core";
-import type { OutputBridge } from "@bth/protocol";
-import { loadFont, Screen, useLiveState } from "@bth/ui";
+import type { OutputBridge, OutputView } from "@bth/protocol";
+import { loadFont, OutputScreen, useLiveState } from "@bth/ui";
 import "./style.css";
 
 const bridge = (window as unknown as { bth: OutputBridge }).bth;
 
+/** What this window shows. Null until the main process has told it. */
+function useView(): OutputView | null {
+  const [view, setView] = useState<OutputView | null>(null);
+  useEffect(() => {
+    let isNewer = false;
+    const stop = bridge.onView((next) => {
+      isNewer = true;
+      setView(next);
+    });
+    void bridge.getView().then((first) => {
+      if (!isNewer) setView(first);
+    });
+    return stop;
+  }, []);
+  return view;
+}
+
 function Output() {
-  const state = useLiveState(bridge);
-  const loaded = state !== null;
+  const live = useLiveState(bridge);
+  const shown = useView();
+  const loaded = live !== null && shown !== null;
   useEffect(() => {
     if (loaded) void bridge.ready();
   }, [loaded]);
-  if (!state) return null;
-  const { step, cover, textHidden, logo, playing } = state;
-  return (
-    <Screen
-      slide={currentSlide(state)}
-      deck={state.deck?.slides}
-      {...{ step, cover, textHidden, logo, playing }}
-      loud
-    />
-  );
+  if (!live || !shown) return null;
+  return <OutputScreen live={live} {...shown} />;
 }
 
 await loadFont();

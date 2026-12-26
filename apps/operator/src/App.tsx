@@ -10,6 +10,7 @@ import {
   designOf,
   findDesign,
   findTheme,
+  FRONT,
   isUnused,
   hymnalsOf,
   itemAfter,
@@ -45,11 +46,12 @@ import type {
   OperatorBridge,
   ProjectorChoice,
   ProjectorStatus,
+  ScreensStatus,
   SongSettings,
   StorageProblem,
 } from "@bth/protocol";
 import { flushSync } from "react-dom";
-import { en, Mark, Screen, useLiveState } from "@bth/ui";
+import { en, Mark, OutputScreen, Screen, useLiveState } from "@bth/ui";
 import { emptySong } from "./editSong";
 import { Home } from "./Home";
 import type { Task } from "./Home";
@@ -83,6 +85,8 @@ import { useOwnLessons } from "./useOwnLessons";
 import { CardsIcon } from "./CardsIcon";
 import { LARGEST_CARDS, useCardSize } from "./useCardSize";
 import { useLook } from "./useLook";
+import { useScreens } from "./useScreens";
+import { ScreensPanel } from "./ScreensPanel";
 import { useReducedMotion } from "./useReducedMotion";
 import { useSaving } from "./useSaving";
 import { useService } from "./useService";
@@ -101,6 +105,7 @@ interface AppProps {
   bridge: OperatorBridge;
   savedDraft: string;
   savedProjector: ProjectorStatus;
+  savedScreens: ScreensStatus;
   savedSettings: SongSettings;
   profiles: ChurchProfile[];
   bibles: BibleInfo[];
@@ -114,7 +119,8 @@ interface AppProps {
 
 type Place = "welcome" | "home" | "settings" | "worship" | "children";
 
-type View = "service" | "songs" | "text" | "edit" | "slides" | "begin" | "looks" | "settings";
+type View =
+  "service" | "songs" | "text" | "edit" | "slides" | "begin" | "looks" | "settings" | "screens";
 
 /** What is in the Preview, unless a text or a song is being written. */
 type Opened =
@@ -157,6 +163,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const [appLook, setAppLook] = useLook();
   const [cardSize, setCardSize] = useCardSize();
   const [problem, setProblem] = useState<string | null>(null);
+  const screens = useScreens(bridge, saved.savedScreens, () => setProblem(en.couldNotSetScreens));
 
   const [view, setView] = useState<View>(() => {
     if (saved.savedService) return "service";
@@ -902,7 +909,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
         // At once, because the search box must be there before it can be selected.
         flushSync(() => {
           setPlace("worship");
-          if (view === "settings" || view === "looks") {
+          if (view === "settings" || view === "looks" || view === "screens") {
             setStyled(null);
             setView("songs");
           }
@@ -1026,6 +1033,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       {en.addToService}
     </button>
   );
+  const screenMessage = screens.status.message;
   const otherLook = appLook === "service" ? "daylight" : "service";
   const toggles = [
     { type: "black", label: en.black, shortcut: "B", on: live?.cover === "black" },
@@ -1038,6 +1046,13 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       {storageProblem && <p role="alert">{storageMessages[storageProblem]}</p>}
       {projector.output === "disconnected" && <p role="alert">{en.projectorDisconnected}</p>}
       {projector.output === "blocked" && <p role="alert">{en.projectorBlocked}</p>}
+      {screens.status.screens
+        .filter(({ output }) => output === "disconnected")
+        .map(({ id, name }) => (
+          <p key={id} role="alert">
+            {en.screenDisconnected(name || en.screenWithoutName)}
+          </p>
+        ))}
       {isPictureLost && <p role="alert">{en.pictureMissing}</p>}
       {problem && <p role="alert">{problem}</p>}
       {notice && (
@@ -1128,6 +1143,22 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
       {place === "home" && (
         <button type="button" className="quiet" onClick={() => setPlace("settings")}>
           {en.settings}
+        </button>
+      )}
+      {(place === "worship" || screenMessage !== null) && (
+        <button
+          type="button"
+          className="quiet to-screens"
+          title={en.screensHint}
+          aria-pressed={place === "worship" && view === "screens"}
+          data-showing={screenMessage !== null}
+          onClick={() => {
+            setPlace("worship");
+            setStyled(null);
+            setView("screens");
+          }}
+        >
+          {screenMessage ? en.messageIsShowing : en.screens}
         </button>
       )}
       <ProjectorPicker status={projector} onChoose={choose} />
@@ -1431,6 +1462,22 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
                   onImport={importTheme}
                 />
               )}
+              {view === "screens" && (
+                <ScreensPanel
+                  {...{ bridge, projector, live, themes, still }}
+                  desk={screens}
+                  churchTheme={settings.theme}
+                  onRemoved={(screen, position) =>
+                    setNotice({
+                      text: en.screenRemoved(screen.name || en.screenWithoutName),
+                      undo: () => {
+                        screens.change((before) => before.toSpliced(position, 0, screen));
+                        setNotice(null);
+                      },
+                    })
+                  }
+                />
+              )}
               {view === "settings" && settingsPanel}
               {(view === "songs" || view === "text") && (
                 <div className="begin-new">
@@ -1474,14 +1521,11 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
               </output>
             </figcaption>
             <div className="frame">
-              {live && (onScreen || live.cover !== "none") ? (
-                <Screen
-                  slide={onScreen}
-                  deck={live.deck?.slides}
-                  step={live.step}
-                  cover={live.cover}
-                  textHidden={live.textHidden}
-                  logo={live.logo}
+              {live && (onScreen || live.cover !== "none" || screenMessage?.on.includes(FRONT)) ? (
+                <OutputScreen
+                  live={live}
+                  view={{ shows: "same" }}
+                  message={screenMessage?.on.includes(FRONT) ? screenMessage.text : null}
                   still={still}
                   onMissing={() => noteLost(onScreen)}
                 />

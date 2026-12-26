@@ -1,12 +1,15 @@
 import { app, powerSaveBlocker, screen } from "electron";
 import type { BrowserWindow } from "electron";
 import type { DisplayInfo, ProjectorChoice, ProjectorStatus } from "@bth/protocol";
-import { canChoose, placeOutput } from "./projector";
+import { canChoose, hasDisplay, placeOutput } from "./projector";
 import { createOutputWindow } from "./windows";
 
 interface OutputOptions {
   choice: ProjectorChoice | null;
+  title: string;
   getDisplays: () => DisplayInfo[];
+  /** Leaves out the displays that belong to another screen. */
+  mayUse: (displays: DisplayInfo[], choice: ProjectorChoice | null) => DisplayInfo[];
   onChange: (status: ProjectorStatus) => void;
 }
 
@@ -17,10 +20,13 @@ const PLACEMENT_CHECKS = [50, 250, 1000];
 /** How often to look whether macOS hid the app. */
 const HIDDEN_CHECK = 200;
 
-/** Keeps the projector window on the chosen screen, and away from every other screen. */
+/** Keeps one window on the chosen display, and away from every other display. */
 export class Output {
   #options: OutputOptions;
   #choice: ProjectorChoice | null;
+  #title: string;
+  /** Displays that were there beside the chosen one, so they can never be the chosen one. */
+  #others = new Set<number>();
   #window: BrowserWindow | null = null;
   #placed = "";
   #blocker: number | null = null;
@@ -31,25 +37,32 @@ export class Output {
   constructor(options: OutputOptions) {
     this.#options = options;
     this.#choice = options.choice;
+    this.#title = options.title;
   }
 
   get window(): BrowserWindow | null {
     return this.#window;
   }
 
+  get choice(): ProjectorChoice | null {
+    return this.#choice;
+  }
+
   get status(): ProjectorStatus {
     const displays = this.#options.getDisplays();
-    const placement = placeOutput(displays, this.#choice);
+    const placement = placeOutput(this.#usable(), this.#choice);
     const waiting = this.#window ? "on" : "disconnected";
     const output = placement.mode === "hidden" ? placement.reason : waiting;
     return { displays, choice: this.#choice, output };
   }
 
   choose(choice: ProjectorChoice | null): void {
-    if (choice && !canChoose(this.#options.getDisplays(), choice)) {
+    const displays = this.#options.mayUse(this.#options.getDisplays(), choice);
+    if (choice && !canChoose(displays, choice)) {
       throw new Error("That screen cannot be used");
     }
     this.#choice = choice;
+    this.#others.clear();
     this.update();
   }
 
@@ -64,6 +77,17 @@ export class Output {
     this.#update(true);
   }
 
+  rename(title: string): void {
+    this.#title = title;
+    this.#window?.setTitle(title);
+  }
+
+  /** Takes the screen away for good. */
+  end(): void {
+    this.choose(null);
+    this.stop();
+  }
+
   /** Call when the app ends. */
   stop(): void {
     clearTimeout(this.#returning);
@@ -72,7 +96,8 @@ export class Output {
   }
 
   #update(mayOpen: boolean): void {
-    const displays = this.#options.getDisplays();
+    this.#meetOthers();
+    const displays = this.#usable();
     const placement = placeOutput(displays, this.#choice);
     if ("displayId" in placement) this.#follow(displays, placement.displayId);
     const placed = placement.mode === "fullscreen" ? `${placement.displayId}` : placement.mode;
@@ -104,6 +129,18 @@ export class Output {
     if (process.platform === "darwin" && this.#window) app.show();
   }
 
+  #usable(): DisplayInfo[] {
+    const displays = this.#options.mayUse(this.#options.getDisplays(), this.#choice);
+    return displays.filter(({ id }) => !this.#others.has(id));
+  }
+
+  #meetOthers(): void {
+    const displays = this.#options.getDisplays();
+    const chosen = hasDisplay(displays, this.#choice);
+    if (!chosen) return;
+    this.#others = new Set(displays.flatMap(({ id }) => (id === chosen.id ? [] : id)));
+  }
+
   /** A replugged projector can have a new id, so remember it as it is now. */
   #follow(displays: DisplayInfo[], displayId: number): void {
     const display = displays.find(({ id }) => id === displayId);
@@ -113,7 +150,7 @@ export class Output {
   }
 
   #open(fullscreen: boolean): void {
-    const window = createOutputWindow(fullscreen ? this.#bounds() : null);
+    const window = createOutputWindow(fullscreen ? this.#bounds() : null, this.#title);
     this.#window = window;
     // macOS does not always tell that it hid the app, and can ignore a request to come back.
     clearInterval(this.#watching);
@@ -126,7 +163,7 @@ export class Output {
       if (this.#window === window) this.appHidden();
     });
     window.on("closed", () => {
-      // Closed by the operator, not by us: treat it as turning the projector off.
+      // Closed by the operator, not by us: treat it as turning the screen off.
       if (this.#window !== window) return;
       this.#window = null;
       this.#placed = "";

@@ -26,6 +26,8 @@ pnpm dev
 
 Then set **Projector** to a second screen, or to **Window on this screen**.
 
+With more televisions, open **Screens**. Each one has its own name and shows the same as the projector, the same words in another theme, a stage view with the next slide and a clock, or its own slides. A short message, such as for a car that is in the way, goes to the screens that you choose. Every television needs its own cable from the computer: a splitter shows the same picture on all of them.
+
 To show a hymn or a verse with only the keyboard: press `/`, type a few words, a number or `john 3 16`, press Enter to see it, and Enter again to go live. The arrow keys move the slides.
 
 To change how slides look, open **Look** and click one, or drop a picture, video or GIF on the window. Nothing reaches the church until you press **Go Live**.

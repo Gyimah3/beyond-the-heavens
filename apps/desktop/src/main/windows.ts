@@ -45,7 +45,7 @@ export function createOperatorWindow(area: Rectangle): BrowserWindow {
 }
 
 /** Stays hidden until the page has drawn. Bounds fill a projector; without them it is a window. */
-export function createOutputWindow(bounds: Rectangle | null): BrowserWindow {
+export function createOutputWindow(bounds: Rectangle | null, title: string): BrowserWindow {
   const window = new BrowserWindow({
     ...(bounds
       ? {
@@ -62,11 +62,13 @@ export function createOutputWindow(bounds: Rectangle | null): BrowserWindow {
         }
       : { width: 960, height: 540 }),
     show: false,
-    title: en.projectorTitle,
+    title,
     ...(icon && { icon }),
     backgroundColor: "#000000",
     webPreferences: webPreferences("output"),
   });
+  // Each screen has its own name. The page has only one.
+  window.on("page-title-updated", (event) => event.preventDefault());
   if (bounds) window.setAlwaysOnTop(true, "screen-saver");
   open(window, "output");
   return window;

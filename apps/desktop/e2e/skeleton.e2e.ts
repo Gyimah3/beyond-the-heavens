@@ -205,5 +205,5 @@ test("the output window cannot send commands", async ({ launch }) => {
   const names = await output.evaluate(() =>
     Object.keys((globalThis as unknown as { bth: object }).bth).toSorted(),
   );
-  expect(names).toEqual(["getState", "onState", "ready", "version"]);
+  expect(names).toEqual(["getState", "getView", "onState", "onView", "ready", "version"]);
 });

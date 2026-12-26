@@ -938,6 +938,154 @@ figcaption output[data-warning="true"] {
   font-weight: 700;
 }
 
+.to-screens[data-showing="true"],
+.to-screens[data-showing="true"]:hover:enabled {
+  border-color: var(--gold);
+  background: var(--gold);
+  color: #0d1c40;
+  font-weight: 700;
+}
+
+.screens {
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  min-height: 0;
+  margin: 0 -0.5rem;
+  padding: 0 0.5rem 1rem;
+  overflow: auto;
+}
+
+.screens ul {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.message-form {
+  display: grid;
+  gap: 0.5rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.message-form > div,
+.screens-end {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.message-form > div button,
+.screens-end button {
+  flex: 1 1 auto;
+}
+
+.library .message-form fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.2rem 1rem;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.library fieldset.screen-card,
+.screen-card {
+  display: grid;
+  grid-template-columns: minmax(0, 11fr) minmax(0, 10fr);
+  gap: 0.6rem 0.9rem;
+  min-width: 0;
+  margin: 0;
+  padding: 0 0 1rem;
+  border: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.screen-card > :not(.frame, .frame + div) {
+  grid-column: 1 / -1;
+}
+
+.screen-card > .frame + div {
+  display: grid;
+  align-content: center;
+  gap: 0.2rem;
+  min-width: 0;
+}
+
+.screen-card .frame + div b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.screen-card .frame + div button {
+  justify-self: start;
+  min-height: 2.2rem;
+  margin-top: 0.2rem;
+  padding: 0 0.9rem;
+}
+
+.screen-card .frame {
+  max-width: none;
+}
+
+.screen-card .frame[data-on="true"] {
+  outline: 3px solid var(--gold);
+}
+
+.screen-card :is(input[type="text"], input[type="number"], select) {
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+}
+
+.screen-card small[data-state="on"] {
+  color: var(--gold-text);
+  font-weight: 700;
+}
+
+.kinds {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+}
+
+.kinds button {
+  display: grid;
+  align-content: center;
+  justify-items: start;
+  min-height: 3.4rem;
+  padding: 0.4rem 0.7rem;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.kinds span {
+  color: var(--quiet);
+  font-size: 0.85rem;
+}
+
+.kinds button[aria-pressed="true"] span {
+  color: #f8fafe;
+}
+
+.older {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.7rem;
+  border: 1px solid var(--gold);
+  border-radius: 8px;
+}
+
+.screens-about {
+  margin: 0;
+  color: var(--quiet);
+  line-height: 1.5;
+}
+
 /* In the room that Preview leaves below it, right above the cards. */
 .card-size {
   display: flex;

@@ -290,7 +290,7 @@ function Words({ slide, deck }: Pick<ScreenProps, "deck"> & { slide: Slide }) {
   );
 }
 
-const songTexts = (deck: Slide[] = []) => [
+export const songTexts = (deck: Slide[] = []) => [
   ...new Set(deck.filter(({ section }) => section !== undefined).map(({ text }) => text)),
 ];
 
@@ -310,7 +310,7 @@ interface FittedTextProps {
 }
 
 /** Give it all that it measures as its key, so a change is measured again. */
-function FittedText(props: FittedTextProps) {
+export function FittedText(props: FittedTextProps) {
   const { text, size, largest: share = LARGEST_TEXT, points, name = "slide-text" } = props;
   const ref = useRef<HTMLDivElement>(null);
   const others = useRef(props.together ?? []);
