@@ -2,8 +2,22 @@ import type { ProjectorChoice } from "@bth/protocol";
 import { expect, test } from "vitest";
 import { canChoose, displaysFor, operatorDisplay, placeOutput } from "./projector";
 
-const laptop = { id: 1, label: "Laptop", width: 1440, height: 900, hasOperator: true };
-const beamer = { id: 2, label: "Epson", width: 1920, height: 1080, hasOperator: false };
+const laptop = {
+  id: 1,
+  label: "Laptop",
+  width: 1440,
+  height: 900,
+  hasOperator: true,
+  isBuiltIn: true,
+};
+const beamer = {
+  id: 2,
+  label: "Epson",
+  width: 1920,
+  height: 1080,
+  hasOperator: false,
+  isBuiltIn: false,
+};
 const epson: ProjectorChoice = {
   type: "display",
   id: 2,

@@ -74,12 +74,13 @@ function start(): void {
 
   const getDisplays = (): DisplayInfo[] => {
     const operatorAt = operator && screen.getDisplayMatching(operator.getBounds()).id;
-    return screen.getAllDisplays().map(({ id, label, size }) => ({
+    return screen.getAllDisplays().map(({ id, label, size, internal }) => ({
       id,
       label,
       width: size.width,
       height: size.height,
       hasOperator: id === operatorAt,
+      isBuiltIn: internal,
     }));
   };
 

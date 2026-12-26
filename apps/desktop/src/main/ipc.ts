@@ -1,4 +1,4 @@
-import { ipcMain } from "electron";
+import { ipcMain, shell } from "electron";
 import type { BrowserWindow, IpcMainInvokeEvent } from "electron";
 import type { Bibles, OwnLessons, Presentations, Services } from "@bth/content";
 import type { LiveCommand, LiveState } from "@bth/core";
@@ -88,6 +88,12 @@ const chapterSchema = z.object({
 
 const draftSchema = z.string().max(1_000_000);
 
+/** Where the system decides between copying and extending the screen. Never an address from a page. */
+const displaySettings =
+  process.platform === "win32"
+    ? "ms-settings:display"
+    : "x-apple.systempreferences:com.apple.Displays-Settings.extension";
+
 /** The only way into the main process from a page. Every handler checks who asks, and for what. */
 export function handleMessages(options: IpcOptions): void {
   const { screens, songs, looks, bibles, presentations, lessons, services } = options;
@@ -131,6 +137,7 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.chooseProjector, operatorOnly, (value) =>
     screens.chooseProjector(projectorChoiceSchema.nullable().parse(value)),
   );
+  handle(channels.openDisplaySettings, operatorOnly, () => shell.openExternal(displaySettings));
   handle(channels.getDraft, operatorOnly, options.getDraft);
   handle(channels.saveDraft, operatorOnly, (value) => options.saveDraft(draftSchema.parse(value)));
   handle(channels.searchSongs, operatorOnly, (value) =>

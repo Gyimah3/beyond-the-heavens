@@ -740,6 +740,23 @@ export const en = {
   projectorWindow: "Window on this screen",
   projectorDisplay: (label: string, width: number, height: number) =>
     `${label || "Screen"} (${width} × ${height})`,
+  projectorNotHere: "My projector is not here…",
+  screenPluggedIn: (screen: string) => `${screen} is plugged in.`,
+  screensPluggedIn: "More than one screen is plugged in. Which one is the projector?",
+  useAsProjector: "Use it as the projector",
+  notNow: "Not now",
+  findProjector: {
+    title: "Find the projector",
+    copies:
+      "Does it show the same as your own screen? Then your computer only copies it. Extend instead:",
+    howTo: {
+      mac: "in display settings, set “Use as” to “Extended display”, or press ⌘ fn F1.",
+      windows: "hold the Windows key, press P, and choose “Extend”.",
+      other: "in the display settings of your computer, choose “Join” or “Extend”.",
+    },
+    nothing: "Does it show nothing? Check its power, its cable, and its input, such as HDMI 1.",
+    settings: "Open display settings",
+  },
   operatorIsHere: "this window is here",
   notConnected: "not connected",
   screens: "Screens",

@@ -63,6 +63,7 @@ import { LookEditor, withPicture } from "./LookEditor";
 import { LooksPanel } from "./LooksPanel";
 import type { Scope } from "./LooksPanel";
 import { verseId } from "./mergeResults";
+import { FindProjector } from "./FindProjector";
 import { ProjectorPicker } from "./ProjectorPicker";
 import { readPicture } from "./readPicture";
 import { RecentSongs } from "./RecentSongs";
@@ -163,6 +164,7 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
   const [appLook, setAppLook] = useLook();
   const [cardSize, setCardSize] = useCardSize();
   const [problem, setProblem] = useState<string | null>(null);
+  const [isFindingProjector, setIsFindingProjector] = useState(false);
   const screens = useScreens(bridge, saved.savedScreens, () => setProblem(en.couldNotSetScreens));
 
   const [view, setView] = useState<View>(() => {
@@ -1053,6 +1055,14 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
             {en.screenDisconnected(name || en.screenWithoutName)}
           </p>
         ))}
+      <FindProjector
+        status={projector}
+        taken={screens.status.screens.map(({ choice }) => choice)}
+        isAsked={isFindingProjector}
+        onSettings={() => void bridge.openDisplaySettings()}
+        onChoose={choose}
+        onClose={() => setIsFindingProjector(false)}
+      />
       {isPictureLost && <p role="alert">{en.pictureMissing}</p>}
       {problem && <p role="alert">{problem}</p>}
       {notice && (
@@ -1161,7 +1171,11 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
           {screenMessage ? en.messageIsShowing : en.screens}
         </button>
       )}
-      <ProjectorPicker status={projector} onChoose={choose} />
+      <ProjectorPicker
+        status={projector}
+        onChoose={choose}
+        onHelp={() => setIsFindingProjector(true)}
+      />
     </header>
   );
 
@@ -1519,6 +1533,11 @@ export function App({ bridge, profiles, savedDraft, ...saved }: AppProps) {
               <output data-warning={isUnseen(live, projector.output)}>
                 {liveStatus(live, projector)}
               </output>
+              {isUnseen(live, projector.output) && !isFindingProjector && (
+                <button type="button" className="find" onClick={() => setIsFindingProjector(true)}>
+                  {en.findProjector.title}
+                </button>
+              )}
             </figcaption>
             <div className="frame">
               {live && (onScreen || live.cover !== "none" || screenMessage?.on.includes(FRONT)) ? (

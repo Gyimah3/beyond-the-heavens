@@ -148,6 +148,8 @@ button:disabled {
   gap: 0.7rem;
   min-height: 0;
   padding: 1rem 1.25rem;
+  /* In a small window with a message above, its last buttons are still reached. */
+  overflow: hidden auto;
   background: var(--panel);
 }
 
@@ -820,6 +822,36 @@ summary {
   margin-left: auto;
 }
 
+/* A projector was plugged in: the one thing to do next, in gold. */
+.found button.primary {
+  border-color: transparent;
+  background: var(--gold);
+  color: #0d1c40;
+}
+
+.find-projector {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  padding: 0.6rem 1.25rem;
+  background: var(--control);
+}
+
+.find-projector > div {
+  display: grid;
+  flex: 1;
+  gap: 0.35rem;
+  max-width: 62rem;
+}
+
+.find-projector p {
+  margin: 0;
+}
+
+.find-projector button {
+  flex: none;
+}
+
 .deck-title {
   display: flex;
   grid-column: 1 / -1;
@@ -904,6 +936,11 @@ figcaption output[data-warning="true"] {
   background: var(--problem);
   color: var(--problem-text);
   font-weight: 600;
+}
+
+figcaption .find {
+  min-height: 0;
+  padding: 0 0.6rem;
 }
 
 .frame {
