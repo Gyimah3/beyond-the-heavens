@@ -164,6 +164,48 @@
   text-decoration: line-through;
 }
 
+/* Each corner has a colour and a letter, so children see from far where to go. */
+.quiz[data-run="true"] {
+  grid-template-rows: auto auto minmax(0, 1fr) auto;
+}
+
+.quiz[data-run="true"] .quiz-options {
+  max-height: none;
+}
+
+.quiz[data-run="true"] .quiz-options li {
+  font-size: 6cqh;
+}
+
+.quiz[data-run="true"] .quiz-options li > b {
+  width: 11cqh;
+  height: 11cqh;
+  font-size: 7.5cqh;
+}
+
+.quiz[data-run="true"] li[data-state="open"][data-corner="0"] > b {
+  background: #b3261e;
+}
+
+.quiz[data-run="true"] li[data-state="open"][data-corner="1"] > b {
+  background: #f4bd3f;
+  color: #0d1c40;
+}
+
+.quiz[data-run="true"] li[data-state="open"][data-corner="2"] > b {
+  background: #6a35c9;
+}
+
+.quiz[data-run="true"] li[data-state="open"][data-corner="3"] > b {
+  background: #17692f;
+}
+
+.quiz-freeze {
+  color: #ffd06a;
+  font-size: 10cqh;
+  line-height: 1;
+}
+
 .quiz-why {
   display: flex;
   flex-wrap: wrap;

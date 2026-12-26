@@ -11,6 +11,8 @@ import {
   ownLessonOf,
   ownLessonSteps,
   picturesOf,
+  fittingQuestions,
+  isRun,
   mostTeams,
   playQuiz,
   quizTime,
@@ -86,6 +88,8 @@ export interface ChildrenState {
   age: Age;
   /** Which of the things to do is open on the first page. */
   shelf: "stories" | "teams" | "songs";
+  /** Teams against each other, or everybody together. */
+  way: "teams" | "run";
   teams: string[];
   /** Seconds for each question, once the teacher chose another time. */
   seconds: Partial<Record<Age, number>>;
@@ -98,6 +102,7 @@ export const firstChildrenState: ChildrenState = {
   age: "middle",
   shelf: "stories",
   seconds: {},
+  way: "teams",
   teams: [...en.teamNames.slice(0, 2)],
   speed: true,
   sound: true,
@@ -274,7 +279,10 @@ export function Children(props: ChildrenProps) {
         onLeave={() => goTo(page.back)}
         onStart={() => {
           const { lesson } = page;
-          const teams = state.teams.map((name, team) => name.trim() || en.teamNames[team]!);
+          const teams =
+            state.way === "run"
+              ? []
+              : state.teams.map((name, team) => name.trim() || en.teamNames[team]!);
           const { title, questions } = lesson;
           const { speed } = state;
           const time = secondsOf(state) * 1000;
@@ -647,8 +655,9 @@ interface TeamsPageProps extends Pick<ChildrenProps, "state" | "onState"> {
 }
 
 function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPageProps) {
-  const { teams, speed, sound, age } = state;
-  const count = lesson.questions.filter((question) => question.ages.includes(age)).length;
+  const { teams, speed, sound, age, way } = state;
+  const runs = way === "run";
+  const count = fittingQuestions(lesson.questions, age, runs).length;
   const seconds = secondsOf(state);
   /** What stands in the box while it is being typed, such as nothing at all. */
   const [typed, setTyped] = useState<string | null>(null);
@@ -671,30 +680,45 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
         <button type="button" className="quiet back" onClick={onLeave}>
           {backTo}
         </button>
-        <h2>{en.whoPlays}</h2>
+        <h2>{en.howYouPlay}</h2>
         <p>{en.quizAbout(count, en.ages[age])}</p>
-        {teams.map((name, team) => (
-          <div key={team} className="team-name" data-team={team}>
-            <input
-              type="text"
-              maxLength={24}
-              aria-label={en.nameOfTeam(team + 1)}
-              placeholder={en.teamNames[team]}
-              value={name}
-              onChange={(event) => setTeams(teams.with(team, event.target.value))}
-            />
-            {teams.length > 1 && (
-              <button
-                type="button"
-                aria-label={en.removeTeam(team + 1)}
-                onClick={() => setTeams(teams.toSpliced(team, 1))}
-              >
-                ✕
-              </button>
-            )}
-          </div>
-        ))}
-        {teams.length < mostTeams && (
+        <fieldset aria-label={en.howYouPlay} className="ways">
+          {(["teams", "run"] as const).map((one) => (
+            <button
+              key={one}
+              type="button"
+              aria-pressed={way === one}
+              onClick={() => onState((before) => ({ ...before, way: one }))}
+            >
+              <b>{en.waysToPlay[one].name}</b>
+              <span>{en.waysToPlay[one].about}</span>
+            </button>
+          ))}
+        </fieldset>
+        {runs ? <p>{en.beforeRunning}</p> : <h3>{en.whoPlays}</h3>}
+        {!runs &&
+          teams.map((name, team) => (
+            <div key={team} className="team-name" data-team={team}>
+              <input
+                type="text"
+                maxLength={24}
+                aria-label={en.nameOfTeam(team + 1)}
+                placeholder={en.teamNames[team]}
+                value={name}
+                onChange={(event) => setTeams(teams.with(team, event.target.value))}
+              />
+              {teams.length > 1 && (
+                <button
+                  type="button"
+                  aria-label={en.removeTeam(team + 1)}
+                  onClick={() => setTeams(teams.toSpliced(team, 1))}
+                >
+                  ✕
+                </button>
+              )}
+            </div>
+          ))}
+        {!runs && teams.length < mostTeams && (
           <button
             type="button"
             onClick={() =>
@@ -730,14 +754,16 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
             +
           </button>
         </div>
-        <label className="check">
-          <input
-            type="checkbox"
-            checked={speed}
-            onChange={() => onState((before) => ({ ...before, speed: !speed }))}
-          />
-          {en.speedPoints}
-        </label>
+        {!runs && (
+          <label className="check">
+            <input
+              type="checkbox"
+              checked={speed}
+              onChange={() => onState((before) => ({ ...before, speed: !speed }))}
+            />
+            {en.speedPoints}
+          </label>
+        )}
         <label className="check">
           <input
             type="checkbox"
@@ -748,7 +774,7 @@ function TeamsPage({ lesson, backTo, state, onState, onStart, onLeave }: TeamsPa
         </label>
         <div className="actions">
           <button type="submit" className="main" disabled={count === 0}>
-            {en.startQuiz}
+            {runs ? en.startRun : en.startQuiz}
           </button>
           <button type="button" onClick={() => playSound("right")}>
             {en.trySound}
@@ -771,6 +797,8 @@ function quizDeck(lesson: QuizSource, game: QuizGame): Deck {
 function soundFor(before: QuizGame, after: QuizGame): Sound | null {
   if (after.phase === "over") return "winner";
   if (after.phase === "answering") return "hand";
+  if (after.phase === "frozen") return "timeUp";
+  if (after.phase === "told" && isRun(after)) return "right";
   if (after.phase === "told") {
     if (after.won) return "right";
     return before.phase === "asking" ? "timeUp" : "wrong";
@@ -794,6 +822,7 @@ function QuizPage(props: QuizPageProps) {
   const { phase, teams, out, tried } = game;
   const round = game.rounds[game.at];
   const question = round?.question;
+  const runs = isRun(game);
   const isLive = live?.deck?.itemId === quizItemId(lesson);
   const board = quizBoard(game);
   const [slide] = quizDeck(lesson, game).slides;
@@ -809,7 +838,7 @@ function QuizPage(props: QuizPageProps) {
     if (next === game) return;
     onGames([...games, next]);
     show(next, action.type !== "timeUp");
-    const sound = action.type === "tell" ? null : soundFor(game, next);
+    const sound = action.type === "tell" && !runs ? null : soundFor(game, next);
     if (sound && state.sound) playSound(sound);
   };
   /** Goes on at once, without points, when the class does not need this question any more. */
@@ -854,18 +883,21 @@ function QuizPage(props: QuizPageProps) {
         ? { type: "judge", isRight: true, now: Date.now() }
         : { type: "answer", option: round!.answer, now: Date.now() },
     );
+  const lastLabel = runs ? en.endRun : en.showWinner;
   const main =
     phase === "start"
       ? { label: en.firstQuestion, run: () => play({ type: "next" }) }
       : phase === "reading"
         ? { label: en.startClock, run: () => play({ type: "clock", now: Date.now() }) }
         : phase === "told"
-          ? { label: isLast ? en.showWinner : en.nextQuestion, run: () => play({ type: "next" }) }
+          ? { label: isLast ? lastLabel : en.nextQuestion, run: () => play({ type: "next" }) }
           : phase === "over"
             ? { label: en.endQuiz, run: props.onLeave }
-            : phase === "asking"
-              ? { label: en.showAnswer, run: () => play({ type: "tell" }) }
-              : { label: en.theyAreRight, run: giveRight };
+            : phase === "asking" && runs
+              ? { label: en.freeze, run: () => play({ type: "freeze" }) }
+              : phase === "asking" || phase === "frozen"
+                ? { label: en.showAnswer, run: () => play({ type: "tell" }) }
+                : { label: en.theyAreRight, run: giveRight };
   /** A clicker or a second press of Enter must not end a question that is still open. */
   const isOpen = phase === "asking" || phase === "answering";
   useKeys((key) => {
@@ -893,16 +925,25 @@ function QuizPage(props: QuizPageProps) {
               {en.undo}
             </button>
           </div>
-          {phase === "start" && <p>{en.howToPlay}</p>}
+          {phase === "start" && <p>{runs ? en.howToRun : en.howToPlay}</p>}
           {question && phase !== "over" && (
             <>
               <h2>{question.ask}</h2>
               {(phase === "reading" || phase === "asking") && (
-                <p>{phase === "reading" ? en.readAloud : en.tapFirstTeam}</p>
+                <p>
+                  {phase === "reading"
+                    ? runs
+                      ? en.readToRunners
+                      : en.readAloud
+                    : runs
+                      ? en.runNow
+                      : en.tapFirstTeam}
+                </p>
               )}
+              {phase === "frozen" && <p>{en.askRunners}</p>}
             </>
           )}
-          {(phase === "reading" || phase === "asking") && (
+          {!runs && (phase === "reading" || phase === "asking") && (
             <fieldset aria-label={en.whichTeam} className="desk-teams">
               {teams.map(({ name }, team) => (
                 <button
@@ -1015,7 +1056,7 @@ function QuizPage(props: QuizPageProps) {
           </button>
           {/* It keeps its room when it is not needed, or the others would move under the hand. */}
           <button type="button" className="skip" data-shown={isOpen} onClick={skip}>
-            {isLast ? en.showWinner : en.nextQuestion}
+            {isLast ? lastLabel : en.nextQuestion}
           </button>
         </div>
         {props.covers}
