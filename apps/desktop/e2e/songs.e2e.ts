@@ -43,7 +43,7 @@ test("a hymn goes from search to the projector with only the keyboard", async ({
 
 test("a number says which hymnal it is from", async ({ launch }) => {
   const { operator } = await launch();
-  const note = operator.getByText("Numbers here are from Christ in Song.");
+  const note = operator.getByText("Numbers here are from Christ in Song and SDA Hymnal.");
   await search(operator).fill("1");
   await expect(note).toBeVisible();
   await search(operator).fill("a clean heart");
@@ -51,6 +51,26 @@ test("a number says which hymnal it is from", async ({ launch }) => {
     "Christ in Song",
   );
   await expect(note).toHaveCount(0);
+});
+
+test("a hymn that is missing is never mixed up with another hymn of that number", async ({
+  launch,
+}) => {
+  const { operator } = await launch();
+  await button(operator, "Settings").click();
+  await operator.getByLabel("Church", { exact: true }).selectOption("Seventh-day Adventist");
+  await button(operator, "Find").click();
+  await search(operator).fill("1");
+  await expect(option(operator, "")).toContainText("Praise to the Lord");
+  await search(operator).fill("3");
+  const missing = /SDA Hymnal 3 is not in the app yet/;
+  await expect(operator.getByText(missing)).toBeVisible();
+
+  await button(operator, "Service").click();
+  await button(operator, "Sabbath School").click();
+  await operator.getByRole("button", { name: "Opening song" }).click();
+  await operator.keyboard.type("3");
+  await expect(operator.getByText(missing)).toBeVisible();
 });
 
 test("a clicker still moves the slides while the cursor is in the search box", async ({
@@ -128,7 +148,7 @@ test("the church's own hymnal comes first, and the choice is kept", async ({ lau
   await button(first.operator, "Settings").click();
   await first.operator.getByLabel("Church", { exact: true }).selectOption("Seventh-day Adventist");
   await button(first.operator, "Find").click();
-  await expect(option(first.operator, "")).toContainText("Christ in Song 327");
+  await expect(option(first.operator, "")).toContainText("SDA Hymnal 73, Christ in Song 327");
   await stop(first.electron);
   const second = await launch();
   await search(second.operator).fill("holy holy holy");

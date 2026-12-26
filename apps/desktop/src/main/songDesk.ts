@@ -77,8 +77,8 @@ export function createSongDesk(
     },
     profiles: () =>
       profiles.map((profile) => {
-        const { id, name, templates, children } = profile;
-        return { id, name, templates, children, slides: slideTemplates(profile) };
+        const { id, name, hymnals, templates, children } = profile;
+        return { id, name, hymnals, templates, children, slides: slideTemplates(profile) };
       }),
     settings: readSettings,
     saveSettings: (value) => settings.set("songs", value),

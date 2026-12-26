@@ -2,7 +2,7 @@ import type { DatabaseSync, SQLOutputValue } from "node:sqlite";
 import { distanceToPrefix, fold, playOrder, spellOut } from "@bth/core";
 import type { Song, SongNumber, SongSection } from "@bth/core";
 import { books as bundled } from "./library";
-import type { Book } from "./library";
+import type { Book, Numbering } from "./library";
 
 export interface SongResult {
   id: string;
@@ -31,6 +31,8 @@ export interface Songs {
   add: (songs: Song[]) => number;
   /** Adds each book once. */
   addBooks: (books: Book[]) => void;
+  /** Adds the numbers of each hymnal once, to songs that are here. */
+  addNumbers: (numberings: Numbering[]) => void;
 }
 
 const MOST_RESULTS = 60;
@@ -139,25 +141,31 @@ export function createSongs(db: DatabaseSync): Songs {
   const all = () => every.all().map(toSong);
 
   const findNumber = (typed: string, hymnals: string[]): Row[] => {
-    const parts = /^(.*?)\s*(\d+[a-z]?)$/.exec(typed);
-    if (!parts) return [];
-    const wanted = parts[1]!;
     const order = hymnals.map(fold);
     const place = (row: Row) => {
       const index = order.indexOf(`${row["found_in"]}`);
       return index < 0 ? order.length : index;
     };
-    return byNumber
-      .all(cleanNumber(parts[2]!))
-      .filter((row) => {
-        const hymnal = `${row["found_in"]}`;
-        const initials = hymnal
-          .split(/\s+/)
-          .map((word) => word[0])
-          .join("");
-        return hymnal.startsWith(wanted) || initials === wanted;
-      })
-      .toSorted((a, b) => place(a) - place(b));
+    // Some hymnals have parts that count for themselves, such as NG 5.
+    const ways = [/^(.*?)\s*([a-z]{1,3}\s*\d+[a-z]?)$/, /^(.*?)\s*(\d+[a-z]?)$/];
+    return ways.flatMap((way) => {
+      const parts = way.exec(typed);
+      if (!parts) return [];
+      const wanted = parts[1]!;
+      return byNumber
+        .all(cleanNumber(parts[2]!))
+        .filter((row) => {
+          const hymnal = `${row["found_in"]}`;
+          const initials = hymnal
+            .split(/\s+/)
+            .map((word) => word[0])
+            .join("");
+          const isNamed =
+            hymnal.startsWith(wanted) || hymnal.replaceAll(" ", "").startsWith(wanted);
+          return isNamed || initials === wanted;
+        })
+        .toSorted((a, b) => place(a) - place(b));
+    });
   };
 
   /** The typed word when some song has it, or else the words that look most like it. */
@@ -232,6 +240,23 @@ export function createSongs(db: DatabaseSync): Songs {
         });
       }
     },
+    addNumbers: (numberings) => {
+      for (const { id: list, hymnal, songs } of numberings) {
+        if (hasBook.get(list)) continue;
+        const numbers = new Map<string, SongNumber[]>();
+        for (const [number, id] of Object.entries(songs)) {
+          numbers.set(id, [...(numbers.get(id) ?? []), { hymnal, number }]);
+        }
+        together(() => {
+          for (const [id, more] of numbers) {
+            const song = get(id);
+            const isNew = song?.numbers.every((entry) => entry.hymnal !== hymnal);
+            if (song && isNew) save({ ...song, numbers: [...song.numbers, ...more] });
+          }
+          addBook.run(list);
+        });
+      }
+    },
     search: (query, hymnals) => {
       const typed = plain(query);
       if (typed === "") return recent.all().map((row) => toResult(row, []));
@@ -241,7 +266,7 @@ export function createSongs(db: DatabaseSync): Songs {
       const isOwn = (row: Row) => {
         const numbers = toNumbers(row);
         return own.length === 0
-          ? numbers.length === 0
+          ? numbers.length === 0 || untouched.has(`${row["id"]}`)
           : numbers.some(({ hymnal }) => own.includes(fold(hymnal)));
       };
       // Its title there may be shorter than the words people know, so look at the first line too.
@@ -254,7 +279,9 @@ export function createSongs(db: DatabaseSync): Songs {
       // The church has this hymn in its own book, so the copy for every church is one too many.
       const ownStarts = new Set(own.length > 0 ? rows.filter(isOwn).map(startOf) : []);
       const isSpare = (row: Row) =>
-        untouched.get(`${row["id"]}`) === row["sections"] && ownStarts.has(startOf(row));
+        !isOwn(row) &&
+        untouched.get(`${row["id"]}`) === row["sections"] &&
+        ownStarts.has(startOf(row));
       const otherTitles = new Map(
         rows.filter(isSpare).map((row) => [startOf(row), `${row["title"]}`]),
       );
@@ -269,7 +296,13 @@ export function createSongs(db: DatabaseSync): Songs {
         .slice(0, MOST_RESULTS)
         .map((row) => {
           const knownAs = isOwn(row) ? otherTitles.get(startOf(row)) : undefined;
-          return { ...toResult(row, words), ...(knownAs ? { knownAs } : {}) };
+          const result = toResult(row, words);
+          const place = ({ hymnal }: SongNumber) => {
+            const index = own.indexOf(fold(hymnal));
+            return index < 0 ? own.length : index;
+          };
+          const numbers = result.numbers.toSorted((a, b) => place(a) - place(b));
+          return { ...result, numbers, ...(knownAs ? { knownAs } : {}) };
         });
     },
   };
@@ -298,15 +331,15 @@ function plain(text: string): string {
 
 /** Hymnals print heav'n. People type heaven, or heavn. */
 function bothSpellings(text: string): string {
-  const printed = plain(text);
-  const full = plain(spellOut(text));
-  return printed === full ? printed : `${printed} | ${full}`;
+  // Many keyboards do not have ŋ, and people type n or ng.
+  const ways = [text, spellOut(text), text.replace(/ŋ/gi, "ng")];
+  return [...new Set(ways.map(plain))].join(" | ");
 }
 
 const cleanNumber = (number: string) =>
   fold(number)
-    .trim()
-    .replace(/^0+(?=\d)/, "");
+    .replace(/\s+/g, "")
+    .replace(/^([a-z]*)0+(?=\d)/, "$1");
 
 const sameSong = ({ title, sections }: Song) =>
   plain(`${title} ${sections.map(({ text }) => text).join(" ")}`);

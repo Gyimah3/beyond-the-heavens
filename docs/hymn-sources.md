@@ -124,7 +124,7 @@ Eight hymns in the wording most churches know, in `packages/content/src/books/ge
 
 ## The other free hymns that Adventists sing
 
-164 more hymns in the same file. With them, the app has the words of 515 of the 530 hymns whose words are free in the _Seventh-day Adventist Hymnal_ of 1985. That hymnal has 695 hymns. The words of the other 165 are protected, and are not in the app.
+164 more hymns in the same file. With them, the app has the words of 513 of the 530 hymns whose words are free in the _Seventh-day Adventist Hymnal_ of 1985. That hymnal has 695 hymns. The words of the other 165 are protected, and are not in the app.
 
 - **Text from:** [sdah-hymnal](https://github.com/rejnac-foundation/sdah-hymnal), MIT, commit `a455d61`. The table names the entry in its file. That file has no lines, so the ends of the lines are from [sdahymns.net](https://sdahymns.net/) and from old hymnals on the Internet Archive.
 - **Why we may share it:** the list of the South Pacific Division marks the words of each of these hymns as public domain. As far as we know, all are older than 1931 and their known authors and translators died before 1955. A license on a file cannot free the words of a hymn, so the MIT license was not the reason.
@@ -300,9 +300,18 @@ Eight hymns in the wording most churches know, in `packages/content/src/books/ge
 | With Songs and Honors Sounding Loud          | Isaac Watts                                           | 35    |
 | You Will See Your Lord A-Coming              | Unknown                                               | 438   |
 
+## Numbers of the Seventh-day Adventist Hymnal
+
+Churches ask for a hymn by its number. `packages/content/src/numbers/sda-hymnal.json` says which hymn in the app has which number in the hymnal of 1985, for 513 hymns with free words.
+
+- **Only numbers:** no words, titles, tunes, headings or readings come from this file. It names the hymns in the other books here. The words may differ a little from the hymnal of 1985, which changed some old hymns.
+- **How we know:** we compared the first lines by computer, and looked at every pair whose first lines were not the same.
+- **Rights:** we list numbers as facts. The project owner decided this on 25 December 2026. The publisher has not been asked yet, and may see it another way. Then we take the file out.
+- **A missing number:** the app says so. It never shows a hymn from another book as if it were the right one.
+
 ## Not included
 
-The current Seventh-day Adventist Hymnal (1985) contains protected songs, so it does not come with the app, and neither does its index. A church can add the songs it may use.
+The current Seventh-day Adventist Hymnal (1985) contains protected songs, so the book does not come with the app. A church can add the songs it may use.
 
 ## Found a mistake?
 

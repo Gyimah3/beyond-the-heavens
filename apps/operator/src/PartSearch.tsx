@@ -5,13 +5,15 @@ import type { ServiceContent } from "@bth/core";
 import type { OperatorBridge } from "@bth/protocol";
 import { en } from "@bth/ui";
 import type { Found } from "./mergeResults";
-import { songNumbers } from "./songNumbers";
+import { sayNumberNote, songNumbers } from "./songNumbers";
 import { useFound } from "./useFound";
 
 export interface PartSearchProps {
   bridge: OperatorBridge;
   bible: string;
   version: number;
+  /** The hymnal that this church sings from. */
+  ownHymnal: string | undefined;
   /** The part that gets what is chosen. */
   name: string;
   isFilled: boolean;
@@ -36,6 +38,7 @@ export function PartSearch(props: PartSearchProps) {
     only: "all",
   });
   const typed = query.trim();
+  const note = results && sayNumberNote(query, results, props.ownHymnal);
   const shown = typed === "" ? [] : (results ?? []).slice(0, MOST);
 
   useEffect(() => {
@@ -109,6 +112,7 @@ export function PartSearch(props: PartSearchProps) {
       />
       {typed !== "" && results && (
         <div className="results">
+          {note && <p>{note}</p>}
           <ul id="part-results" ref={list} role="listbox" aria-label={en.whatPartShows(props.name)}>
             {shown.map((found, position) => (
               <li

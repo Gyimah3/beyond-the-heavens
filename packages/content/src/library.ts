@@ -2,6 +2,7 @@ import type { Age, ChurchPage, ServiceTemplate, SlideTemplate } from "@bth/core"
 import christInSong from "./books/christ-in-song.json";
 import general from "./books/general.json";
 import wellKnown from "./books/well-known.json";
+import sdaHymnal from "./numbers/sda-hymnal.json";
 import adventist from "./profiles/seventh-day-adventist.json";
 import anyChurch from "./profiles/general.json";
 import churchSlides from "./slides/church.json";
@@ -20,6 +21,14 @@ export interface Book {
     sections: { name: string; text: string }[];
     order: string[];
   }[];
+}
+
+/** Which hymn has which number in a hymnal. docs/hymn-sources.md says how we know. */
+export interface Numbering {
+  id: string;
+  hymnal: string;
+  /** From the number to the id of a song that comes with the app. */
+  songs: Record<string, string>;
 }
 
 /** What a church starts with. Everything in it can be changed in the app. */
@@ -48,6 +57,7 @@ export interface Profile {
 }
 
 export const books: Book[] = [general, wellKnown, christInSong];
+export const numberings: Numbering[] = [sdaHymnal];
 export const profiles = [anyChurch, adventist] as Profile[];
 
 /** All templates for slides that a church can choose from, those that it needs most first. */
