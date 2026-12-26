@@ -24,7 +24,7 @@ pnpm install
 pnpm dev
 ```
 
-Then set **Projector** to a second screen, or to **Window on this screen**.
+Plug in a projector and choose **Use it as the projector**, or set **Projector** to **Window on this screen**. When the projector shows the same as your own screen, the computer only copies it: on Windows hold the Windows key, press P and choose Extend; on a Mac set "Use as" to "Extended display" in the display settings.
 
 With more televisions, open **Screens**. Each one has its own name and shows the same as the projector, the same words in another theme, a stage view with the next slide and a clock, or its own slides. A short message, such as for a car that is in the way, goes to the screens that you choose. Every television needs its own cable from the computer: a splitter shows the same picture on all of them.
 

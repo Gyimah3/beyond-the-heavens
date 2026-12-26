@@ -15,6 +15,7 @@ export const channels = {
   getProjector: "projector:get",
   projector: "projector:state",
   chooseProjector: "projector:choose",
+  openDisplaySettings: "projector:settings",
   getDraft: "draft:get",
   saveDraft: "draft:save",
   searchSongs: "songs:search",

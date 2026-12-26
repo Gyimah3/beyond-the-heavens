@@ -419,6 +419,8 @@ export interface DisplayInfo {
   width: number;
   height: number;
   hasOperator: boolean;
+  /** The screen of a laptop. */
+  isBuiltIn: boolean;
 }
 
 export interface ProjectorStatus {
@@ -497,6 +499,8 @@ export interface OperatorBridge extends LiveBridge {
   getProjector: () => Promise<ProjectorStatus>;
   onProjector: (listener: (status: ProjectorStatus) => void) => () => void;
   chooseProjector: (choice: ProjectorChoice | null) => Promise<void>;
+  /** Of the system. Linux has no one place for them. */
+  openDisplaySettings: () => Promise<void>;
   getScreens: () => Promise<ScreensStatus>;
   onScreens: (listener: (status: ScreensStatus) => void) => () => void;
   /** These are all the screens there are, besides the projector. */

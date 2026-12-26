@@ -11,6 +11,7 @@ const bridge: OperatorBridge = {
   getProjector: () => ipcRenderer.invoke(channels.getProjector),
   onProjector: (listener) => listen(channels.projector, listener),
   chooseProjector: (choice) => ipcRenderer.invoke(channels.chooseProjector, choice),
+  openDisplaySettings: () => ipcRenderer.invoke(channels.openDisplaySettings),
   getScreens: () => ipcRenderer.invoke(channels.getScreens),
   onScreens: (listener) => listen(channels.screens, listener),
   setScreens: (screens) => ipcRenderer.invoke(channels.setScreens, screens),
