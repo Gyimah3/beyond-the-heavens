@@ -23,7 +23,7 @@ test("a presentation begins with a template, and its hints never reach the churc
   await expect(operator.getByLabel("Name", { exact: true })).toHaveValue("Announcements");
   await expect(objects(operator).last()).toHaveText("The date");
   const output = await openOutput(app);
-  await button(operator, "Slide Show").click();
+  await button(operator, "Go Live with notes").click();
   await expect(pageOf(output)).toHaveText("Announcements");
   await expect(output.getByText("The date")).toHaveCount(0);
 });

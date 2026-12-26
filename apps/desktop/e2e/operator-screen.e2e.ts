@@ -11,7 +11,7 @@ test("is accessible in both looks, empty and while live", async ({ launch }) => 
   await show(app.operator, "one\n\ntwo");
   await expect(live(app.operator)).toContainText("one");
   expect(await accessibilityProblems(app.operator)).toEqual([]);
-  await app.operator.getByRole("button", { name: "Light screen" }).click();
+  await app.operator.getByRole("button", { name: "Light mode" }).click();
   await expect(app.operator.locator("html")).toHaveAttribute("data-look", "daylight");
   expect(await accessibilityProblems(app.operator)).toEqual([]);
 });
@@ -38,7 +38,7 @@ test("marks the slide that is live", async ({ launch }) => {
 
 test("remembers the chosen look", async ({ launch }) => {
   const first = await launch();
-  await first.operator.getByRole("button", { name: "Light screen" }).click();
+  await first.operator.getByRole("button", { name: "Light mode" }).click();
   await first.operator.reload();
   await enterWorship(first.operator);
   await expect(first.operator.locator("html")).toHaveAttribute("data-look", "daylight");
@@ -163,7 +163,7 @@ test("looking into an empty Quick text keeps the song that is ready", async ({ l
 test("the tabs stay in one place, above everything they open", async ({ launch }) => {
   const { operator } = await launch();
   const tabs = operator.getByRole("navigation");
-  const names = ["Find", "Service", "Quick text", "Look", "Settings"];
+  const names = ["Find", "Service", "Quick text", "Theme", "Settings"];
   await expect(tabs.getByRole("button")).toHaveText(names);
   const places = () =>
     tabs.getByRole("button").evaluateAll((all) =>

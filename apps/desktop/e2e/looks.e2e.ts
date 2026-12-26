@@ -4,7 +4,7 @@ import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { openOutput, show, stop, test, words } from "./app";
 
-const looks = (operator: Page) => operator.getByRole("button", { name: "Look", exact: true });
+const looks = (operator: Page) => operator.getByRole("button", { name: "Theme", exact: true });
 const look = (operator: Page, name: string) => operator.getByRole("button", { name, exact: true });
 const goLive = (operator: Page) => operator.getByRole("button", { name: "Go Live" }).click();
 const pictureInput = 'input[aria-label="Add your own"]';
@@ -163,7 +163,7 @@ test("a lost picture leaves its color for the church and a message for the opera
   await show(again.operator, "Still here");
   await expect(words(output)).toHaveText("Still here");
   await expect(output.locator(".backdrop img")).toBeHidden();
-  await expect(again.operator.getByRole("alert")).toContainText("picture of this look is missing");
+  await expect(again.operator.getByRole("alert")).toContainText("picture of this theme is missing");
 });
 
 test("customizing shows in Preview, can be undone and goes back to original", async ({
@@ -241,7 +241,7 @@ test("one song has its own look", async ({ launch }) => {
   await open("Amazing Grace");
   await expect(picture).toBeVisible();
   await looks(operator).click();
-  await operator.getByRole("button", { name: "Same as every song" }).click();
+  await operator.getByRole("button", { name: "Same as the church" }).click();
   await expect(picture).toHaveCount(0);
 });
 

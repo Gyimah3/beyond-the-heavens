@@ -82,7 +82,7 @@ h1 {
 main {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  grid-template-columns: minmax(15rem, max(21rem, 24vw)) minmax(0, 1fr);
+  grid-template-columns: minmax(15rem, max(23rem, 25vw)) minmax(0, 1fr);
 }
 
 .alerts {
@@ -266,7 +266,7 @@ nav button {
   padding: 0 0.2rem;
   border-color: transparent;
   background: none;
-  font-size: 0.86rem;
+  font-size: 0.9rem;
   font-weight: 600;
   white-space: nowrap;
 }

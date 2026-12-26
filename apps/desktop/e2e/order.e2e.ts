@@ -212,7 +212,7 @@ test("parts are moved, renamed, added and removed, and removing can be undone", 
   await part(operator, "One").click();
   await operator.getByLabel("Name of this part").fill("Welcome");
   await expect.poll(() => titles(operator)).toEqual(["Two", "Welcome", "Three"]);
-  await button(operator, "Remove").click();
+  await button(operator, "Remove this part").click();
   await expect.poll(() => titles(operator)).toEqual(["Two", "Three"]);
   await button(operator, "Undo").click();
   await expect.poll(() => titles(operator)).toEqual(["Two", "Welcome", "Three"]);
@@ -233,11 +233,11 @@ test("last week's service is copied, and the old one stays", async ({ launch }) 
   const { operator } = await launch();
   await start(operator, "Worship service");
   await operator.getByLabel("Name of this service").fill("Week 1");
-  await button(operator, "All services").click();
+  await button(operator, "New or open").click();
   await button(operator, "Copy Week 1").click();
   await expect(operator.getByLabel("Name of this service")).toHaveValue("Week 1 (copy)");
   await operator.getByLabel("Name of this service").fill("Week 2");
-  await button(operator, "All services").click();
+  await button(operator, "New or open").click();
   const saved = operator.getByRole("list", { name: "Saved services" });
   await expect(saved.getByRole("listitem")).toHaveCount(2);
   await button(operator, "Delete Week 1").click();
@@ -249,14 +249,14 @@ test("last week's service is copied, and the old one stays", async ({ launch }) 
 test("an empty service that nobody named does not fill the list", async ({ launch }) => {
   const { operator } = await launch();
   await start(operator, "Worship service");
-  await button(operator, "All services").click();
+  await button(operator, "New or open").click();
   await start(operator, "Blank");
-  await button(operator, "All services").click();
+  await button(operator, "New or open").click();
   const saved = operator.getByRole("list", { name: "Saved services" });
   await expect(saved.getByRole("listitem")).toHaveCount(1);
   await start(operator, "Blank");
   await operator.getByLabel("Name of this service").fill("Easter");
-  await button(operator, "All services").click();
+  await button(operator, "New or open").click();
   await expect(saved.getByRole("listitem")).toHaveCount(2);
   await expect(saved).toContainText("Easter");
 });
@@ -265,9 +265,9 @@ test("undo never puts a part of one service into another", async ({ launch }) =>
   const { operator } = await launch();
   await start(operator, "Worship service");
   await part(operator, "Offering").click();
-  await button(operator, "Remove").click();
+  await button(operator, "Remove this part").click();
   await expect(button(operator, "Undo")).toBeVisible();
-  await button(operator, "All services").click();
+  await button(operator, "New or open").click();
   await button(operator, "Blank").click();
   await expect(operator.getByLabel("Name of this service")).toBeVisible();
   await expect(button(operator, "Undo")).toHaveCount(0);
@@ -302,12 +302,12 @@ test("the hymn of last week is replaced, and emptying a part can be undone", asy
   await start(operator, "Worship service");
   await part(operator, "Opening song").click();
   await add(operator, "blessed assurance");
-  await button(operator, "Empty").click();
+  await button(operator, "Empty this part").click();
   await expect(part(operator, /Opening song.*Blessed/)).toHaveCount(0);
   await button(operator, "Undo").click();
   await expect(part(operator, /Opening song.*Blessed/)).toBeVisible();
   await part(operator, "Opening song").click();
-  await button(operator, "Empty").click();
+  await button(operator, "Empty this part").click();
   await add(operator, "amazing grace");
   await expect(part(operator, /Opening song.*Amazing Grace/)).toBeVisible();
   await expect(parts(operator).getByRole("listitem")).toHaveCount(9);
@@ -340,7 +340,7 @@ test("new slides go from the editor into the service, once", async ({ launch }) 
     BrowserWindow.getAllWindows()[0]!.setContentSize(800, 500),
   );
   await expect(button(operator, "Add to service")).toBeInViewport({ ratio: 1 });
-  await expect(button(operator, "Slide Show").first()).toBeInViewport({ ratio: 1 });
+  await expect(button(operator, "Go Live with notes").first()).toBeInViewport({ ratio: 1 });
   await button(operator, "Add to service").click();
   await expect(part(operator, /Welcome.*News of the week/)).toBeVisible();
   await expect(operator.getByTestId("preview")).toContainText("Announcements");

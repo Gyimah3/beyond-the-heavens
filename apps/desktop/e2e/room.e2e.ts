@@ -102,7 +102,7 @@ test("the backgrounds are not cut in the smallest window", async ({ launch }) =>
   const app = await launch();
   const { operator } = app;
   await setSize(app, 800, 500);
-  await button(operator, "Look").click();
+  await button(operator, "Theme").click();
   await button(operator, "Customize").click();
   const fields = operator.locator(".look-editor .fields");
   await expect(fields).toBeVisible();
