@@ -3,14 +3,14 @@ import { app, dialog, Menu, powerMonitor, screen } from "electron";
 import type { BrowserWindow, MenuItemConstructorOptions } from "electron";
 import { openBibles } from "@bth/content";
 import { applyCommand, initialLiveState } from "@bth/core";
-import { channels, projectorChoiceSchema } from "@bth/protocol";
-import type { DisplayInfo } from "@bth/protocol";
+import { channels, moreScreensSchema, projectorChoiceSchema } from "@bth/protocol";
+import type { DisplayInfo, ScreenStatus } from "@bth/protocol";
 import { en } from "@bth/ui/en";
 import { handleMessages } from "./ipc";
 import { createLookDesk } from "./lookDesk";
-import { Output } from "./output";
 import { allowPictureAddresses, servePictures } from "./pictures";
 import { operatorDisplay } from "./projector";
+import { Screens } from "./screens";
 import { createSongDesk } from "./songDesk";
 import { openStorage } from "./storage";
 import { x11Arguments } from "./x11";
@@ -83,10 +83,22 @@ function start(): void {
     }));
   };
 
-  const output = new Output({
-    choice: savedChoice.success ? savedChoice.data : null,
+  const savedScreens = moreScreensSchema.safeParse(settings.get("screens"));
+  const songs = createSongDesk(storage, () => operator, today);
+
+  const screens = new Screens({
+    projector: savedChoice.success ? savedChoice.data : null,
+    saved: savedScreens.success ? savedScreens.data : [],
     getDisplays,
+    getThemes: storage.looks.themes,
+    getChurchTheme: () => songs.settings().theme,
+    getPresentation: storage.presentations.get,
+    onView: (window, view) => window.webContents.send(channels.view, view),
     onChange: (status) => {
+      if (!mayQuit) settings.set("screens", status.screens.map(toSave));
+      operator?.webContents.send(channels.screens, status);
+    },
+    onProjector: (status) => {
       // A window on this screen is for practice. Only a real projector comes back by itself.
       // Quitting closes the projector window too, but that is not a choice to forget.
       if (!mayQuit) {
@@ -107,7 +119,7 @@ function start(): void {
 
   handleMessages({
     operator: () => operator,
-    output,
+    screens,
     getState: () => live,
     send: (command) => {
       const next = applyCommand(live, command);
@@ -119,7 +131,7 @@ function start(): void {
       if (command.type === "goLive" && command.deck.kind === "song") {
         markUsed(command.deck.itemId);
       }
-      for (const window of [output.window, operator]) {
+      for (const window of [...screens.windows, operator]) {
         window?.webContents.send(channels.state, live);
       }
     },
@@ -130,7 +142,7 @@ function start(): void {
     saveDraft: (text) => settings.set("draft", text),
     wasInterrupted,
     getStorageProblem: storage.problem,
-    songs: createSongDesk(storage, () => operator, today),
+    songs,
     looks: createLookDesk(storage, beside("lessons"), () => operator),
     bibles,
     presentations: storage.presentations,
@@ -154,13 +166,14 @@ function start(): void {
     app.quit();
   };
   const guard = (event: { preventDefault: () => void }) => {
-    if (mayQuit || !output.window) return;
+    if (mayQuit || screens.windows.length === 0) return;
     event.preventDefault();
     void askToQuit();
   };
 
   const primary = screen.getPrimaryDisplay();
-  const openOn = operatorDisplay(getDisplays(), output.status.choice, primary.id);
+  const choices = [screens.front.choice, ...screens.status.screens.map(({ choice }) => choice)];
+  const openOn = operatorDisplay(getDisplays(), choices, primary.id);
   const display = screen.getAllDisplays().find(({ id }) => id === openOn) ?? primary;
   operator = createOperatorWindow(display.workArea);
   operator.on("close", guard);
@@ -185,21 +198,27 @@ function start(): void {
   const screensChanged = () => {
     // Unplugging a screen moves the operator window too, without always telling us.
     lastScreen = operatorScreen();
-    output.screensChanged();
+    screens.screensChanged();
   };
   const afterMove = () => {
     if (operatorScreen() !== lastScreen) screensChanged();
   };
   operator.on("move", afterMove);
   operator.on("hide", () => {
-    if (process.platform === "darwin" && app.isHidden()) output.appHidden();
+    if (process.platform === "darwin" && app.isHidden()) screens.appHidden();
   });
   operator.on("resize", afterMove);
-  operator.on("closed", () => output.stop());
+  operator.on("closed", () => screens.stop());
   powerMonitor.on("resume", screensChanged);
   powerMonitor.on("unlock-screen", screensChanged);
   screen.on("display-added", screensChanged);
   screen.on("display-removed", screensChanged);
   screen.on("display-metrics-changed", screensChanged);
-  output.update();
+  screens.update();
 }
+
+/** A window on this screen is for practice, so only a real display comes back by itself. */
+const toSave = ({ output: _state, view: _view, isChanged: _isChanged, ...one }: ScreenStatus) => ({
+  ...one,
+  choice: one.choice?.type === "display" ? one.choice : null,
+});

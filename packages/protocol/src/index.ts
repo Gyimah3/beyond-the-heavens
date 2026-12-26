@@ -1,10 +1,22 @@
-import { ages, layouts, pageLayouts, partNeeds, travellers } from "@bth/core";
+import {
+  ages,
+  layouts,
+  LEAST_TURN,
+  LONGEST_MESSAGE,
+  MOST_SCREENS,
+  MOST_TURN,
+  pageLayouts,
+  partNeeds,
+  screenKinds,
+  travellers,
+} from "@bth/core";
 import type {
   Age,
   BibleChapter,
   BibleInfo,
   BibleResult,
   ChurchPage,
+  ExtraScreen,
   Journeys,
   LiveCommand,
   LiveState,
@@ -16,6 +28,8 @@ import type {
   PresentationResult,
   QuizBoard,
   QuizQuestion,
+  ScreenMessage,
+  ScreenView,
   Service,
   ServiceSummary,
   ServiceTemplate,
@@ -413,6 +427,55 @@ export interface ProjectorStatus {
   output: "on" | "off" | "disconnected" | "blocked";
 }
 
+/** A screen with the display that it has. */
+export interface MoreScreen extends ExtraScreen {
+  choice: ProjectorChoice | null;
+}
+
+export interface ScreenStatus extends MoreScreen {
+  output: ProjectorStatus["output"];
+  view: ScreenView;
+  /** Its slides or theme are different now from what it shows. */
+  isChanged: boolean;
+}
+
+export interface ScreensStatus {
+  screens: ScreenStatus[];
+  message: ScreenMessage | null;
+}
+
+export const moreScreensSchema: z.ZodType<MoreScreen[]> = z
+  .array(
+    z.object({
+      id: z.string().min(1).max(100),
+      name: z.string().max(60),
+      shows: z.enum(screenKinds),
+      theme: z.string().max(100).exactOptional(),
+      slides: z.string().max(100).exactOptional(),
+      seconds: z.number().min(LEAST_TURN).max(MOST_TURN),
+      choice: projectorChoiceSchema.nullable(),
+    }),
+  )
+  .max(MOST_SCREENS)
+  .refine((screens) => new Set(screens.map(({ id }) => id)).size === screens.length);
+
+export const screenMessageSchema: z.ZodType<ScreenMessage | null> = z
+  .object({
+    text: z.string().trim().min(1).max(LONGEST_MESSAGE),
+    on: z.array(z.string().max(100)).max(MOST_SCREENS + 1),
+  })
+  .nullable();
+
+/** What a window shows besides the live slide. */
+export interface OutputView {
+  view: ScreenView;
+  message: string | null;
+  /** Its own name, while the operator looks which screen is which. */
+  name: string | null;
+  /** Only the projector is, so nothing is heard twice. */
+  loud: boolean;
+}
+
 export type StorageProblem = "damaged" | "newer" | "unavailable" | "notSaving";
 
 /** Raise `version` and keep old methods when this changes, so mixed versions can still talk. */
@@ -425,6 +488,8 @@ export interface LiveBridge {
 export interface OutputBridge extends LiveBridge {
   /** Tells the main process the first picture is drawn, so the window can be shown. */
   ready: () => Promise<void>;
+  getView: () => Promise<OutputView | null>;
+  onView: (listener: (view: OutputView) => void) => () => void;
 }
 
 export interface OperatorBridge extends LiveBridge {
@@ -432,6 +497,15 @@ export interface OperatorBridge extends LiveBridge {
   getProjector: () => Promise<ProjectorStatus>;
   onProjector: (listener: (status: ProjectorStatus) => void) => () => void;
   chooseProjector: (choice: ProjectorChoice | null) => Promise<void>;
+  getScreens: () => Promise<ScreensStatus>;
+  onScreens: (listener: (status: ScreensStatus) => void) => () => void;
+  /** These are all the screens there are, besides the projector. */
+  setScreens: (screens: MoreScreen[]) => Promise<void>;
+  /** Shows its slides and its theme as they are now. */
+  refreshScreen: (id: string) => Promise<void>;
+  showMessage: (message: ScreenMessage | null) => Promise<void>;
+  /** Every screen shows its name for a moment. */
+  showNames: () => Promise<void>;
   getDraft: () => Promise<string>;
   saveDraft: (text: string) => Promise<void>;
   searchSongs: (query: string) => Promise<SongResult[]>;

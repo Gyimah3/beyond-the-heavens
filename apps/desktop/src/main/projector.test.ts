@@ -1,6 +1,6 @@
 import type { ProjectorChoice } from "@bth/protocol";
 import { expect, test } from "vitest";
-import { canChoose, operatorDisplay, placeOutput } from "./projector";
+import { canChoose, displaysFor, operatorDisplay, placeOutput } from "./projector";
 
 const laptop = { id: 1, label: "Laptop", width: 1440, height: 900, hasOperator: true };
 const beamer = { id: 2, label: "Epson", width: 1920, height: 1080, hasOperator: false };
@@ -66,11 +66,35 @@ test("only a connected display without the operator can be chosen", () => {
 });
 
 test("operator window opens away from the projector", () => {
-  expect(operatorDisplay([laptop, beamer], epson, 2)).toBe(1);
+  expect(operatorDisplay([laptop, beamer], [epson], 2)).toBe(1);
+  // A screen in the lobby may not end up under the operator either.
+  const lobby = { ...beamer, id: 3, label: "TV" };
+  const tv: ProjectorChoice = { ...epson, id: 3, label: "TV" };
+  expect(operatorDisplay([lobby, beamer, laptop], [epson, tv, null], 3)).toBe(1);
+  expect(operatorDisplay([lobby, beamer], [epson, tv], 3)).toBe(3);
 });
 
 test("operator window uses the main display when it is free or the only one", () => {
-  expect(operatorDisplay([laptop, beamer], epson, 1)).toBe(1);
-  expect(operatorDisplay([laptop, beamer], null, 2)).toBe(2);
-  expect(operatorDisplay([beamer], epson, 2)).toBe(2);
+  expect(operatorDisplay([laptop, beamer], [epson], 1)).toBe(1);
+  expect(operatorDisplay([laptop, beamer], [null], 2)).toBe(2);
+  expect(operatorDisplay([beamer], [epson], 2)).toBe(2);
+});
+
+test("a display belongs to one screen", () => {
+  const all = [laptop, beamer];
+  expect(displaysFor(all, epson, [])).toEqual(all);
+  expect(displaysFor(all, null, [epson])).toEqual([laptop]);
+  expect(displaysFor(all, epson, [null, { type: "window" }])).toEqual(all);
+});
+
+test("a screen that is unplugged never moves to its twin", () => {
+  // Churches often buy two equal televisions, one for the front and one for the lobby.
+  const lobby: ProjectorChoice = { ...epson, id: 3 };
+  const left = [laptop, { ...beamer, id: 3 }];
+  expect(placeOutput(displaysFor(left, epson, [lobby]), epson)).toEqual(disconnected);
+  expect(placeOutput(displaysFor(left, lobby, [epson]), lobby)).toMatchObject({ displayId: 3 });
+  // When both are away and one returns under a new id, nobody knows which of them it is.
+  const back = [laptop, { ...beamer, id: 9 }];
+  expect(placeOutput(displaysFor(back, epson, [lobby]), epson)).toEqual(disconnected);
+  expect(placeOutput(displaysFor(back, lobby, [epson]), lobby)).toEqual(disconnected);
 });

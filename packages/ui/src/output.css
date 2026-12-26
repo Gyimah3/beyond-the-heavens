@@ -1,0 +1,172 @@
+.output-screen {
+  container-type: size;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #000;
+}
+
+/* A line that everyone notices, below the words and never on them. */
+.screen-message {
+  position: absolute;
+  z-index: 2;
+  inset: auto 0 0;
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  min-height: 12cqh;
+  padding: 1.6cqh 4cqw;
+  background: #f4bd3f;
+  color: #0d1c40;
+  font-family: Inter, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  font-size: 5.4cqh;
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  animation: message-comes 400ms cubic-bezier(0.22, 0.8, 0.3, 1);
+}
+
+.screen-message span {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+
+@keyframes message-comes {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .screen-message {
+    animation: none;
+  }
+}
+
+.output-screen[data-message="true"] .screen-words:not(.message) {
+  padding-bottom: 19cqh;
+}
+
+.output-screen[data-message="true"] .screen-words[data-reference="true"] {
+  padding-bottom: 27cqh;
+}
+
+.output-screen[data-message="true"] .screen-words cite {
+  bottom: 19cqh;
+}
+
+.output-screen[data-message="true"] .screen-words small {
+  bottom: 14cqh;
+}
+
+.output-screen[data-message="true"] .stage-screen {
+  padding-bottom: 16cqh;
+}
+
+.screen-name {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  margin: 0;
+  padding: 0 5cqw;
+  background: #1b45a8;
+  color: #f8fafe;
+  font-family: Inter, "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  font-size: min(24cqh, 13cqw);
+  font-weight: 800;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.stage-screen {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  box-sizing: border-box;
+  background: #000;
+}
+
+.stage-top {
+  display: flex;
+  align-items: center;
+  gap: 3cqw;
+  padding: 2.5cqh 3cqw 0;
+  color: #b3c2e6;
+  font-size: 5cqh;
+  line-height: 1.2;
+}
+
+.stage-top b {
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stage-top em {
+  flex: none;
+  padding: 0.6cqh 1.6cqw;
+  border-radius: 1cqh;
+  background: #f4bd3f;
+  color: #0d1c40;
+  font-size: 3.8cqh;
+  font-style: normal;
+  font-weight: 700;
+}
+
+.stage-top time {
+  flex: none;
+  margin-left: auto;
+  color: #f8fafe;
+  font-size: 8cqh;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+
+.stage-now {
+  display: grid;
+  align-content: center;
+  min-height: 0;
+  padding: 1cqh 3cqw 2cqh;
+  font-weight: 600;
+}
+
+.stage-now p {
+  margin: 0;
+  color: #b3c2e6;
+  font-size: 7cqh;
+}
+
+.stage-next {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.8cqh;
+  box-sizing: border-box;
+  height: 34cqh;
+  padding: 2cqh 3cqw;
+  border-top: 0.4cqh solid #3a539a;
+  background: #0a1632;
+  color: #b3c2e6;
+}
+
+.stage-next b {
+  color: #f4bd3f;
+  font-size: 3.8cqh;
+  line-height: 1.2;
+}
+
+.stage-next div {
+  min-height: 0;
+}
+
+.stage-picture {
+  height: 100%;
+  aspect-ratio: 16 / 9;
+}

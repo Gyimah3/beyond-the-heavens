@@ -12,6 +12,7 @@ const [live, wasInterrupted] = await Promise.all([bridge.getState(), bridge.wasI
 const [
   savedDraft,
   savedProjector,
+  savedScreens,
   storageProblem,
   savedSettings,
   profiles,
@@ -21,6 +22,7 @@ const [
 ] = await Promise.all([
   bridge.getDraft(),
   bridge.getProjector(),
+  bridge.getScreens(),
   bridge.getStorageProblem(),
   bridge.getSongSettings(),
   bridge.getProfiles(),
@@ -38,6 +40,7 @@ createRoot(document.querySelector("#root")!).render(
       bridge={bridge}
       savedDraft={savedDraft}
       savedProjector={savedProjector}
+      savedScreens={savedScreens}
       savedSettings={savedSettings}
       profiles={profiles}
       bibles={bibles}

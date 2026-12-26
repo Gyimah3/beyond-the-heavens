@@ -7,6 +7,8 @@ const bridge: OutputBridge = {
   version: 1,
   getState: () => ipcRenderer.invoke(channels.getState),
   onState: (listener) => listen(channels.state, listener),
+  getView: () => ipcRenderer.invoke(channels.getView),
+  onView: (listener) => listen(channels.view, listener),
   ready: () => ipcRenderer.invoke(channels.outputReady),
 };
 

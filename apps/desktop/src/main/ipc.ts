@@ -9,7 +9,9 @@ import {
   newSoundSchema,
   ownLessonSchema,
   presentationSchema,
+  moreScreensSchema,
   projectorChoiceSchema,
+  screenMessageSchema,
   serviceSchema,
   slideFileSchema,
   songSchema,
@@ -19,7 +21,7 @@ import {
 } from "@bth/protocol";
 import type { OperatorBridge, StorageProblem, NewPicture } from "@bth/protocol";
 import { z } from "zod";
-import type { Output } from "./output";
+import type { Screens } from "./screens";
 
 type Methods = Omit<OperatorBridge, "version">;
 type Answer<Method extends keyof Methods> = Awaited<ReturnType<Methods[Method]>>;
@@ -59,7 +61,7 @@ export interface LookDesk {
 
 interface IpcOptions {
   operator: () => BrowserWindow | null;
-  output: Output;
+  screens: Screens;
   getState: () => LiveState;
   send: (command: LiveCommand) => void;
   getDraft: () => string;
@@ -88,7 +90,7 @@ const draftSchema = z.string().max(1_000_000);
 
 /** The only way into the main process from a page. Every handler checks who asks, and for what. */
 export function handleMessages(options: IpcOptions): void {
-  const { output, songs, looks, bibles, presentations, lessons, services } = options;
+  const { screens, songs, looks, bibles, presentations, lessons, services } = options;
   const isFrom = (event: IpcMainInvokeEvent, window: BrowserWindow | null) =>
     window !== null &&
     event.sender === window.webContents &&
@@ -97,25 +99,37 @@ export function handleMessages(options: IpcOptions): void {
   const handle = (
     channel: string,
     windows: () => (BrowserWindow | null)[],
-    run: (value: unknown) => unknown,
+    run: (value: unknown, from: BrowserWindow) => unknown,
   ) => {
     ipcMain.handle(channel, (event, value: unknown) => {
-      if (!windows().some((window) => isFrom(event, window))) throw new Error("Not allowed");
-      return run(value);
+      const from = windows().find((window) => isFrom(event, window));
+      if (!from) throw new Error("Not allowed");
+      return run(value, from);
     });
   };
   const operatorOnly = () => [options.operator()];
 
-  handle(channels.getState, () => [options.operator(), output.window], options.getState);
-  handle(
-    channels.outputReady,
-    () => [output.window],
-    () => output.show(),
+  const outputs = () => screens.windows;
+  /** Passes on what was done, and lets the other screens know that slides or themes changed. */
+  const noted = <T>(done: T): T => {
+    screens.libraryChanged();
+    return done;
+  };
+
+  handle(channels.getState, () => [options.operator(), ...outputs()], options.getState);
+  handle(channels.outputReady, outputs, (_value, from) => screens.show(from));
+  handle(channels.getView, outputs, (_value, from) => screens.viewIn(from));
+  handle(channels.getScreens, operatorOnly, () => screens.status);
+  handle(channels.setScreens, operatorOnly, (value) => screens.set(moreScreensSchema.parse(value)));
+  handle(channels.refreshScreen, operatorOnly, (value) => screens.refresh(idSchema.parse(value)));
+  handle(channels.showMessage, operatorOnly, (value) =>
+    screens.say(screenMessageSchema.parse(value)),
   );
+  handle(channels.showNames, operatorOnly, () => screens.showNames());
   handle(channels.command, operatorOnly, (value) => options.send(liveCommandSchema.parse(value)));
-  handle(channels.getProjector, operatorOnly, () => output.status);
+  handle(channels.getProjector, operatorOnly, () => screens.front.status);
   handle(channels.chooseProjector, operatorOnly, (value) =>
-    output.choose(projectorChoiceSchema.nullable().parse(value)),
+    screens.chooseProjector(projectorChoiceSchema.nullable().parse(value)),
   );
   handle(channels.getDraft, operatorOnly, options.getDraft);
   handle(channels.saveDraft, operatorOnly, (value) => options.saveDraft(draftSchema.parse(value)));
@@ -146,7 +160,7 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.getProfiles, operatorOnly, songs.profiles);
   handle(channels.getSongSettings, operatorOnly, songs.settings);
   handle(channels.saveSongSettings, operatorOnly, (value) =>
-    songs.saveSettings(songSettingsSchema.parse(value)),
+    noted(songs.saveSettings(songSettingsSchema.parse(value))),
   );
   handle(channels.getBibles, operatorOnly, bibles.list);
   handle(channels.searchBible, operatorOnly, (value) => {
@@ -164,13 +178,13 @@ export function handleMessages(options: IpcOptions): void {
     presentations.get(idSchema.parse(value)),
   );
   handle(channels.savePresentation, operatorOnly, (value) =>
-    presentations.save(presentationSchema.parse(value)),
+    noted(presentations.save(presentationSchema.parse(value))),
   );
   handle(channels.deletePresentation, operatorOnly, (value) =>
-    presentations.remove(idSchema.parse(value)),
+    noted(presentations.remove(idSchema.parse(value))),
   );
   handle(channels.restorePresentation, operatorOnly, (value) =>
-    presentations.restore(idSchema.parse(value)),
+    noted(presentations.restore(idSchema.parse(value))),
   );
   handle(channels.getServices, operatorOnly, services.list);
   handle(channels.getService, operatorOnly, (value) => services.get(idSchema.parse(value)));
@@ -178,8 +192,8 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.deleteService, operatorOnly, (value) => services.remove(idSchema.parse(value)));
   handle(channels.restoreService, operatorOnly, (value) => services.restore(idSchema.parse(value)));
   handle(channels.getThemes, operatorOnly, looks.themes);
-  handle(channels.saveTheme, operatorOnly, (value) => looks.save(themeSchema.parse(value)));
-  handle(channels.removeTheme, operatorOnly, (value) => looks.remove(idSchema.parse(value)));
+  handle(channels.saveTheme, operatorOnly, (value) => noted(looks.save(themeSchema.parse(value))));
+  handle(channels.removeTheme, operatorOnly, (value) => noted(looks.remove(idSchema.parse(value))));
   handle(channels.exportTheme, operatorOnly, (value) => looks.exportFile(themeSchema.parse(value)));
   handle(channels.importTheme, operatorOnly, looks.importFile);
   handle(channels.getPictures, operatorOnly, looks.pictures);
