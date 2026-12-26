@@ -15,6 +15,9 @@ async function start(page: Page, template: string): Promise<void> {
   await expect(page.getByLabel("Name of this service")).toBeVisible();
 }
 
+/** Name, move, empty and remove are not needed often, so they wait behind one button. */
+const more = (page: Page) => page.getByRole("button", { name: /^More for / }).click();
+
 async function add(page: Page, query: string): Promise<void> {
   await search(page).fill(query);
   await search(page).press("Enter");
@@ -54,7 +57,9 @@ test("a part is filled right where it is", async ({ launch }) => {
   await start(operator, "Worship service");
   await expect(operator.getByText("Click a part, then search for what it shows.")).toBeVisible();
   await part(operator, "Opening song").click();
-  const box = operator.getByRole("combobox", { name: "What does “Opening song” show?" });
+  const box = operator.getByRole("combobox", {
+    name: "What should the church see in “Opening song”?",
+  });
   await expect(box).toBeFocused();
   await operator.keyboard.type("blessed assurance");
   await operator.keyboard.press("Enter");
@@ -79,7 +84,7 @@ test("a part is filled right where it is", async ({ launch }) => {
   // Another choice takes the place of the first one, and can be undone.
   await part(operator, /Opening song/).click();
   await operator
-    .getByRole("combobox", { name: "What does “Opening song” show?" })
+    .getByRole("combobox", { name: "What should the church see in “Opening song”?" })
     .fill("be still my soul");
   await operator.getByRole("option", { name: /Be Still, My Soul/ }).click();
   await expect(operator.getByTestId("preview")).toContainText("Be still, my soul");
@@ -94,7 +99,7 @@ test("a double click on an empty part keeps the search box, and what is found is
   await start(operator, "Worship service");
   await part(operator, "Opening song").dblclick();
   await expect(
-    operator.getByRole("combobox", { name: "What does “Opening song” show?" }),
+    operator.getByRole("combobox", { name: "What should the church see in “Opening song”?" }),
   ).toBeFocused();
   await operator.keyboard.type("blessed assurance");
   // Otherwise the parts after this one would get other numbers.
@@ -113,7 +118,7 @@ test("a part can be filled in a small window, and stays in sight", async ({ laun
   await expect(found.nth(0)).toBeInViewport({ ratio: 0.95 });
   await expect(found.nth(1)).toBeInViewport({ ratio: 0.95 });
   await expect(
-    operator.getByRole("combobox", { name: "What does “Scripture reading” show?" }),
+    operator.getByRole("combobox", { name: "What should the church see in “Scripture reading”?" }),
   ).toBeInViewport({ ratio: 0.95 });
   await operator.keyboard.press("Enter");
   await expect(part(operator, /Scripture reading.*John 3/)).toBeInViewport({ ratio: 0.95 });
@@ -139,6 +144,7 @@ test("while the church is watching, a click on a part never takes the keys away"
   await operator.keyboard.press("ArrowLeft");
   await expect(words(output)).toHaveText(first!);
   // A clicker also works while a name is being typed.
+  await more(operator);
   await operator.getByLabel("Name of this part").fill("Prayer for the sick");
   await operator.keyboard.press("PageDown");
   await expect(words(output)).not.toHaveText(first!);
@@ -170,7 +176,7 @@ test("letters typed after a click on a part never reach the church", async ({ la
   await part(operator, "Closing song").click();
   await operator.keyboard.type("blessed be the name");
   await expect(
-    operator.getByRole("combobox", { name: "What does “Closing song” show?" }),
+    operator.getByRole("combobox", { name: "What should the church see in “Closing song”?" }),
   ).toHaveValue("blessed be the name");
   await expect(words(output)).toHaveText(first!);
   await expect(words(output)).toBeVisible();
@@ -203,13 +209,17 @@ test("parts are moved, renamed, added and removed, and removing can be undone", 
   expect(await titles(operator)).toEqual(["One", "Two", "Three"]);
 
   await part(operator, "Three").click();
+  await expect(button(operator, "Move up")).toHaveCount(0);
+  await more(operator);
   await button(operator, "Move up").click();
   await expect.poll(() => titles(operator)).toEqual(["One", "Three", "Two"]);
+  await more(operator);
   // In steps, like a hand. A single jump is lost on a slow computer.
   await part(operator, "Two").dragTo(part(operator, "One"), { steps: 10 });
   await expect.poll(() => titles(operator)).toEqual(["Two", "One", "Three"]);
 
   await part(operator, "One").click();
+  await more(operator);
   await operator.getByLabel("Name of this part").fill("Welcome");
   await expect.poll(() => titles(operator)).toEqual(["Two", "Welcome", "Three"]);
   await button(operator, "Remove this part").click();
@@ -234,8 +244,8 @@ test("last week's service is copied, and the old one stays", async ({ launch }) 
   await start(operator, "Worship service");
   await operator.getByLabel("Name of this service").fill("Week 1");
   await button(operator, "New or open").click();
-  await button(operator, "Copy Week 1").click();
-  await expect(operator.getByLabel("Name of this service")).toHaveValue("Week 1 (copy)");
+  await button(operator, "Use Week 1 again").click();
+  await expect(operator.getByLabel("Name of this service")).toHaveValue(/^Week 1, \w+ \d+$/);
   await operator.getByLabel("Name of this service").fill("Week 2");
   await button(operator, "New or open").click();
   const saved = operator.getByRole("list", { name: "Saved services" });
@@ -265,6 +275,7 @@ test("undo never puts a part of one service into another", async ({ launch }) =>
   const { operator } = await launch();
   await start(operator, "Worship service");
   await part(operator, "Offering").click();
+  await more(operator);
   await button(operator, "Remove this part").click();
   await expect(button(operator, "Undo")).toBeVisible();
   await button(operator, "New or open").click();
@@ -302,11 +313,13 @@ test("the hymn of last week is replaced, and emptying a part can be undone", asy
   await start(operator, "Worship service");
   await part(operator, "Opening song").click();
   await add(operator, "blessed assurance");
+  await more(operator);
   await button(operator, "Empty this part").click();
   await expect(part(operator, /Opening song.*Blessed/)).toHaveCount(0);
   await button(operator, "Undo").click();
   await expect(part(operator, /Opening song.*Blessed/)).toBeVisible();
   await part(operator, "Opening song").click();
+  if (!(await button(operator, "Empty this part").isVisible())) await more(operator);
   await button(operator, "Empty this part").click();
   await add(operator, "amazing grace");
   await expect(part(operator, /Opening song.*Amazing Grace/)).toBeVisible();
@@ -360,4 +373,190 @@ test("empty slides cannot go into the service", async ({ launch }) => {
   await button(operator, "New slides").click();
   await operator.getByRole("button", { name: /^Blank/ }).click();
   await expect(button(operator, "Add to service")).toBeDisabled();
+});
+
+const box = (page: Page, name: string) =>
+  page.getByRole("combobox", { name: `What should the church see in “${name}”?` });
+const fill = async (page: Page, name: string, wanted: string) => {
+  await part(page, name).click();
+  await box(page, name).fill(wanted);
+  await box(page, name).press("Enter");
+  await expect(box(page, name)).toHaveValue("");
+};
+const now = (page: Page) => page.getByTestId("now");
+
+test("a message is written in its part, and is not taken for a hymn", async ({ launch }) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await start(operator, "Worship service");
+  await part(operator, "Welcome").click();
+  const message = "Happy Sabbath everyone, welcome to church";
+  await operator.keyboard.type(message);
+  await expect(parts(operator).getByRole("option", { name: /Show these words/ })).toBeVisible();
+  // So many words are more likely a message. Then only a clear choice counts.
+  await operator.keyboard.press("Enter");
+  await operator.waitForTimeout(300);
+  await expect(box(operator, "Welcome")).toHaveValue(message);
+  await expect(operator.getByTestId("preview")).not.toContainText("Welcome");
+  await box(operator, "Welcome").fill("");
+
+  await button(operator, "Write a message").click();
+  await expect(operator.getByLabel("Message for “Welcome”")).toBeFocused();
+  await expect(button(operator, "Use this message")).toBeInViewport({ ratio: 1 });
+  await operator.keyboard.type("Bible class at 3\nCome early");
+  await button(operator, "Use this message").click();
+  await expect(operator.getByTestId("preview")).toContainText("Bible class at 3");
+  await expect(output.getByTestId("slide")).toHaveCount(0);
+  await button(operator, "Change the message").click();
+  await expect(operator.getByLabel("Message for “Welcome”")).toHaveValue(
+    "Bible class at 3\nCome early",
+  );
+  await button(operator, "Cancel").click();
+  await expect(button(operator, "Change the message")).toBeVisible();
+});
+
+test("a place that does not exist never becomes words for the church", async ({ launch }) => {
+  const { operator } = await launch();
+  await start(operator, "Worship service");
+  await part(operator, "Scripture reading").click();
+  await operator.keyboard.type("jhnn 99 99");
+  await expect(parts(operator).getByRole("option", { name: /Show these words/ })).toBeVisible();
+  await operator.keyboard.press("Enter");
+  await operator.waitForTimeout(300);
+  await expect(box(operator, "Scripture reading")).toHaveValue("jhnn 99 99");
+  await operator.keyboard.press("ArrowDown");
+  await operator.keyboard.press("Enter");
+  await expect(operator.getByTestId("preview")).toContainText("jhnn 99 99");
+});
+
+test("parts say what they still need, and what is now and next", async ({ launch }) => {
+  const app = await launch();
+  const { operator } = app;
+  await openOutput(app);
+  await start(operator, "Worship service");
+  await expect(part(operator, "Opening song")).toContainText("Choose a song");
+  await expect(part(operator, "Scripture reading")).toContainText("Choose a verse");
+  await expect(part(operator, "Prayer")).not.toContainText("Choose");
+  await expect(now(operator)).toContainText("Nothing is live");
+  await fill(operator, "Opening song", "blessed assurance");
+  await expect(part(operator, "Opening song")).not.toContainText("Choose a song");
+  await button(operator, "Go Live").click();
+  await expect(now(operator)).toContainText("Opening song");
+  await expect(now(operator)).toContainText("Prayer");
+  await part(operator, "Sermon").click();
+  await expect(now(operator)).toContainText("Opening song");
+  await expect(now(operator)).toContainText("Closing song");
+});
+
+test("the Live mark stays with the part that went live", async ({ launch }) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await start(operator, "Worship service");
+  await fill(operator, "Opening song", "blessed assurance");
+  await fill(operator, "Closing song", "blessed assurance");
+  await button(operator, "Go Live").click();
+  const marked = parts(operator).locator('[data-live="true"]');
+  await expect(marked).toContainText("Closing song");
+  await part(operator, "Opening song").click();
+  await expect(marked).toHaveCount(1);
+  await expect(marked).toContainText("Closing song");
+
+  // The church keeps the old hymn until Go Live, and the operator must know that.
+  await fill(operator, "Closing song", "be still my soul");
+  await expect(words(output)).toContainText("Blessed assurance");
+  await expect(marked).toContainText("Closing song");
+  await expect(now(operator)).toContainText("Blessed Assurance");
+  await button(operator, "Go Live").click();
+  await expect(words(output)).toContainText("Be still, my soul");
+});
+
+test("each removal can be undone, one after the other", async ({ launch }) => {
+  const { operator } = await launch();
+  await start(operator, "Worship service");
+  const before = await titles(operator);
+  for (const name of ["Prayer", "Offering"]) {
+    await part(operator, name).click();
+    await more(operator);
+    await button(operator, "Remove this part").click();
+    await expect(operator.getByText(`“${name}” was removed.`)).toBeVisible();
+  }
+  await button(operator, "Undo").click();
+  await expect(operator.getByText("“Prayer” was removed.")).toBeVisible();
+  await button(operator, "Undo").click();
+  await expect.poll(() => titles(operator)).toEqual(before);
+  await expect(button(operator, "Undo")).toHaveCount(0);
+});
+
+test("a double click on another part shows that part", async ({ launch }) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await start(operator, "Worship service");
+  await fill(operator, "Opening song", "blessed assurance");
+  await fill(operator, "Closing song", "be still my soul");
+  await part(operator, "Opening song").click();
+  await part(operator, "Closing song").dblclick();
+  await expect(words(output)).toContainText("Be still, my soul");
+  await part(operator, "Opening song").dblclick();
+  await expect(words(output)).toContainText("Blessed assurance");
+});
+
+test("another service never keeps the old hymn ready", async ({ launch }) => {
+  const { operator } = await launch();
+  const preview = operator.getByTestId("preview");
+  await start(operator, "Worship service");
+  await operator.getByLabel("Name of this service").fill("Harvest");
+  await fill(operator, "Opening song", "blessed assurance");
+  await expect(preview).toContainText("Blessed assurance");
+  await button(operator, "New or open").click();
+  const saved = operator.getByRole("list", { name: "Saved services" });
+  await expect(saved).toContainText("1 of 9 filled");
+  await expect(saved).toContainText("Blessed Assurance");
+  await button(operator, "Use only the order of Harvest").click();
+  await expect(preview).not.toContainText("Blessed assurance");
+  await expect(preview).toContainText("Click a part");
+  await expect(part(operator, "Opening song")).toContainText("Choose a song");
+  await expect(operator.getByLabel("Name of this service")).toHaveValue(/^Harvest, \w+ \d+$/);
+  await button(operator, "New or open").click();
+  await button(operator, "Use Harvest again").click();
+  await expect(part(operator, "Opening song")).toContainText("Blessed Assurance");
+});
+
+test("a hymn that is corrected goes back to the service, and to the church when asked", async ({
+  launch,
+}) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await start(operator, "Worship service");
+  await fill(operator, "Opening song", "blessed assurance");
+  await button(operator, "Go Live").click();
+  await expect(words(output)).toContainText("Blessed assurance");
+  await button(operator, "Edit song").click();
+  const lines = operator.getByLabel("Words", { exact: true });
+  await lines.fill((await lines.inputValue()).replace(/^Blessed assurance/m, "Blest assurance"));
+  await button(operator, "Save").click();
+  await expect(part(operator, "Opening song")).toHaveAttribute("aria-pressed", "true");
+  await expect(words(output)).toContainText("Blessed assurance");
+  await button(operator, "Update the live words").click();
+  await expect(words(output)).toContainText("Blest assurance");
+  await expect(button(operator, "Update the live words")).toHaveCount(0);
+});
+
+test("two single clicks on one place are not a double click", async ({ launch }) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await start(operator, "Worship service");
+  await fill(operator, "Opening song", "blessed assurance");
+  await part(operator, "Prayer").click();
+  const { x, y, width, height } = (await part(operator, "Opening song").boundingBox())!;
+  for (let times = 0; times < 2; times += 1) {
+    await operator.mouse.click(x + width / 2, y + height / 2);
+  }
+  await expect(operator.getByTestId("preview")).toContainText("Blessed assurance");
+  await operator.waitForTimeout(300);
+  await expect(output.getByTestId("slide")).toHaveCount(0);
 });

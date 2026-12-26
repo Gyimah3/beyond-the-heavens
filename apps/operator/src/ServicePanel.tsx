@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { changeItem, itemAfter, moveItem } from "@bth/core";
+
 import type { Service, ServiceContent, ServiceItem } from "@bth/core";
 import { en } from "@bth/ui";
 import { PartSearch } from "./PartSearch";
@@ -13,12 +14,15 @@ interface ServicePanelProps extends Pick<
   current: string | null;
   /** The part that the church sees. */
   liveItem: string | null;
+  /** What the church sees, also when it is not a part of this service. */
+  liveTitle: string | null;
   isSaved: boolean;
   onChange: (how: (service: Service) => Service) => void;
   onAddPart: (label: string) => void;
   onOpen: (item: ServiceItem) => void;
   onFill: (item: ServiceItem, content: ServiceContent) => void;
-  onGoLive: () => void;
+  /** The part that goes to the church as soon as it is open. */
+  onGoLive: (item: ServiceItem) => void;
   onEmpty: (item: ServiceItem) => void;
   onRemove: (item: ServiceItem) => void;
   onAll: () => void;
@@ -34,10 +38,15 @@ export function ServicePanel(props: ServicePanelProps) {
   const [added, setAdded] = useState("");
   /** The empty part that was clicked. Its search box gets the keys. */
   const [clicked, setClicked] = useState({ part: "", times: 0 });
+  /** The part that has its other tools open. */
+  const [tools, setTools] = useState<string | null>(null);
   const [dragged, setDragged] = useState<string | null>(null);
   const [over, setOver] = useState<string | null>(null);
   const list = useRef<HTMLOListElement>(null);
   const next = itemAfter(service, current);
+  const live = service.items.find(({ id }) => id === liveItem);
+  /** The part that opens makes the list move, so the second click can land on something else. */
+  const first = useRef<ServiceItem | null>(null);
 
   // The list can be longer than its place.
   useEffect(() => {
@@ -66,7 +75,20 @@ export function ServicePanel(props: ServicePanelProps) {
         {!current && service.items.length > 0 && service.items.every(({ content }) => !content) && (
           <p>{en.fillParts}</p>
         )}
-        <ol ref={list} aria-label={en.orderOfService}>
+        <ol
+          ref={list}
+          aria-label={en.orderOfService}
+          onClickCapture={(event) => {
+            const item = first.current;
+            first.current = null;
+            // The computer counts the clicks, so two quick clicks on two buttons are no double click.
+            if (!item || event.detail < 2) return;
+            event.preventDefault();
+            event.stopPropagation();
+            if (item.content) props.onGoLive(item);
+            else setClicked(({ times }) => ({ part: item.id, times: times + 1 }));
+          }}
+        >
           {service.items.map((item, position) => (
             // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- only a place to drop; Move up and Move down do the same
             <li
@@ -98,17 +120,32 @@ export function ServicePanel(props: ServicePanelProps) {
                   setOver(null);
                 }}
                 onClick={() => {
+                  first.current = item;
                   if (!item.content) {
                     setClicked(({ times }) => ({ part: item.id, times: times + 1 }));
                   }
                   onOpen(item);
                 }}
-                onDoubleClick={props.onGoLive}
               >
                 <b>{partName(item)}</b>
                 {item.label.trim() !== "" && item.content && <span>{item.content.title}</span>}
+                {item.needs && !item.content && <em>{en.needs[item.needs]}</em>}
                 {item.id === liveItem && <small>{en.live}</small>}
               </button>
+              {item.id === current && (
+                <div className="part-ask">
+                  <strong aria-hidden="true">{en.whatChurchSees}</strong>
+                  <button
+                    type="button"
+                    aria-label={en.moreFor(partName(item))}
+                    title={en.moreFor(partName(item))}
+                    aria-expanded={tools === item.id}
+                    onClick={() => setTools(tools === item.id ? null : item.id)}
+                  >
+                    ⋯
+                  </button>
+                </div>
+              )}
               {item.id === current && (
                 <PartSearch
                   key={item.id}
@@ -116,6 +153,7 @@ export function ServicePanel(props: ServicePanelProps) {
                   ownHymnal={props.ownHymnal}
                   name={partName(item)}
                   isFilled={item.content !== null}
+                  message={item.content?.kind === "text" ? item.content.text : null}
                   clicks={clicked.part === item.id ? clicked.times : 0}
                   onChoose={(content) => {
                     setClicked({ part: "", times: 0 });
@@ -123,7 +161,7 @@ export function ServicePanel(props: ServicePanelProps) {
                   }}
                 />
               )}
-              {item.id === current && (
+              {item.id === current && tools === item.id && (
                 <div className="part-tools">
                   <input
                     aria-label={en.partName}
@@ -187,6 +225,18 @@ export function ServicePanel(props: ServicePanelProps) {
           />
         </form>
       </div>
+      <dl className="now-next" data-testid="now">
+        <div data-live={props.liveTitle !== null}>
+          <dt>{en.now}</dt>
+          <dd>
+            {live && <b>{partName(live)}</b>} {props.liveTitle ?? en.nothingLive}
+          </dd>
+        </div>
+        <div>
+          <dt>{en.nextUp}</dt>
+          <dd>{next ? partName(next) : en.lastPart}</dd>
+        </div>
+      </dl>
       <div className="service-end">
         <button
           type="button"

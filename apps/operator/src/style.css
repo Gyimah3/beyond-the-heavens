@@ -283,7 +283,7 @@ nav button {
 
 .service {
   display: grid;
-  grid-template-rows: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto auto;
   gap: 0.7rem;
   min-height: 0;
 }
@@ -300,6 +300,8 @@ nav button {
 }
 
 .service-name input {
+  padding: 0 0.5rem;
+  font-size: 0.95rem;
   flex: 1 1 9rem;
   min-width: 0;
   font-weight: 700;
@@ -404,8 +406,72 @@ nav button {
   border-color: var(--gold);
 }
 
-.part-search {
+.part em {
+  grid-column: 2;
+  color: var(--quiet);
+  font-size: 0.9rem;
+}
+
+.part[aria-pressed="true"] em {
+  color: inherit;
+}
+
+.part-ask {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
   padding: 0.5rem 0.5rem 0;
+  font-size: 0.95rem;
+}
+
+.part-ask button {
+  flex: none;
+  min-width: 2.4rem;
+  min-height: 2rem;
+  padding: 0;
+  font-weight: 700;
+}
+
+.part-search {
+  display: grid;
+  gap: 0.4rem;
+  padding: 0.4rem 0.5rem 0.5rem;
+}
+
+.library .message textarea {
+  min-height: 0;
+  resize: vertical;
+}
+
+.message > div {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.4rem;
+}
+
+.now-next {
+  display: grid;
+  gap: 0.15rem;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.now-next > div {
+  display: grid;
+  grid-template-columns: 2.6rem minmax(0, 1fr);
+  gap: 0.4rem;
+}
+
+.now-next :is(dt, dd) {
+  overflow: hidden;
+  margin: 0;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.now-next dt {
+  color: var(--quiet);
 }
 
 .part-search input {
@@ -414,8 +480,20 @@ nav button {
 
 /* A small window has no room for both, so what is found comes first. */
 @media (height < 40rem) {
+  .service {
+    gap: 0.4rem;
+  }
+
+  .now-next {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .now-next > div {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
   .library:has(.part-search .results) > input,
-  .service:has(.part-search .results) :is(.service-name, .service-end) {
+  .service:has(.part-search .results) :is(.service-name, .now-next, .service-end) {
     display: none;
   }
 
@@ -477,7 +555,7 @@ nav button {
 
 .service-list li {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: repeat(3, auto);
   gap: 0.3rem;
 }
 

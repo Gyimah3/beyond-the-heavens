@@ -44,8 +44,22 @@ test("lists the latest service first", () => {
   vi.advanceTimersByTime(1000);
   services.save(service("a", "First again"));
   expect(services.list()).toEqual([
-    { id: "a", name: "First again", parts: 2, changedAt: "2026-12-25T10:00:02.000Z" },
-    { id: "b", name: "Second", parts: 2, changedAt: "2026-12-25T10:00:01.000Z" },
+    {
+      id: "a",
+      name: "First again",
+      parts: 2,
+      filled: 1,
+      first: "A hymn",
+      changedAt: "2026-12-25T10:00:02.000Z",
+    },
+    {
+      id: "b",
+      name: "Second",
+      parts: 2,
+      filled: 1,
+      first: "A hymn",
+      changedAt: "2026-12-25T10:00:01.000Z",
+    },
   ]);
 });
 
@@ -64,6 +78,8 @@ test.each(profiles)("$name has templates that can be used", ({ templates }) => {
   for (const { name, parts } of templates) {
     expect(name).not.toBe("");
     expect(parts.length).toBeGreaterThan(2);
-    expect(parts.every((part) => part.trim() !== "")).toBe(true);
+    expect(
+      parts.every((part) => (typeof part === "string" ? part : part.label).trim() !== ""),
+    ).toBe(true);
   }
 });
