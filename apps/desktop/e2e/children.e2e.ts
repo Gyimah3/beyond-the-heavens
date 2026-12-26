@@ -1,6 +1,7 @@
 import { expect } from "@playwright/test";
 import type { Page } from "@playwright/test";
 import { accessibilityProblems, openOutput, test, words } from "./app";
+import { findAnswer, looksRight, playTop } from "./playing";
 
 const button = (page: Page, name: string | RegExp) =>
   page.getByRole("button", { name, exact: typeof name === "string" });
@@ -357,35 +358,6 @@ test("a team that is right early gets its points, and the class goes on", async 
   await expect(output.locator('[data-state="right"]')).toHaveCount(1);
 });
 
-const playTop = (page: Page) => page.getByRole("button", { name: "Teacher: hold to leave" });
-
-/** Nothing lies over something else, the way out is at the top, and the mouse hides no words. */
-async function looksRight(page: Page): Promise<void> {
-  const top = (await playTop(page).boundingBox())!;
-  expect(top.y).toBeLessThan(60);
-  const covered = await page.locator(".play > section").evaluate((section) => {
-    const boxes = [...section.children].map((part) => part.getBoundingClientRect());
-    return boxes.some((box, index) => index > 0 && box.top < boxes[index - 1]!.bottom - 1);
-  });
-  expect(covered).toBe(false);
-  const first = page.locator(".play > section button:enabled").first();
-  await first.hover({ force: true });
-  await page.waitForTimeout(250);
-  expect(await accessibilityProblems(page)).toEqual([]);
-}
-
-/** Taps like a child who does not know it: one after the other, until it is right. */
-async function findAnswer(page: Page): Promise<void> {
-  const options = page.getByRole("group", { name: "Which answer?" });
-  const found = options.locator('[data-state="right"]');
-  const tried = options.locator('[data-state="wrong"]');
-  for (let tries = 1; tries <= 4 && (await found.count()) === 0; tries += 1) {
-    await options.locator('[data-state="open"]').first().click({ force: true });
-    await expect(found.or(tried.nth(tries - 1)).first()).toBeVisible();
-  }
-  await expect(found).toHaveCount(1);
-}
-
 test("a child answers alone, learns why, and never reaches the church screen", async ({
   launch,
 }) => {
@@ -394,6 +366,7 @@ test("a child answers alone, learns why, and never reaches the church screen", a
   await openChildren(operator);
   const output = await openOutput(app);
   await button(operator, /Learn by myself/).click();
+  await button(operator, "Quiz").click();
   await expect(button(operator, "Home")).toHaveCount(0);
   await expect(button(operator, "Black")).toHaveCount(0);
   await button(operator, /Jesus walks on water/).click();
@@ -514,6 +487,8 @@ test("everything for children is on the first page, also on a small laptop", asy
   await expect(operator.getByText(/10 questions/)).toBeVisible();
   await button(operator, "All lessons").click();
   await button(operator, /^Learn by myself/).click();
+  await check();
+  await button(operator, "Quiz").click();
   await check();
   await button(operator, /^All stories/).click();
   await findAnswer(operator);

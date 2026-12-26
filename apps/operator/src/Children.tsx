@@ -25,6 +25,7 @@ import type {
   Age,
   BibleInfo,
   Deck,
+  Journeys,
   Lesson,
   LiveCommand,
   LiveState,
@@ -134,6 +135,10 @@ export function Children(props: ChildrenProps) {
   useEffect(() => {
     bridge.getChildrenShelf().then(setShelf, () => failed.current());
   }, [bridge]);
+  const [journeys, setJourneys] = useState<Journeys | null>(null);
+  useEffect(() => {
+    bridge.getJourneys().then(setJourneys, () => failed.current());
+  }, [bridge]);
   const goTo = (page: Page) => onState((before) => ({ ...before, page }));
   const { page, age } = state;
   const { id: church, children: names } = props.profile;
@@ -182,6 +187,11 @@ export function Children(props: ChildrenProps) {
         side={page.side}
         {...{ age, sources }}
         stories={shelf.lessons}
+        journeys={journeys}
+        onJourneys={(next) => {
+          setJourneys(next);
+          bridge.saveJourneys(next).catch(onProblem);
+        }}
         sound={state.sound}
         still={props.still}
         onLeave={() => goTo(all)}
@@ -331,7 +341,7 @@ export function Children(props: ChildrenProps) {
                 name !== "games" && { "aria-pressed": state.shelf === name })}
               onClick={() => {
                 if (name === "alone" || name === "games") {
-                  goTo({ kind: "play", side: name });
+                  goTo({ kind: "play", side: name === "alone" ? "journey" : "games" });
                 } else onState((before) => ({ ...before, shelf: name }));
               }}
             >

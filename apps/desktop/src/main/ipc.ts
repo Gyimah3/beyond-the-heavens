@@ -13,6 +13,7 @@ import {
   serviceSchema,
   slideFileSchema,
   songSchema,
+  journeysSchema,
   songSettingsSchema,
   themeSchema,
 } from "@bth/protocol";
@@ -34,6 +35,8 @@ export interface SongDesk {
   importFiles: () => Promise<Answer<"importSongs">>;
   exportFiles: () => Promise<Answer<"exportSongs">>;
   forChildren: () => Answer<"getChildrenShelf">;
+  journeys: () => Answer<"getJourneys">;
+  saveJourneys: (...journeys: Parameters<OperatorBridge["saveJourneys"]>) => void;
   profiles: () => Answer<"getProfiles">;
   settings: () => Answer<"getSongSettings">;
   saveSettings: (...settings: Parameters<OperatorBridge["saveSongSettings"]>) => void;
@@ -127,6 +130,10 @@ export function handleMessages(options: IpcOptions): void {
   handle(channels.importSongs, operatorOnly, songs.importFiles);
   handle(channels.exportSongs, operatorOnly, songs.exportFiles);
   handle(channels.getChildrenShelf, operatorOnly, songs.forChildren);
+  handle(channels.getJourneys, operatorOnly, songs.journeys);
+  handle(channels.saveJourneys, operatorOnly, (value) =>
+    songs.saveJourneys(journeysSchema.parse(value)),
+  );
   handle(channels.getOwnLessons, operatorOnly, lessons.list);
   handle(channels.saveOwnLesson, operatorOnly, (value) =>
     lessons.save(ownLessonSchema.parse(value)),

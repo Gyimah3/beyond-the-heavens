@@ -73,6 +73,7 @@ test("a child sees the way on without scrolling in the smallest window", async (
   await operator.getByRole("button", { name: /^Children/ }).click();
   await setSize(app, 800, 500);
   await button(operator, "Learn by myself").click();
+  await button(operator, "Quiz").click();
   await operator.getByRole("button", { name: "Jesus walks on water" }).click();
   const answers = operator.getByRole("group", { name: "Which answer?" }).getByRole("button");
   const next = button(operator, "Next question");

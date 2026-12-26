@@ -18,6 +18,8 @@ export const channels = {
   importSongs: "songs:import",
   exportSongs: "songs:export",
   getChildrenShelf: "children:shelf",
+  getJourneys: "children:journeys",
+  saveJourneys: "children:save-journeys",
   getOwnLessons: "lessons:list",
   saveOwnLesson: "lessons:save",
   deleteOwnLesson: "lessons:delete",
