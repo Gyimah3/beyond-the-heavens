@@ -544,3 +544,19 @@ test("a hymn that is corrected goes back to the service, and to the church when 
   await expect(words(output)).toContainText("Blest assurance");
   await expect(button(operator, "Update the live words")).toHaveCount(0);
 });
+
+test("two single clicks on one place are not a double click", async ({ launch }) => {
+  const app = await launch();
+  const { operator } = app;
+  const output = await openOutput(app);
+  await start(operator, "Worship service");
+  await fill(operator, "Opening song", "blessed assurance");
+  await part(operator, "Prayer").click();
+  const { x, y, width, height } = (await part(operator, "Opening song").boundingBox())!;
+  for (let times = 0; times < 2; times += 1) {
+    await operator.mouse.click(x + width / 2, y + height / 2);
+  }
+  await expect(operator.getByTestId("preview")).toContainText("Blessed assurance");
+  await operator.waitForTimeout(300);
+  await expect(output.getByTestId("slide")).toHaveCount(0);
+});

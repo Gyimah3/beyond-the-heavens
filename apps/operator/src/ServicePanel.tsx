@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import type { MouseEvent } from "react";
 import { changeItem, itemAfter, moveItem } from "@bth/core";
 
 import type { Service, ServiceContent, ServiceItem } from "@bth/core";
@@ -32,10 +31,6 @@ interface ServicePanelProps extends Pick<
 export const partName = ({ label, content }: ServiceItem) =>
   label.trim() || content?.title || en.unnamedPart;
 
-/** A second click counts as a double click within this time and distance. */
-const DOUBLE_TIME = 500;
-const DOUBLE_DISTANCE = 6;
-
 /** The order of one service. Clicking a part opens it in the Preview, and nowhere else. */
 export function ServicePanel(props: ServicePanelProps) {
   const { service, current, liveItem, onChange, onOpen } = props;
@@ -51,12 +46,7 @@ export function ServicePanel(props: ServicePanelProps) {
   const next = itemAfter(service, current);
   const live = service.items.find(({ id }) => id === liveItem);
   /** The part that opens makes the list move, so the second click can land on something else. */
-  const first = useRef<{ item: ServiceItem; at: number; x: number; y: number } | null>(null);
-  const isSecondClick = ({ clientX, clientY, detail }: MouseEvent) => {
-    const { at, x, y } = first.current ?? { at: -Infinity, x: 0, y: 0 };
-    if (detail === 0 || performance.now() - at > DOUBLE_TIME) return false;
-    return Math.hypot(clientX - x, clientY - y) < DOUBLE_DISTANCE;
-  };
+  const first = useRef<ServiceItem | null>(null);
 
   // The list can be longer than its place.
   useEffect(() => {
@@ -89,11 +79,12 @@ export function ServicePanel(props: ServicePanelProps) {
           ref={list}
           aria-label={en.orderOfService}
           onClickCapture={(event) => {
-            if (!first.current || !isSecondClick(event)) return;
+            const item = first.current;
+            first.current = null;
+            // The computer counts the clicks, so two quick clicks on two buttons are no double click.
+            if (!item || event.detail < 2) return;
             event.preventDefault();
             event.stopPropagation();
-            const { item } = first.current;
-            first.current = null;
             if (item.content) props.onGoLive(item);
             else setClicked(({ times }) => ({ part: item.id, times: times + 1 }));
           }}
@@ -128,8 +119,8 @@ export function ServicePanel(props: ServicePanelProps) {
                   setDragged(null);
                   setOver(null);
                 }}
-                onClick={({ clientX: x, clientY: y }) => {
-                  first.current = { item, at: performance.now(), x, y };
+                onClick={() => {
+                  first.current = item;
                   if (!item.content) {
                     setClicked(({ times }) => ({ part: item.id, times: times + 1 }));
                   }
